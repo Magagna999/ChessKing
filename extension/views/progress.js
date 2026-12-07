@@ -1,10 +1,11 @@
-import { $, S, TC_LABEL, me, pct } from './shared.js';
+import { $, S, TC_LABEL, me, pct, setStatus } from './shared.js';
 import { esc, icon, ring, scoreBar, sparkArea } from '../ui.js';
 import { gameIdOf } from '../chesscom.js';
 import { gameRecord, summarizeProgress } from '../progress.js';
 import { makeItems, mergeItems } from '../training.js';
 import { t } from '../i18n.js';
 import { logErr } from '../errlog.js';
+import { buildBackup, mergeBackup, parseBackup } from '../backup.js';
 
 // ---------- Progressi nel tempo ----------
 export async function recordProgress() {
@@ -53,3 +54,24 @@ export async function renderProgress() {
   $('btn-reset').addEventListener('click', async () => { if (confirm(t('pr.resetAsk'))) { await chrome.storage.local.remove('st:records'); renderProgress(); } });
 }
 
+
+// ---------- Esporta / importa ----------
+$('btn-export').addEventListener('click', async () => {
+  const b = buildBackup(await chrome.storage.local.get(null), chrome.runtime.getManifest().version);
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(b)], { type: 'application/json' }));
+  a.download = 'chessking-backup-' + new Date().toISOString().slice(0, 10) + '.json';
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+});
+$('btn-import').addEventListener('click', () => $('file-import').click());
+$('file-import').addEventListener('change', async (e) => {
+  const f = e.target.files[0]; e.target.value = '';
+  if (!f) return;
+  try {
+    const b = parseBackup(await f.text());
+    const cur = await chrome.storage.local.get(['st:records', 'tr:items']);
+    await chrome.storage.local.set(mergeBackup(cur, b));
+    setStatus($('data-status'), t('pr.importOk', { r: b.records.length, i: b.items.length }));
+    renderProgress();
+  } catch (err) { setStatus($('data-status'), t('pr.importBad'), true); logErr('import', err); }
+});

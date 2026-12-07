@@ -223,6 +223,7 @@ export const IT = {
   'pr.lineAcc': '{n} partite · {a}% prec. · {p} punti',
   'pr.openH': 'Aperture da sistemare',
   'pr.openNone': 'Servono almeno 3 partite con la stessa apertura.',
+  'pr.export': 'Esporta dati', 'pr.import': 'Importa dati', 'pr.importOk': 'Importati {r} partite e {i} esercizi.', 'pr.importBad': 'File non valido: non è un backup di ChessKing.',
   'pr.reset': 'Azzera statistiche',
   'pr.resetAsk': 'Cancellare tutte le statistiche salvate?',
   'pr.needMe': 'Imposta il tuo username per salvare i progressi.',

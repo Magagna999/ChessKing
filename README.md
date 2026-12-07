@@ -96,6 +96,7 @@ Struttura di `extension/`:
 | `scouting.js`, `prep.js` | profilo avversario e piano di preparazione (puri) |
 | `progress.js`, `training.js`, `share.js` | statistiche, esercizi, immagine (parte pura testata) |
 | `app.js`, `views/*.js` | interfaccia del pannello: bootstrap, tab Partita / Avversario / Progressi / Allenamento |
+| `backup.js` | esporta/importa progressi e allenamento in un file JSON (parte pura testata) |
 | `watcher.js` | avvio automatico a fine partita (timer iniettabili) |
 | `chesscom.js` | client delle API pubbliche (throttling, cache, errori) |
 | `engine.js`, `engine/`, `lib/`, `pieces/` | wrapper UCI, Stockfish WASM, chess.js, pezzi SVG |

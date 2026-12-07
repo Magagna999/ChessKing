@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
+import path from 'node:path';
 import { withPanel, setStore, getStore } from './helpers.mjs';
 
 const T = { timeout: 150000 };
@@ -140,5 +141,26 @@ test('tema scacchiera e pulsante Lichess dopo un’analisi', T, () => withPanel(
   await tab.waitForURL(/lichess\.org/, { timeout: 5000 }).catch(() => {});
   assert.match(tab.url(), /lichess\.org|chrome-error/); // la rete è simulata: basta che la scheda si apra
   assert.ok((await page.innerText('#game-status')).length > 0);
+  assert.deepEqual(errors, []);
+}));
+
+test('dati: esporta, azzera e reimporta il backup', T, () => withPanel(async ({ page, errors, reload }) => {
+  const recs = [64, 70, 66].map((a, i) => ({ id: 'd' + i, me: 'giulia', t: i, white: true, tc: 'blitz', opp: 'x', score: 1, acc: a, moves: 30, opening: 'Italian Game', ph: { opening: 1, middle: 2, end: 3 }, k: { blunder: 0, mistake: 0, inacc: 0, brill: 0 } }));
+  await setStore(page, { me: 'Giulia', 'st:records': recs, 'tr:items': [{ id: 'x1', me: 'giulia', t: 1, box: 2 }] }); await reload();
+  await page.click('[data-tab=progress]');
+  const [dl] = await Promise.all([page.waitForEvent('download'), page.click('#btn-export')]);
+  assert.match(dl.suggestedFilename(), /^chessking-backup-\d{4}-\d{2}-\d{2}\.json$/);
+  const file = await dl.path();
+  await page.evaluate(() => chrome.storage.local.remove(['st:records', 'tr:items']));
+  await page.setInputFiles('#file-import', file);
+  await page.waitForSelector('#prog-out .card');
+  assert.equal((await getStore(page, 'st:records')).length, 3);
+  assert.equal((await getStore(page, 'tr:items'))[0].box, 2);
+  assert.match(await page.innerText('#data-status'), /3/);
+  // file sbagliato: messaggio d'errore, dati intatti
+  const bad = path.join(path.dirname(file), 'bad.json'); writeFileSync(bad, '{"x":1}');
+  await page.setInputFiles('#file-import', bad);
+  await page.waitForFunction(() => document.getElementById('data-status').classList.contains('err'));
+  assert.equal((await getStore(page, 'st:records')).length, 3);
   assert.deepEqual(errors, []);
 }));

@@ -118,6 +118,12 @@
       <p data-i18n="pr.emptyP"></p>
     </div>
     <div id="prog-out"></div>
+    <div class="datarow">
+      <button id="btn-export" class="link"><span data-i18n="pr.export">Esporta dati</span></button>
+      <button id="btn-import" class="link"><span data-i18n="pr.import">Importa dati</span></button>
+      <input type="file" id="file-import" accept="application/json,.json" hidden>
+    </div>
+    <div id="data-status" class="status" role="status"></div>
   </section>
 
   <section id="tab-train" hidden>
