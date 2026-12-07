@@ -333,6 +333,19 @@ function showBest() {
 // ---------- Scacchiera ----------
 const ARROW_COLORS = ['var(--arrow-1)', 'var(--arrow-2)', 'var(--arrow-3)'];
 
+let prevCur = null, prevGame = null;
+// Scorrimento morbido del pezzo mosso quando si avanza o si torna indietro di una mossa.
+function slidePiece(bd, mv, back, flip) {
+  if (!mv || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const pos = (sq) => { const f = 'abcdefgh'.indexOf(sq[0]), rr = 8 - +sq[1]; return [flip ? 7 - f : f, flip ? 7 - rr : rr]; };
+  const [fx, fy] = pos(back ? mv.to : mv.from), [tx, ty] = pos(back ? mv.from : mv.to);
+  const img = bd.children[ty * 8 + tx] && bd.children[ty * 8 + tx].querySelector('img');
+  if (!img || !img.animate) return;
+  img.style.zIndex = 5;
+  img.animate([{ transform: `translate(${(fx - tx) * 100}%, ${(fy - ty) * 100}%)` }, { transform: 'none' }], { duration: 200, easing: 'cubic-bezier(.2,.7,.2,1)' })
+    .addEventListener('finish', () => { img.style.zIndex = ''; });
+}
+
 function render() {
   if (!S.R) return;
   const i = S.R.cur, c = new Chess(S.R.fens[i]);
@@ -366,6 +379,11 @@ function render() {
     if (cl && (cl.cls === 'mistake' || cl.cls === 'blunder' || cl.cls === 'inacc')) { const m = S.R.hist[i]; svg += arrow(m.from, m.to, 'var(--c-blunder)', flip, 0.15); }
   }
   $('arrows').innerHTML = svg;
+  if (prevGame === S.R && prevCur !== null) {
+    if (i === prevCur + 1) slidePiece(bd, S.R.hist[i - 1], false, flip);
+    else if (i === prevCur - 1) slidePiece(bd, S.R.hist[i], true, flip);
+  }
+  prevGame = S.R; prevCur = i;
   // barra valutazione
   const ew = S.R.an[i] !== undefined ? evalWhite(i) : 0;
   const wp = winPct(ew);
