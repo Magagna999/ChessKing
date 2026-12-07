@@ -1,7 +1,7 @@
 import { Chess } from './lib/chess.js';
 import { Engine } from './engine.js';
 import { recentGames, gameIdOf, scout } from './chesscom.js';
-import { winPct, evalWhite as evalWhiteImpl, classify as classifyImpl, accuracy, annotatedPgn } from './analysis.js';
+import { winPct, evalWhite as evalWhiteImpl, classify as classifyImpl, accuracy, annotatedPgn, TACTIC_TXT } from './analysis.js';
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -131,15 +131,20 @@ function summarize() {
   $('acc').innerHTML = `Precisione: ⬜ <b>${ac.w ?? '–'}%</b> · ⬛ <b>${ac.b ?? '–'}%</b>`;
   renderMoves();
   $('btn-pgn').disabled = false;
+  const br = R.cl.map((c, i) => ({ c, i })).filter((x) => x.c && x.c.tactic && x.c.tactic.type === 'brilliant');
+  $('brilliants').innerHTML = br.length ? '<h3>Mosse brillanti</h3>' : '';
+  br.forEach(({ i }) => { const b = document.createElement('button'); b.className = 'mv c-best'; b.textContent = `${Math.floor(i / 2) + 1}${i % 2 ? '...' : '.'} ${R.sans[i]} !!`; b.addEventListener('click', () => { R.cur = i; render(); }); $('brilliants').appendChild(b); });
   const ul = $('mistakes'); ul.innerHTML = '';
-  R.cl.map((c, i) => ({ c, i })).filter((x) => x.c && (x.c.cls === 'blunder' || x.c.cls === 'mistake' || x.c.missedMate))
+  R.cl.map((c, i) => ({ c, i })).filter((x) => x.c && (x.c.cls === 'blunder' || x.c.cls === 'mistake' || x.c.missedMate || (x.c.tactic && x.c.tactic.type !== 'brilliant')))
     .sort((a, b) => b.c.loss - a.c.loss).slice(0, 8).forEach(({ c, i }) => {
       const li = document.createElement('li');
-      li.innerHTML = `${Math.floor(i / 2) + 1}${i % 2 ? '...' : '.'} <b>${esc(R.sans[i])}</b> <span class="tag t-${c.cls}">${c.label}</span>${c.missedMate ? ' <span class="tag t-blunder">matto mancato</span>' : ''} −${c.loss.toFixed(0)}% · migliore: <b>${esc(sanOf(i, R.an[i][0].pv[0]))}</b>`;
+      li.innerHTML = `${Math.floor(i / 2) + 1}${i % 2 ? '...' : '.'} <b>${esc(R.sans[i])}</b> <span class="tag t-${c.cls}">${c.label}</span>${c.missedMate ? ' <span class="tag t-blunder">matto mancato</span>' : ''}${tacticTag(c)} −${c.loss.toFixed(0)}% · migliore: <b>${esc(sanOf(i, R.an[i][0].pv[0]))}</b>`;
       li.addEventListener('click', () => { R.cur = i; render(); });
       ul.appendChild(li);
     });
 }
+
+const tacticTag = (c) => (c && c.tactic ? ` <span class="tag t-${c.tactic.type === 'brilliant' ? 'brill' : 'tac'}">${{ hang: 'pezzo in presa', missed: 'occasione mancata', brilliant: 'brillante' }[c.tactic.type]}</span>` : '');
 
 function renderMoves() {
   const box = $('moves'); box.innerHTML = '';
@@ -148,8 +153,8 @@ function renderMoves() {
     const c = R.cl ? R.cl[i] : null;
     const b = document.createElement('button');
     b.className = 'mv' + (c ? ' c-' + c.cls : '') + (R.cur === i + 1 ? ' on' : '');
-    b.textContent = san + (c && c.missedMate ? ' ⚠' : '');
-    b.title = c ? `${c.label}${c.missedMate ? ' – matto mancato' : ''}` : '';
+    b.textContent = san + (c && c.tactic && c.tactic.type === 'brilliant' ? ' !!' : '') + (c && (c.missedMate || (c.tactic && c.tactic.type !== 'brilliant')) ? ' ⚠' : '');
+    b.title = c ? `${c.label}${c.missedMate ? ' – matto mancato' : ''}${c.tactic ? ' – ' + TACTIC_TXT[c.tactic.type](c.tactic) : ''}` : '';
     b.addEventListener('click', () => { R.cur = i + 1; render(); });
     box.appendChild(b);
   });
@@ -245,7 +250,7 @@ function render() {
   $('evaltxt').textContent = Math.abs(ew) >= 9000 ? '#' : (ew / 100).toFixed(1);
   const pcl = R.cl && i > 0 ? R.cl[i - 1] : null;
   $('ply-label').textContent = i === 0 ? 'Posizione iniziale' : `${Math.ceil(i / 2)}${i % 2 ? '.' : '...'} ${R.sans[i - 1]}`;
-  $('pos-info').innerHTML = (pcl ? `<span class="tag t-${pcl.cls}">${pcl.label}</span>${pcl.isTop ? '' : ` (−${pcl.loss.toFixed(0)}%)`} · ` : '') +
+  $('pos-info').innerHTML = (pcl ? `<span class="tag t-${pcl.cls}">${pcl.label}</span>${tacticTag(pcl)}${pcl.isTop ? '' : ` (−${pcl.loss.toFixed(0)}%)`} · ` : '') +
     `Valutazione: <b>${R.an[i] !== undefined ? (R.an[i] && R.an[i].length ? fmt(R.an[i][0], c.turn()) : '0.00') : '…'}</b>`;
   if (R.cl) renderMoves();
   showBest();

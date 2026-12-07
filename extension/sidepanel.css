@@ -65,3 +65,4 @@ label.inline{margin:6px 0}
 .line{display:flex;justify-content:space-between;gap:6px;font-size:12px;margin-bottom:2px}
 a{color:var(--blue)}a:visited{color:#9a8be0}.card a{line-height:1.8;text-decoration:none}.card a:hover{text-decoration:underline}
 #btn-pgn{margin:6px 0}#btn-pgn:disabled{opacity:.4;cursor:default}
+.t-brill{background:#26c2a3}.t-tac{background:#d96bd0}

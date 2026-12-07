@@ -69,3 +69,42 @@ test('PGN annotato: intestazioni, NAG, eval e mossa migliore', () => {
   assert.match(pgn, /e5 \{ \[%eval 0\.00\] \}/);
   assert.ok(pgn.trim().endsWith('1-0'));
 });
+
+test('tattica: pezzo lasciato in presa', () => {
+  const before = '3qk3/8/8/8/8/8/8/1N4K1 w - - 0 1', after = '3qk3/8/8/8/8/8/3N4/6K1 b - - 1 1';
+  const R = { fens: [before, after], hist: [{ from: 'b1', to: 'd2' }], an: [[line(0, 'b1c3')], [line(900, 'd8d2')]] };
+  const c = classify(R, 0);
+  assert.deepEqual(c.tactic, { type: 'hang', piece: 'n', square: 'd2' });
+});
+
+test('tattica: nessuna segnalazione se il pezzo è difeso', () => {
+  // il re in e1 difende d2 → ricattura possibile
+  const before = '3qk3/8/8/8/8/8/8/1N2K3 w - - 0 1', after = '3qk3/8/8/8/8/8/3N4/4K3 b - - 1 1';
+  const R = { fens: [before, after], hist: [{ from: 'b1', to: 'd2' }], an: [[line(0, 'b1c3')], [line(900, 'd8d2')]] };
+  assert.equal(classify(R, 0).tactic, null);
+});
+
+test('tattica: occasione mancata (cattura gratis non giocata)', () => {
+  const before = '4k3/8/8/3q4/8/8/8/3RK3 w - - 0 1';
+  const R = { fens: [before, before], hist: [{ from: 'e1', to: 'f1' }], an: [[line(900, 'd1d5')], [line(0, 'd5d1')]] };
+  const c = classify(R, 0);
+  assert.equal(c.tactic.type, 'missed'); assert.equal(c.tactic.piece, 'q');
+});
+
+test('tattica: mossa brillante (sacrificio della donna in cambio di una torre)', () => {
+  const before = 'r2r2k1/8/8/8/8/8/8/3Q2K1 w - - 0 1';
+  const after = 'r2Q2k1/8/8/8/8/8/8/6K1 b - - 0 1';
+  const R = {
+    fens: [before, after], hist: [{ from: 'd1', to: 'd8' }],
+    an: [[{ cp: 150, mate: null, depth: 20, pv: ['d1d8', 'a8d8', 'g1f1'] }], [line(-150, 'a8d8')]],
+  };
+  const c = classify(R, 0);
+  assert.equal(c.isTop, true);
+  assert.equal(c.tactic.type, 'brilliant');
+});
+
+test('nessuna brillante se già in vantaggio schiacciante', () => {
+  const before = 'r2r2k1/8/8/8/8/8/8/3Q2K1 w - - 0 1', after = 'r2Q2k1/8/8/8/8/8/8/6K1 b - - 0 1';
+  const R = { fens: [before, after], hist: [{ from: 'd1', to: 'd8' }], an: [[{ cp: 1500, mate: null, depth: 20, pv: ['d1d8', 'a8d8', 'g1f1'] }], [line(-1500, 'a8d8')]] };
+  assert.equal(classify(R, 0).tactic, null);
+});

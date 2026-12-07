@@ -10,7 +10,7 @@ Estensione (Manifest V3, pannello laterale) con due funzioni:
 
 Altre funzioni: lista mosse cliccabile e colorata, segnalazione dei **matti mancati**, cache delle analisi (le partite già
 analizzate si riaprono subito), velocità di analisi regolabile, **export del PGN annotato** (eval, ?!/?/??, mossa migliore),
-**scontri diretti** con te, **andamento del rating** e **repertorio dell'avversario** (prima mossa, risposte a
+**tattiche** (pezzo lasciato in presa, occasione mancata, mossa brillante), **scontri diretti** con te, **andamento del rating** e **repertorio dell'avversario** (prima mossa, risposte a
 1.e4/1.d4 e linee più giocate, con frequenza e punteggio).
 
 ## Sviluppo e test
