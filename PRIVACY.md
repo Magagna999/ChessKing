@@ -5,7 +5,7 @@
 ChessKing è un'estensione per browser che gira interamente sul tuo dispositivo.
 
 ## Dati trattati
-- **Username chess.com** che inserisci, **velocità di analisi** scelta e **analisi già calcolate** (cache): salvati
+- **Username chess.com** che inserisci, **preferenze** (velocità, lingua, motore, tema della scacchiera), **analisi già calcolate** (cache), **statistiche delle tue partite analizzate** (precisione, errori, aperture, finali) ed **esercizi di allenamento** generati dai tuoi errori: salvati
   solo nel `chrome.storage.local` del tuo browser. Non vengono inviati a nessun server nostro.
 - **Pagina chess.com aperta:** lo script di contenuto legge solo l'ID della partita e i nomi dei giocatori dall'URL e
   dalla pagina, per precompilare i campi. Cerca inoltre nella pagina la comparsa di un elemento “game over” (solo i nomi di classe) per sapere che la partita è finita. Non legge né trasmette mosse, messaggi o altri contenuti.
@@ -19,8 +19,11 @@ nell'estensione e funzionano in locale (WebAssembly): nessuna posizione viene in
 Nessuna raccolta di dati personali, nessuna analitica, nessun tracciamento, nessuna pubblicità, nessuna vendita o
 condivisione di dati con terzi, nessun server gestito da noi.
 
+## Appunti e Lichess
+Il pulsante “Apri su Lichess” copia il PGN annotato negli appunti **solo quando lo premi** e apre la pagina `lichess.org/paste` in una nuova scheda: l'estensione non invia nulla a Lichess, sei tu a incollare il testo. L'immagine da condividere viene creata localmente e scaricata sul tuo dispositivo.
+
 ## Controllo dei dati
-Puoi cancellare username e cache rimuovendo l'estensione o i dati dalle impostazioni di Chrome.
+Puoi cancellare le statistiche con il pulsante “Azzera statistiche” nella scheda Progressi, oppure username, cache ed esercizi rimuovendo l'estensione o i dati dalle impostazioni di Chrome.
 
 ## Contatti
 Apri una segnalazione nel repository del progetto.
