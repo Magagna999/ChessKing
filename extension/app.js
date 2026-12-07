@@ -10,6 +10,8 @@ import { $, me, pageInfo } from './views/shared.js';
 import { renderProgress } from './views/progress.js';
 import { trainHome } from './views/train.js';
 import './views/scout.js';
+import { setMastersEnabled } from './views/masters.js';
+import { MASTERS_ORIGIN } from './masters.js';
 
 
 // Lingua: scelta salvata, altrimenti quella del browser (italiano → it, altrimenti en).
@@ -39,15 +41,25 @@ let lastTab = 'game';
 document.querySelectorAll('.tab').forEach((b) => b.addEventListener('click', () => { lastTab = b.dataset.tab; showTab(lastTab); }));
 $('btn-settings').addEventListener('click', () => showTab($('tab-settings').hidden ? 'settings' : lastTab));
 const paintMe = () => { $('me-avatar').innerHTML = $('me').value.trim() ? avatar($('me').value.trim(), 28) : ''; };
-chrome.storage.local.get(['me', 'speed', 'auto']).then(({ me, speed, auto: a }) => {
+chrome.storage.local.get(['me', 'speed', 'auto', 'masters']).then(async ({ me, speed, auto: a, masters }) => {
   if (me) $('me').value = me; if (speed) $('speed').value = speed; if (a === false) $('auto').checked = false;
   paintMe(); auto.reset();
+  // confronto con i maestri: resta attivo solo se l'utente l'ha acceso E il permesso è ancora concesso
+  if (masters === true && await chrome.permissions.contains({ origins: [MASTERS_ORIGIN] }).catch(() => false)) { $('masters-on').checked = true; setMastersEnabled(true); }
   // prima apertura: evidenzia il campo username, unico passo necessario per iniziare
   if (!me) { document.querySelector('.account').classList.add('attn'); $('me').addEventListener('input', () => document.querySelector('.account').classList.remove('attn'), { once: true }); }
 });
 $('speed').addEventListener('change', () => chrome.storage.local.set({ speed: $('speed').value }));
 $('me').addEventListener('input', paintMe);
 $('me').addEventListener('change', () => { chrome.storage.local.set({ me: $('me').value.trim() }); auto.reset(); });
+$('masters-on').addEventListener('change', async () => {
+  const on = $('masters-on').checked;
+  if (on) { // il permesso si chiede solo ora, in risposta al clic dell'utente
+    const ok = await chrome.permissions.request({ origins: [MASTERS_ORIGIN] }).catch(() => false);
+    if (!ok) { $('masters-on').checked = false; alert(t('ms.denied')); return; }
+  } else await chrome.permissions.remove({ origins: [MASTERS_ORIGIN] }).catch(() => {});
+  chrome.storage.local.set({ masters: on }); setMastersEnabled(on);
+});
 $('auto').addEventListener('change', () => { chrome.storage.local.set({ auto: $('auto').checked }); auto.reset(); });
 
 if (HAS_FULL) {

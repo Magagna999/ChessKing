@@ -74,6 +74,8 @@
       <ol id="best" class="best"></ol>
       <button id="btn-deep" class="btn block" disabled><span data-icon="target"></span><span id="deep-label" data-i18n="p.deep">Approfondisci questa posizione</span></button>
 
+      <section id="masters-sec" hidden><h3 class="sec" data-i18n="ms.title">Maestri (Lichess)</h3><div id="masters" class="card" aria-live="polite"></div></section>
+
       <h3 class="sec" data-i18n="h.notation">Notazione</h3>
       <div id="moves" class="moves card"></div>
 
@@ -153,6 +155,9 @@
     </label></div>
       <div class="setrow"><label class="switch" title="Quando la partita aperta termina, l'analisi parte da sola" data-i18n-title="h.autoT">
       <input type="checkbox" id="auto" checked><span class="sw"></span><span class="swl" data-i18n="h.auto">Analisi automatica a fine partita</span>
+    </label></div>
+      <div class="setrow"><label class="switch" title="Facoltativo. Se attivo, la posizione consultata viene inviata a lichess.org per mostrare cosa giocano i maestri. Nient'altro." data-i18n-title="ms.onT">
+      <input type="checkbox" id="masters-on"><span class="sw"></span><span class="swl" data-i18n="ms.on">Confronto con i maestri (invia le posizioni a Lichess)</span>
     </label></div>
     </div>
   <details class="diag"><summary><span data-icon="info"></span><span data-i18n="h.diag">Diagnostica</span></summary>

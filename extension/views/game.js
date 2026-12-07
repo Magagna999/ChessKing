@@ -8,6 +8,7 @@ import { gameIdOf, recentGames } from '../chesscom.js';
 import { getLang, t } from '../i18n.js';
 import { logErr } from '../errlog.js';
 import { recordProgress } from './progress.js';
+import { refreshMasters } from './masters.js';
 import { renderShareBlob, shareData } from '../share.js';
 
 export async function loadList() {
@@ -313,7 +314,7 @@ function updatePeek() {
 }
 function showBest() {
   if (!S.R) return;
-  updatePeek();
+  updatePeek(); refreshMasters();
   const i = S.R.cur, a = (S.R.deep && S.R.deep[i]) || S.R.an[i], ol = $('best'); ol.innerHTML = '';
   const turn = S.R.fens[i].split(' ')[1];
   if (a === undefined) { ol.innerHTML = '<li><span class="note ev" style="grid-column:1/4">' + t('p.running') + '</span></li>'; return; }

@@ -90,18 +90,41 @@ Partendo dalle schermate reali in tema scuro e chiaro (generate con Playwright),
 
 Restano idee di design non fatte: illustrazioni dedicate per ogni stato vuoto, animazione per le mosse brillanti.
 
+## Fase 8 – Preparazione alla pubblicazione del codice
+Controllo di cosa serve a un repository pubblico, anche per la sicurezza:
+
+1. **`SECURITY.md`** con segnalazione privata e principi di progetto; **`CONTRIBUTING.md`**, codice di condotta, modelli per issue e pull request.
+2. **Impronte SHA-256** del motore e di chess.js in `THIRD_PARTY_NOTICES.md`, con test (`tests/integrity.test.mjs`); i file del motore *lite* risultano identici al pacchetto npm `stockfish@19.0.1`. Lo script che scarica il motore completo ora **verifica le impronte** e si ferma se non corrispondono.
+3. **Dependabot** (npm e GitHub Actions), **CodeQL**, e **permessi minimi** (`contents: read`) nel workflow.
+4. Nessun segreto trovato nel codice e nella cronologia.
+5. **Primo esito di CodeQL** (4 segnalazioni): una era reale ma innocua (un `.replace` che sostituiva una stringa con sé stessa in `analysis.js`, rimosso); le altre tre erano in `extension/lib/chess.js`, libreria di terzi non modificata (ha un'impronta verificata da un test) e non raggiunta dall'estensione. Le cartelle `extension/lib`, `extension/engine` e `extension/pieces` sono escluse dalla scansione (`.github/codeql/codeql-config.yml`). Un aggiornamento di chess.js va fatto dal progetto originale.
+6. **Verifica finale**: 86 test veloci, 19 end-to-end, pacchetto `npm run pack` di 1,5 MB senza file di test, `.env` o mappe, motore completo escluso.
+
+Da fare dalle impostazioni di GitHub o con una decisione del titolare: protezione del ramo `main`, attivare la segnalazione privata delle vulnerabilità e la scansione dei segreti, controllare perché GitHub non riconosce la licenza, dichiarare la licenza di icona e mascotte, scegliere un nome senza «chess.com» nel titolo dello store, e decidere se cambiare l'email personale visibile nel primo commit.
+
+## Fase 9 – Confronto con i maestri (opzionale)
+Richiesto esplicitamente dall'utente, dopo che era stato tenuto fuori per motivi di privacy. Scelte fatte per non tradire il principio «tutto in locale»:
+
+1. **Spento di default**. Nelle Impostazioni c'è un interruttore che dichiara a chiare lettere che le posizioni vengono inviate a Lichess.
+2. **Permesso facoltativo**: `optional_host_permissions` per `https://explorer.lichess.ovh/*`. Chrome lo chiede solo quando si attiva l'interruttore e viene rimosso quando si spegne; se l'utente rifiuta, l'opzione resta spenta. All'avvio l'opzione resta attiva solo se anche il permesso è ancora concesso.
+3. **Dati minimi**: va fuori solo la posizione (FEN senza numero di mossa), niente username né partita. Un test controlla l'indirizzo delle richieste.
+4. **Gentile col servizio**: richieste una alla volta, distanziate di 700 ms, attesa di 350 ms mentre si scorrono le mosse, cache in memoria.
+5. **Cosa mostra**: sotto le mosse migliori, le mosse più giocate dai maestri nella posizione con percentuali bianco/patta/nero, l'evidenza della mossa che hai giocato («giocata da N maestri» oppure «nessun maestro l'ha giocata») e le partite di riferimento con link a Lichess. I nomi arrivano da fuori e passano da `esc()`.
+6. Informativa privacy, scheda dello store e `SECURITY.md` aggiornate.
+
+Limite noto: dall'ambiente di sviluppo `explorer.lichess.ovh` non era raggiungibile, quindi la funzione è provata solo con risposte simulate. Se Lichess richiede un accesso per questo servizio (risposta 401/403) l'estensione mostra un messaggio chiaro e non funziona finché non lo si gestisce.
+
 ## Come è verificato
-- **83 test veloci** (`npm test`): logica pura, chiavi di traduzione, contrasti AA, sicurezza dell'HTML, backup, errori, informativa.
-- **19 test end-to-end** (`npm run test:e2e`): Chromium con l'estensione caricata e API di chess.com simulate.
+- **90 test veloci** (`npm test`): logica pura, chiavi di traduzione, contrasti AA, sicurezza dell'HTML, backup, errori, informativa.
+- **20 test end-to-end** (`npm run test:e2e`): Chromium con l'estensione caricata e API di chess.com simulate.
 - **CI su GitHub**: entrambi i gruppi su ogni push della pull request.
 
 ## Cosa non è stato verificato
 - **Il sito reale di chess.com.** Selettori della pagina, riconoscimento della fine partita e ritardo di comparsa nell'archivio
   pubblico sono stati provati solo su pagine simulate. È il primo test da fare: aprire una partita finita, premere **Analizza partita
   aperta** e, se serve, usare **Diagnostica** (Impostazioni) per ottenere un rapporto da condividere.
-- **Il confronto con le partite dei maestri** non è stato fatto: richiederebbe l'API di Lichess, quindi un permesso in più nel
-  manifest e l'invio delle posizioni a un servizio esterno. Se lo si vuole, va introdotto come opzione da attivare e dichiarata
-  nell'informativa privacy.
+- **Il confronto con i maestri** (fase 9) è provato solo con risposte simulate di Lichess: il servizio reale non era raggiungibile
+  e potrebbe richiedere un accesso.
 - Il **watcher dell'analisi automatica** è coperto da un test end-to-end su una pagina chess.com simulata (rileva la partita aperta e avvia l'analisi), ma non è provato sul sito reale.
 
 ## Da fare a mano

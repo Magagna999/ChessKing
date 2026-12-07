@@ -14,3 +14,21 @@ Il codice sorgente completo dell'estensione è in questo repository (cartella `e
 
 ChessKing non è affiliato né approvato da Chess.com. "Chess.com" è un marchio dei rispettivi proprietari; l'estensione
 usa solo le API pubbliche documentate.
+
+## Integrità dei file inclusi
+Impronte SHA-256 dei file binari e delle librerie nel repository (le verifica `tests/integrity.test.mjs`).
+I file del motore *lite* sono identici a quelli del pacchetto npm `stockfish@19.0.1`
+(`sha512-bTwsO4e9HAwPBKls1+szcfibmaWRNzTF20rQE/XPdB3LOSoT6XTZDr1zYwriwSRRFT5MkvqrglPmJrKEVXGnyQ==`).
+
+| File | SHA-256 |
+| --- | --- |
+| `extension/engine/stockfish-19-lite-single.js` | `ccb130d7ff29408531c47d859a49f91d59d4f482d05a53eb1a3231a4f624c91a` |
+| `extension/engine/stockfish-19-lite-single.wasm` | `ee4f115bdb2d32cadf96cada104a05b5ec257d7ad6f57582190b49bc71f096de` |
+| `extension/lib/chess.js` | `0fa99f23f5c9c6b5d90fe4d78e83fc7f585f7d62fdb305af92450ae4a62febaf` |
+
+Motore *completo* (opzionale, non nel repository; `npm run fetch-engine` ne verifica le impronte):
+
+| File | SHA-256 |
+| --- | --- |
+| `stockfish-19-single.js` | `8071dee87312f74805a859de933e1a1ef465579ab1a51fbd597388cdce9d444d` |
+| `stockfish-19-single.wasm` | `991bede2f253ebb08ff01fcc48270f4b9c8e66b12d5bd5f8d6f52eb3e3b3a740` |
