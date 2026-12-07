@@ -20,10 +20,10 @@ export function t(key, vars) {
 
 // Applica le traduzioni agli elementi marcati con data-i18n / data-i18n-html / -ph / -aria / -title.
 export function applyI18n(root = document) {
-  root.querySelectorAll('[data-i18n]').forEach((e) => { e.textContent = t(e.dataset.i18n); });
-  root.querySelectorAll('[data-i18n-html]').forEach((e) => { e.innerHTML = t(e.dataset.i18nHtml); });
-  root.querySelectorAll('[data-i18n-ph]').forEach((e) => { e.placeholder = t(e.dataset.i18nPh); });
-  root.querySelectorAll('[data-i18n-aria]').forEach((e) => { e.setAttribute('aria-label', t(e.dataset.i18nAria)); });
-  root.querySelectorAll('[data-i18n-title]').forEach((e) => { e.title = t(e.dataset.i18nTitle); });
+  root.querySelectorAll('[data-i18n]').forEach((/** @type {HTMLElement} */ e) => { e.textContent = t(e.dataset.i18n); });
+  root.querySelectorAll('[data-i18n-html]').forEach((/** @type {HTMLElement & HTMLInputElement} */ e) => { e.innerHTML = t(e.dataset.i18nHtml); });
+  root.querySelectorAll('[data-i18n-ph]').forEach((/** @type {HTMLElement & HTMLInputElement} */ e) => { e.placeholder = t(e.dataset.i18nPh); });
+  root.querySelectorAll('[data-i18n-aria]').forEach((/** @type {HTMLElement & HTMLInputElement} */ e) => { e.setAttribute('aria-label', t(e.dataset.i18nAria)); });
+  root.querySelectorAll('[data-i18n-title]').forEach((/** @type {HTMLElement & HTMLInputElement} */ e) => { e.title = t(e.dataset.i18nTitle); });
   if (root.documentElement) root.documentElement.lang = lang;
 }

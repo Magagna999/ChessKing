@@ -4,7 +4,6 @@ const lc = (s) => String(s).toLowerCase();
 // ---------- Scouting ----------
 const WIN = ['win'];
 const DRAW = ['agreed', 'repetition', 'stalemate', 'insufficient', '50move', 'timevsinsufficient'];
-const score = (r) => (WIN.includes(r) ? 1 : DRAW.includes(r) ? 0.5 : 0);
 const outcome = (r) => (WIN.includes(r) ? 'w' : DRAW.includes(r) ? 'd' : 'l');
 
 export function openingName(g) {
@@ -137,7 +136,6 @@ function pct(x) { return Math.round(x * 100) + '%'; }
 function tips(r) {
   const t = [];
   if (r.sample < 20) t.push(tr('s.small', { n: r.sample }));
-  const o = r.overall;
   if (r.sample >= 20) {
     if (r.asWhite.n >= 8 && r.asBlack.n >= 8) {
       const diff = r.asWhite.pct - r.asBlack.pct;
