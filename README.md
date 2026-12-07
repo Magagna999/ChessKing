@@ -1,2 +1,28 @@
-# ChessKing
-The ultimate Chess plugin
+# ChessKing – estensione Chrome per chess.com
+
+Estensione (Manifest V3, pannello laterale) con due funzioni:
+
+1. **Analisi partita con Stockfish** (WASM, locale): valutazione di ogni posizione, le 3 mosse migliori in ordine
+   (con linea e valutazione), classificazione delle mosse (ottima / imprecisione / errore / svista), precisione
+   per colore, grafico del vantaggio ed elenco degli errori principali.
+2. **Scouting avversario** dalle API pubbliche di chess.com: profilo, rating, forma recente, aperture preferite
+   (e relativo punteggio) con bianco e nero, ritmi di gioco, come vince/perde e consigli automatici.
+
+## Fair play
+L'analisi con motore è volutamente limitata alle **partite già terminate** (vengono lette dall'archivio pubblico
+di chess.com): durante una partita in corso contro un umano l'aiuto di un engine è vietato dal regolamento
+chess.com e porta al ban. Lo scouting dell'avversario usa solo dati pubblici.
+
+## Installazione
+1. `chrome://extensions` → attiva **Modalità sviluppatore**
+2. **Carica estensione non pacchettizzata** → seleziona la cartella `extension/`
+3. Apri chess.com, clicca l'icona ♚ per aprire il pannello laterale, inserisci il tuo username.
+
+## Uso
+- **Analisi partita**: «Analizza partita aperta» (pagina `…/game/live/ID` di una partita finita) oppure scegli
+  dalle ultime partite. Frecce ◀ ▶ (o tastiera) per scorrere le mosse.
+- **Avversario**: scrivi l'username (o «Rileva avversario dalla pagina») e premi «Analizza profilo».
+
+## Note tecniche
+- Stockfish 10 (WASM) e chess.js sono inclusi in `extension/engine` e `extension/lib` (licenze GPL / BSD nelle cartelle).
+- I dati dello scouting si basano sulle ultime ~300 partite degli ultimi 3 mesi: con campioni piccoli le tendenze sono indicative.

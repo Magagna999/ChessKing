@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>ChessKing</title>
+<link rel="stylesheet" href="sidepanel.css">
+</head>
+<body>
+<header>
+  <h1>♚ ChessKing</h1>
+  <div class="user">
+    <label>Il tuo username chess.com
+      <input id="me" placeholder="es. magnuscarlsen" autocomplete="off">
+    </label>
+  </div>
+  <nav>
+    <button class="tab active" data-tab="game">Analisi partita</button>
+    <button class="tab" data-tab="scout">Avversario</button>
+  </nav>
+</header>
+
+<main>
+  <section id="tab-game">
+    <p class="note">Il motore Stockfish analizza solo partite <b>già terminate</b> (fair play: nessun aiuto durante una partita in corso).</p>
+    <div class="row">
+      <button id="btn-current">Analizza partita aperta</button>
+      <button id="btn-refresh">Le mie ultime partite</button>
+    </div>
+    <div id="game-status" class="status"></div>
+    <ul id="game-list" class="list"></ul>
+
+    <div id="review" hidden>
+      <div id="review-head"></div>
+      <div class="progress"><div id="bar"></div></div>
+      <div id="acc"></div>
+      <svg id="graph" viewBox="0 0 300 70" preserveAspectRatio="none"></svg>
+      <div class="boardwrap">
+        <div id="board"></div>
+        <div id="pos-info"></div>
+      </div>
+      <div class="row">
+        <button id="prev">◀</button><button id="next">▶</button>
+        <span id="ply-label"></span>
+      </div>
+      <h3>Mosse migliori in questa posizione</h3>
+      <ol id="best" class="best"></ol>
+      <h3>Errori principali</h3>
+      <ul id="mistakes" class="list"></ul>
+    </div>
+  </section>
+
+  <section id="tab-scout" hidden>
+    <div class="row">
+      <input id="opp" placeholder="username avversario" autocomplete="off">
+      <button id="btn-scout">Analizza profilo</button>
+    </div>
+    <button id="btn-detect" class="link">Rileva avversario dalla pagina</button>
+    <div id="scout-status" class="status"></div>
+    <div id="scout-out"></div>
+  </section>
+</main>
+<script type="module" src="sidepanel.js"></script>
+</body>
+</html>
