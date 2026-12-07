@@ -286,3 +286,91 @@ pre{white-space:pre-wrap;background:var(--surface);border:1px solid var(--border
 .tcard .chart{cursor:pointer;border-radius:8px}
 .kv b{white-space:nowrap}
 .langsel{position:absolute;top:12px;right:14px;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:3px 6px;font:600 11px/1 inherit;cursor:pointer}
+
+/* ===== Polish v2: più carattere ===== */
+:root{
+  --grad-accent:linear-gradient(135deg,#a6dd5c 0%,#6fb82f 55%,#4f9a2a 100%);
+  --grad-card:linear-gradient(160deg,color-mix(in srgb,var(--surface) 92%,#fff) 0%,var(--surface) 60%);
+  --glow:0 0 0 1px color-mix(in srgb,var(--accent) 35%,transparent),0 8px 28px color-mix(in srgb,var(--accent) 22%,transparent);
+}
+html{background:var(--bg)}
+body{background:
+  radial-gradient(520px 260px at 85% -40px,color-mix(in srgb,var(--accent) 16%,transparent),transparent 70%),
+  radial-gradient(420px 300px at -10% 18%,color-mix(in srgb,var(--accent-2) 11%,transparent),transparent 70%),
+  var(--bg);background-attachment:fixed}
+/* Header */
+.app-header{background:color-mix(in srgb,var(--bg) 70%,transparent);backdrop-filter:blur(18px) saturate(1.4)}
+.brand h1{font-size:18px;font-weight:800;letter-spacing:-.02em;background:linear-gradient(90deg,var(--text),color-mix(in srgb,var(--accent) 80%,var(--text)));-webkit-background-clip:text;background-clip:text;color:transparent}
+.logo{animation:float 5s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-2px) rotate(-2deg)}}
+.account{background:color-mix(in srgb,var(--surface) 80%,transparent);box-shadow:inset 0 1px 0 rgba(255,255,255,.04)}
+.tabs{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:3px;gap:3px;margin:10px 0 10px}
+.tab{border:0!important;border-radius:9px;padding:8px 6px}
+.tab.active{background:var(--grad-accent);color:var(--accent-ink);box-shadow:0 4px 14px color-mix(in srgb,var(--accent) 35%,transparent)}
+.tab.active .ic{color:var(--accent-ink)}
+.langsel{backdrop-filter:blur(6px)}
+/* Bottoni */
+.btn{border-radius:11px;box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}
+.btn.primary{background:var(--grad-accent);position:relative;overflow:hidden;box-shadow:0 6px 18px color-mix(in srgb,var(--accent) 30%,transparent),inset 0 1px 0 rgba(255,255,255,.35)}
+.btn.primary::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.35) 50%,transparent 65%);transform:translateX(-120%);transition:transform .6s}
+.btn.primary:hover:not(:disabled)::after{transform:translateX(120%)}
+.btn.primary:hover:not(:disabled){background:var(--grad-accent);filter:brightness(1.06);transform:translateY(-1px)}
+/* Card */
+.card,.accbox,.players,.tile,.boardcard{background:var(--grad-card);border-color:var(--border);box-shadow:0 1px 0 rgba(255,255,255,.04) inset,0 6px 20px rgba(0,0,0,.16)}
+.card,.accbox,.tile,.rt{transition:transform .18s,border-color .18s,box-shadow .18s}
+.card:hover,.accbox:hover,.tile:hover{border-color:color-mix(in srgb,var(--accent) 35%,var(--border));transform:translateY(-1px)}
+.card h4{color:var(--text);opacity:.8}
+.sec{display:flex;align-items:center;gap:8px}
+.sec::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--border-strong),transparent)}
+/* Animazione a cascata dei card dello scouting */
+#scout-out>*{animation:rise .5s cubic-bezier(.2,.7,.2,1) both}
+#scout-out>*:nth-child(2){animation-delay:.05s}#scout-out>*:nth-child(3){animation-delay:.1s}#scout-out>*:nth-child(4){animation-delay:.15s}#scout-out>*:nth-child(5){animation-delay:.2s}#scout-out>*:nth-child(n+6){animation-delay:.25s}
+@keyframes rise{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}
+/* Hero profilo */
+.hero .avatar{box-shadow:0 0 0 3px var(--surface),0 0 0 5px color-mix(in srgb,var(--accent) 60%,transparent),0 8px 20px rgba(0,0,0,.35)}
+.rt{background:linear-gradient(160deg,var(--surface-2),var(--surface));position:relative;overflow:hidden}
+.rt::before{content:"";position:absolute;right:-18px;top:-18px;width:60px;height:60px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--accent) 22%,transparent),transparent 70%)}
+.rt .num,.tile b{background:linear-gradient(180deg,var(--text),color-mix(in srgb,var(--text) 65%,var(--accent)));-webkit-background-clip:text;background-clip:text;color:transparent}
+/* Elenco partite */
+.glist li{background:var(--grad-card);border-radius:13px}
+.glist li:hover{box-shadow:var(--glow)}
+.res{box-shadow:0 2px 8px rgba(0,0,0,.25)}
+.res.w{background:linear-gradient(135deg,#9bd352,#5fa227)}.res.l{background:linear-gradient(135deg,#ef6a62,#c93a32)}
+/* Anelli precisione */
+.ring-fg{filter:drop-shadow(0 0 4px currentColor);animation:ringin 1s ease-out both}
+@keyframes ringin{from{opacity:.2}to{opacity:1}}
+.ring b{font-size:18px;letter-spacing:-.02em}
+/* Scacchiera */
+#boardbox{filter:drop-shadow(0 10px 18px rgba(0,0,0,.35))}
+#board{border-radius:10px;box-shadow:0 0 0 3px color-mix(in srgb,var(--text) 10%,transparent)}
+#evalbar{border-radius:8px;box-shadow:inset 0 0 8px rgba(0,0,0,.45)}
+#board .hl{box-shadow:inset 0 0 0 100px color-mix(in srgb,var(--sq-hl) 100%,transparent)}
+#board img{transition:transform .15s}
+#board>div:hover img{transform:scale(1.06)}
+:root[data-board=brown]{--sq-l:#f0d9b5;--sq-d:#b58863;--sq-hl:#d4c56a}
+:root[data-board=blue]{--sq-l:#dee3e6;--sq-d:#8ca2ad;--sq-hl:#b8cf7a}
+:root[data-board=slate]{--sq-l:#c9c9cf;--sq-d:#5b5f73;--sq-hl:#a9b87a}
+.themes{display:flex;gap:8px;justify-content:center;margin-top:10px}
+.themes button{width:22px;height:22px;border-radius:50%;border:2px solid var(--border-strong);cursor:pointer;padding:0;transition:transform .15s,border-color .15s}
+.themes button:hover{transform:scale(1.15)}
+.themes button.on{border-color:var(--text);box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--accent)}
+.themes [data-b=green]{background:linear-gradient(135deg,#eeeed2 50%,#769656 50%)}
+.themes [data-b=brown]{background:linear-gradient(135deg,#f0d9b5 50%,#b58863 50%)}
+.themes [data-b=blue]{background:linear-gradient(135deg,#dee3e6 50%,#8ca2ad 50%)}
+.themes [data-b=slate]{background:linear-gradient(135deg,#c9c9cf 50%,#5b5f73 50%)}
+/* Mosse e liste */
+.best li{transition:transform .15s,border-color .15s}
+.best li:hover{transform:translateX(2px)}
+.mv.on{box-shadow:0 0 0 1px var(--accent-2),0 4px 12px color-mix(in srgb,var(--accent-2) 30%,transparent)}
+.mlist li{background:var(--grad-card);transition:transform .15s}
+.mlist li:hover{transform:translateX(3px)}
+/* Barra progresso */
+#bar{background:linear-gradient(90deg,var(--accent-2),var(--accent),var(--accent-2));background-size:200% 100%;animation:shimmer 1.6s linear infinite}
+.progress.done #bar{animation:none;background:var(--accent)}
+/* Stato vuoto */
+.empty svg{filter:drop-shadow(0 8px 16px rgba(0,0,0,.3));animation:float 6s ease-in-out infinite}
+/* Switch / watch */
+.watch{background:var(--grad-card)}
+.watch.found{border-color:color-mix(in srgb,var(--c-best) 50%,transparent)}
+::selection{background:color-mix(in srgb,var(--accent) 40%,transparent)}
+*{scrollbar-width:thin;scrollbar-color:var(--surface-3) transparent}

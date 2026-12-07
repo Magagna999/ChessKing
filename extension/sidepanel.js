@@ -12,6 +12,10 @@ const $ = (id) => document.getElementById(id);
 // Lingua: scelta salvata, altrimenti quella del browser (italiano → it, altrimenti en).
 setLang(detectLang((await chrome.storage.local.get('lang')).lang, navigator.language));
 applyI18n(); $('lang').value = getLang();
+// Tema scacchiera
+const setBoard = (b) => { document.documentElement.dataset.board = b; document.querySelectorAll('#themes button').forEach((x) => x.classList.toggle('on', x.dataset.b === b)); };
+setBoard((await chrome.storage.local.get('board')).board || 'green');
+document.querySelectorAll('#themes button').forEach((x) => x.addEventListener('click', () => { setBoard(x.dataset.b); chrome.storage.local.set({ board: x.dataset.b }); }));
 $('lang').addEventListener('change', async () => { await chrome.storage.local.set({ lang: $('lang').value }); location.reload(); });
 const pct = (x) => Math.round(x * 100) + '%';
 const date = (ts) => (ts ? new Date(ts * 1000).toLocaleDateString(getLang() === 'it' ? 'it-IT' : 'en-GB') : '–');
