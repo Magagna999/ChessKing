@@ -193,3 +193,18 @@ test('analisi: stima del tempo rimanente e annullamento', T, () => withPanel(asy
   assert.equal(await page.isVisible('#review'), false);
   assert.deepEqual(errors, []);
 }));
+
+test('analisi approfondita della posizione corrente a revisione completata', T, () => withPanel(async ({ page, errors }) => {
+  await page.fill('#me', 'Giulia'); await page.dispatchEvent('#me', 'change');
+  await page.click('#btn-refresh'); await page.waitForSelector('#game-list li');
+  await page.click('#game-list li:nth-child(1)');
+  assert.equal(await page.isDisabled('#btn-deep'), true); // durante l'analisi non è disponibile
+  await page.waitForFunction(() => document.getElementById('progress').classList.contains('done'), null, { timeout: 120000 });
+  await page.click('#next'); await page.click('#next');
+  await page.waitForFunction(() => !document.getElementById('btn-deep').disabled);
+  await page.click('#btn-deep');
+  await page.waitForFunction(() => /profondità|depth/i.test(document.getElementById('best').textContent), null, { timeout: 30000 });
+  assert.equal(await page.isDisabled('#btn-deep'), true); // già approfondita
+  assert.ok(await page.locator('#best li').count() >= 2);
+  assert.deepEqual(errors, []);
+}));

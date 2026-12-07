@@ -145,6 +145,20 @@ $('btn-lichess').addEventListener('click', async () => {
   } catch { setStatus($('game-status'), t('li.fail'), true); }
   chrome.tabs.create({ url: 'https://lichess.org/paste' });
 });
+// Analisi approfondita della posizione corrente: solo a revisione completata (partita già finita), non altera il riepilogo né la cache.
+$('btn-deep').addEventListener('click', async () => {
+  if (!S.R || !S.engine || !$('progress').classList.contains('done')) return;
+  const i = S.R.cur, run = S.run, btn = $('btn-deep');
+  if (!S.R.an[i]) return;
+  btn.disabled = true; $('deep-label').textContent = t('p.deepRun');
+  try {
+    const r = await S.engine.analyze(S.R.fens[i], 6000);
+    if (run !== S.run) return;
+    (S.R.deep = S.R.deep || {})[i] = r;
+  } catch (e) { logErr('analisi approfondita', e); }
+  $('deep-label').textContent = t('p.deep'); updateDeep(); showBest();
+});
+const updateDeep = () => { $('btn-deep').disabled = !S.R || !S.engine || !$('progress').classList.contains('done') || !S.R.an[S.R.cur] || !!(S.R.deep && S.R.deep[S.R.cur]); };
 $('btn-back').addEventListener('click', backToList);
 $('btn-cancel').addEventListener('click', backToList);   // annulla l'analisi in corso e torna all'elenco
 $('btn-pgn').addEventListener('click', () => {
@@ -289,7 +303,7 @@ const evCls = (l, turn) => ((turn === 'w' ? l.cp : -l.cp) >= 0 ? 'pos' : 'neg');
 
 function showBest() {
   if (!S.R) return;
-  const i = S.R.cur, a = S.R.an[i], ol = $('best'); ol.innerHTML = '';
+  const i = S.R.cur, a = (S.R.deep && S.R.deep[i]) || S.R.an[i], ol = $('best'); ol.innerHTML = '';
   const turn = S.R.fens[i].split(' ')[1];
   if (a === undefined) { ol.innerHTML = '<li><span class="note ev" style="grid-column:1/4">' + t('p.running') + '</span></li>'; return; }
   if (a === null) { ol.innerHTML = '<li><span class="note ev" style="grid-column:1/4">' + t('p.gameEnd') + '</span></li>'; return; }
@@ -299,6 +313,7 @@ function showBest() {
     li.innerHTML = `<span class="rk">${k + 1}</span><span class="san">${esc(sanOf(i, l.pv[0]))}${l.pv[0] === uci ? ' <span class="tag t-best">' + t('p.played') + '</span>' : ''}</span><span class="ev2 ${evCls(l, turn)}">${fmt(l, turn)}</span><span class="pv" title="${esc(pvSan(i, l.pv, 8))}">${esc(pvSan(i, l.pv))} · ${t('p.depth', { d: l.depth })}</span>`;
     ol.appendChild(li);
   });
+  if (S.R.deep && S.R.deep[i]) { const li = document.createElement('li'); li.innerHTML = `<span class="note ev" style="grid-column:1/4">${t('p.deepDone', { d: a[0].depth || '?' })}</span>`; ol.appendChild(li); }
   if (played && !a.some((l) => l.pv[0] === uci)) {
     const li = document.createElement('li'); li.innerHTML = `<span class="note">${t('p.playedMove')} <b>${esc(S.R.sans[i])}</b></span>`; ol.appendChild(li);
   }
@@ -353,7 +368,7 @@ function render() {
   $('pos-info').innerHTML = (pcl ? `<span class="tag t-${CL_CLASS(pcl)}">${pcl.label}${pcl.isTop ? '' : ` −${pcl.loss.toFixed(0)}%`}</span>${tacticTag(pcl)}${pcl.missedMate ? '<span class="tag t-blunder">' + t('p.missedMate') + '</span>' : ''}` : '') +
     (() => { const v = S.R.an[i] !== undefined ? evalWhite(i) : null; return `<span class="evpill ${v !== null && v < 0 ? 'neg' : 'pos'}" title="${t('p.evTitle')}">${v === null ? '…' : Math.abs(v) >= 9000 ? '#' : (v > 0 ? '+' : '') + (v / 100).toFixed(2)}</span>`; })();
   if (S.R.cl) renderMoves();
-  showBest();
+  showBest(); updateDeep();
   drawGraph();
   if (S.R.time) { const old = $('timecard').querySelector('svg'); if (old) old.outerHTML = timeChart(S.R.time.used, S.R.time.clocks.map((c) => c < troubleLimit(S.R.time.base)), S.R.cur), $('timecard').querySelector('svg').addEventListener('click', timeClick); }
 }
