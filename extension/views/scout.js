@@ -1,4 +1,4 @@
-import { $, TC_LABEL, date, kv, me, pageInfo, pct, resName, setStatus } from './shared.js';
+import { $, pieceSrc, TC_LABEL, date, kv, me, pageInfo, pct, resName, setStatus } from './shared.js';
 import { Chess } from '../lib/chess.js';
 import { TC_ICON, avatar, donut, esc, icon, scoreBar, sparkArea, wdlBar } from '../ui.js';
 import { fmtSecs } from '../clock.js';
@@ -109,7 +109,7 @@ function miniBoard(line, flip) {
   let h = '';
   for (let r = 0; r < 8; r++) for (let f = 0; f < 8; f++) {
     const rr = flip ? 7 - r : r, ff = flip ? 7 - f : f, p = rows[rr][ff], sq = 'abcdefgh'[ff] + (8 - rr);
-    h += `<div class="${(rr + ff) % 2 ? 'd' : 'l'}${last && (sq === last.from || sq === last.to) ? ' hl' : ''}">${p ? `<img src="pieces/${p.color}${p.type}.svg" alt="">` : ''}</div>`;
+    h += `<div class="${(rr + ff) % 2 ? 'd' : 'l'}${last && (sq === last.from || sq === last.to) ? ' hl' : ''}">${p ? `<img src="${pieceSrc(p)}" alt="">` : ''}</div>`;
   }
   return h;
 }

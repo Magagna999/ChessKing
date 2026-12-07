@@ -1,4 +1,4 @@
-import { $, S, arrow, me } from './shared.js';
+import { $, S, arrow, me, pieceImg } from './shared.js';
 import { Chess } from '../lib/chess.js';
 import { esc, icon } from '../ui.js';
 import { grade, isCorrect, pickDue, sanFor } from '../training.js';
@@ -41,7 +41,7 @@ function tDraw(mark = {}) {
     if (mark.ok === sq) d.classList.add('okmv'); if (mark.bad === sq) d.classList.add('badmv');
     if (f === 0) d.insertAdjacentHTML('beforeend', `<span class="co r">${8 - rr}</span>`);
     if (r === 7) d.insertAdjacentHTML('beforeend', `<span class="co f">${'abcdefgh'[ff]}</span>`);
-    if (p) { const im = document.createElement('img'); im.src = `pieces/${p.color}${p.type}.svg`; im.alt = ''; d.appendChild(im); }
+    if (p) d.appendChild(pieceImg(p));
     d.tabIndex = 0; d.setAttribute('role', 'button');
     d.setAttribute('aria-label', t('pc.label', { sq, piece: p ? `${t('pc.' + p.type)} ${t(p.color === 'w' ? 'pc.w' : 'pc.b2')}` : t('pc.empty') }));
     d.addEventListener('click', () => tClick(sq));

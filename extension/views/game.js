@@ -1,4 +1,4 @@
-import { $, S, arrow, date, kv, me, outcomeOf, pageInfo, resName, setStatus, useFull } from './shared.js';
+import { $, S, arrow, pieceImg, uciMove, date, kv, me, outcomeOf, pageInfo, resName, setStatus, useFull } from './shared.js';
 import { BADGE, TC_ICON, avatar, esc, evalChart, icon, ring, timeChart } from '../ui.js';
 import { Chess } from '../lib/chess.js';
 import { Engine } from '../engine.js';
@@ -260,7 +260,7 @@ function sanOf(i, uci, pvIdx = 0, pv) {
     const c = new Chess(S.R.fens[i]);
     const seq = pv ? pv.slice(0, pvIdx + 1) : [uci];
     let last = '';
-    for (const u of seq) last = c.move({ from: u.slice(0, 2), to: u.slice(2, 4), promotion: u[4] }).san;
+    for (const u of seq) last = c.move(uciMove(u)).san;
     return last;
   } catch { return uci; }
 }
@@ -269,7 +269,7 @@ function pvSan(i, pv, n = 6) {
     const c = new Chess(S.R.fens[i]); const out = [];
     for (const u of pv.slice(0, n)) {
       const num = c.moveNumber(), t = c.turn();
-      const san = c.move({ from: u.slice(0, 2), to: u.slice(2, 4), promotion: u[4] }).san;
+      const san = c.move(uciMove(u)).san;
       out.push((t === 'w' ? num + '. ' : (out.length ? '' : num + '... ')) + san);
     }
     return out.join(' ');
@@ -319,7 +319,7 @@ function render() {
     if (last && (sq === last.from || sq === last.to)) d.classList.add('hl');
     if (f === 0) d.insertAdjacentHTML('beforeend', `<span class="co r">${8 - rr}</span>`);
     if (r === 7) d.insertAdjacentHTML('beforeend', `<span class="co f">${'abcdefgh'[ff]}</span>`);
-    if (p) { const im = document.createElement('img'); im.src = `pieces/${p.color}${p.type}.svg`; im.alt = ''; d.appendChild(im); }
+    if (p) d.appendChild(pieceImg(p));
     if (last && sq === last.to && pcl) {
       const key = pcl.tactic && pcl.tactic.type === 'brilliant' ? 'brill' : pcl.isTop ? 'best' : pcl.cls;
       const bdg = BADGE[key];

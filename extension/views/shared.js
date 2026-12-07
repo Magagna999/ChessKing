@@ -33,3 +33,6 @@ export function arrow(from, to, color, flip, w = 0.17) {
     `<polygon points="${x2},${y2} ${ex + px * 0.2},${ey + py * 0.2} ${ex - px * 0.2},${ey - py * 0.2}" style="fill:${color}" opacity=".9"/>`;
 }
 export const TC_LABEL = { bullet: 'Bullet', blitz: 'Blitz', rapid: 'Rapid', daily: 'Daily' };
+export const pieceSrc = (p) => `pieces/${p.color}${p.type}.svg`;
+export const pieceImg = (p) => { const im = document.createElement('img'); im.src = pieceSrc(p); im.alt = ''; return im; };
+export const uciMove = (u) => ({ from: u.slice(0, 2), to: u.slice(2, 4), promotion: u[4] });
