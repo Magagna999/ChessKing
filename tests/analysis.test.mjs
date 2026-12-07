@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { winPct, evalWhite, classify, accuracy, bookPlies } from '../extension/analysis.js';
+import { winPct, evalWhite, classify, accuracy, bookPlies, annotatedPgn } from '../extension/analysis.js';
 
 const line = (cp, uci, mate = null) => ({ cp, mate, pv: [uci], depth: 12 });
 const W = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
@@ -54,4 +54,18 @@ test('accuracy e bookPlies', () => {
   assert.equal(accuracy(R, cl).w, 100);
   assert.equal(accuracy(R, cl).b, null);
   assert.equal(bookPlies(R), 1);
+});
+
+test('PGN annotato: intestazioni, NAG, eval e mossa migliore', () => {
+  const R = {
+    fens: [W, B, W], sans: ['f3', 'e5'], hist: [{ from: 'f2', to: 'f3' }, { from: 'e7', to: 'e5' }], finalMate: false,
+    an: [[line(30, 'e2e4')], [line(800, 'e7e5')], [line(0, 'g1f3')]],
+  };
+  const cl = [classify(R, 0), null];
+  const pgn = annotatedPgn(R, cl, '[Event "Live"]\n[White "a"]\n[Black "b"]\n[Result "1-0"]\n\n1. f3 e5 1-0', (i, u) => (u === 'e2e4' ? 'e4' : u));
+  assert.match(pgn, /\[Annotator "ChessKing"\]/);
+  assert.match(pgn, /\[Result "1-0"\]/);
+  assert.match(pgn, /1\. f3\?\? \{ \[%eval -8\.00\] Migliore: e4 \(0\.30\)\. \}/);
+  assert.match(pgn, /e5 \{ \[%eval 0\.00\] \}/);
+  assert.ok(pgn.trim().endsWith('1-0'));
 });

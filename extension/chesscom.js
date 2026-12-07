@@ -41,7 +41,7 @@ export function gameIdOf(g) { const m = (g.url || '').match(/(\d+)$/); return m 
 import { computeScout } from './scouting.js';
 export { computeScout };
 
-export async function scout(user, onStatus = () => {}) {
+export async function scout(user, onStatus = () => {}, me = null) {
   const u = lc(user);
   onStatus('Scarico profilo e statistiche…');
   const [profile, stats] = await Promise.all([get(`/player/${u}`), get(`/player/${u}/stats`).catch(() => ({}))]);
@@ -53,5 +53,5 @@ export async function scout(user, onStatus = () => {}) {
       ? 'chess.com ha rifiutato la richiesta delle partite (limite di frequenza). Riprova tra qualche minuto: profilo e rating sono comunque validi.'
       : 'Impossibile scaricare le partite recenti (' + e.message + ').';
   }
-  return computeScout(u, games, profile, stats, warning);
+  return computeScout(u, games, profile, stats, warning, me);
 }

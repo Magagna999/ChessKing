@@ -41,13 +41,34 @@ function repertoire(rows) {
   return out;
 }
 
+// Scontri diretti (visti dal giocatore osservato) con `me` nel campione scaricato.
+export function headToHead(rows, me) {
+  if (!me) return null;
+  const m = lc(me);
+  const list = rows.filter((r) => lc(r.opp.username) === m);
+  const n = list.length, w = list.filter((r) => r.o === 'w').length, d = list.filter((r) => r.o === 'd').length;
+  return { n, scouted: { w, d, l: n - w - d }, games: list.slice(0, 5).map((r) => ({ o: r.o, white: r.white, tc: r.tc, t: r.g.end_time, url: r.g.url })) };
+}
+
+// Rating nel tempo sul ritmo più giocato (ordine cronologico).
+export function ratingTrend(rows) {
+  if (!rows.length) return null;
+  const cnt = {};
+  rows.forEach((r) => { cnt[r.tc] = (cnt[r.tc] || 0) + 1; });
+  const tc = Object.entries(cnt).sort((a, b) => b[1] - a[1])[0][0];
+  const pts = rows.filter((r) => r.tc === tc && r.me.rating).map((r) => [r.g.end_time, r.me.rating]).sort((a, b) => a[0] - b[0]);
+  if (pts.length < 2) return null;
+  const first = pts[0][1], last = pts[pts.length - 1][1];
+  return { tc, pts, first, last, delta: last - first, min: Math.min(...pts.map((p) => p[1])), max: Math.max(...pts.map((p) => p[1])) };
+}
+
 function plies(g) {
   const mv = (g.pgn || '').replace(/\{[^}]*\}/g, '').match(/\d+\.(?!\.)/g);
   return mv ? mv.length : 0;
 }
 
 // Calcolo puro (nessuna rete / nessuna API del browser): testabile con Node.
-export function computeScout(user, games, profile, stats = {}, warning = null) {
+export function computeScout(user, games, profile, stats = {}, warning = null, me = null) {
   const u = lc(user);
   games = games.filter((g) => g.rules === 'chess').slice(0, 300);
 
@@ -86,6 +107,8 @@ export function computeScout(user, games, profile, stats = {}, warning = null) {
     last: rows[0] ? rows[0].g.end_time : null,
   };
   result.repertoire = repertoire(rows);
+  result.h2h = headToHead(rows, me);
+  result.ratingTrend = ratingTrend(rows);
   result.tips = tips(result);
   return result;
 }
@@ -119,6 +142,11 @@ function tips(r) {
   if (weakW && weakW.pct < 0.4) t.push(`Con ${weakW.name} (bianco) ha solo ${pct(weakW.pct)}: è un suo punto debole.`);
   const weakB = r.openingsBlack.filter((x) => x.n >= 4).sort((a, b) => a.pct - b.pct)[0];
   if (weakB && weakB.pct < 0.4) t.push(`Con ${weakB.name} (nero) ha solo ${pct(weakB.pct)}: è un suo punto debole.`);
+  if (r.ratingTrend && r.ratingTrend.pts.length >= 15) {
+    const d = r.ratingTrend.delta;
+    if (d >= 40) t.push(`Rating in crescita nel ritmo ${r.ratingTrend.tc}: +${d} nel periodo.`);
+    if (d <= -40) t.push(`Rating in calo nel ritmo ${r.ratingTrend.tc}: ${d} nel periodo.`);
+  }
   const rp = r.repertoire;
   if (rp && r.sample >= 20) {
     const wf = rp.whiteFirst[0];

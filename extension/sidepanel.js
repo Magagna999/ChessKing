@@ -1,7 +1,7 @@
 import { Chess } from './lib/chess.js';
 import { Engine } from './engine.js';
 import { recentGames, gameIdOf, scout } from './chesscom.js';
-import { winPct, evalWhite as evalWhiteImpl, classify as classifyImpl, accuracy } from './analysis.js';
+import { winPct, evalWhite as evalWhiteImpl, classify as classifyImpl, accuracy, annotatedPgn } from './analysis.js';
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -84,7 +84,7 @@ async function analyzeGame(g) {
 
   const white = g.white.username.toLowerCase() === me().toLowerCase();
   R = { g, fens, sans, hist, an: [], cur: 0, white };
-  $('review').hidden = false; $('game-status').textContent = '';
+  $('review').hidden = false; $('game-status').textContent = ''; $('btn-pgn').disabled = true;
   $('review-head').innerHTML = `<b>${esc(g.white.username)}</b> (${g.white.rating}) vs <b>${esc(g.black.username)}</b> (${g.black.rating}) · ${esc(g.time_class)}`;
   $('acc').textContent = ''; $('best').innerHTML = ''; $('mistakes').innerHTML = '';
   render();
@@ -115,11 +115,22 @@ async function analyzeGame(g) {
 const evalWhite = (i) => evalWhiteImpl(R, i);
 const classify = (i) => classifyImpl(R, i);
 
+$('btn-pgn').addEventListener('click', () => {
+  if (!R || !R.cl) return;
+  const txt = annotatedPgn(R, R.cl, R.g.pgn, (i, u) => sanOf(i, u));
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([txt], { type: 'application/x-chess-pgn' }));
+  a.download = `${R.g.white.username}_vs_${R.g.black.username}_${gameIdOf(R.g) || 'partita'}.pgn`;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+});
+
 function summarize() {
   R.cl = R.hist.map((_, i) => classify(i));
   const ac = accuracy(R, R.cl);
   $('acc').innerHTML = `Precisione: ⬜ <b>${ac.w ?? '–'}%</b> · ⬛ <b>${ac.b ?? '–'}%</b>`;
   renderMoves();
+  $('btn-pgn').disabled = false;
   const ul = $('mistakes'); ul.innerHTML = '';
   R.cl.map((c, i) => ({ c, i })).filter((x) => x.c && (x.c.cls === 'blunder' || x.c.cls === 'mistake' || x.c.missedMate))
     .sort((a, b) => b.c.loss - a.c.loss).slice(0, 8).forEach(({ c, i }) => {
@@ -266,7 +277,7 @@ $('btn-scout').addEventListener('click', async () => {
   if (!u) return;
   $('scout-out').innerHTML = '';
   try {
-    const r = await scout(u, (s) => ($('scout-status').textContent = s));
+    const r = await scout(u, (s) => ($('scout-status').textContent = s), me());
     $('scout-status').textContent = '';
     $('scout-out').innerHTML = renderScout(r);
   } catch (e) { $('scout-status').textContent = 'Errore: ' + e.message + ' (utente inesistente?)'; }
@@ -293,6 +304,17 @@ function renderScout(r) {
   ${Object.entries(rp.blackVs).map(([f, arr]) => `<div class="card"><h4>Col nero contro 1.${esc(f)}</h4>${arr.map((e) => row(e, '1...' + e.key)).join('')}</div>`).join('')}
   <div class="card"><h4>Linee più giocate (bianco)</h4>${rp.linesWhite.map((e) => row(e, e.key)).join('') || '<span class="ev">dati insufficienti</span>'}</div>
   <div class="card"><h4>Linee più giocate (nero)</h4>${rp.linesBlack.map((e) => row(e, e.key)).join('') || '<span class="ev">dati insufficienti</span>'}</div>` : '';
+  const h = r.h2h;
+  const h2hCard = h ? (h.n
+    ? `<div class="card"><h4>Scontri diretti con te</h4>${kv('Partite nel campione', h.n)}${kv('Lui: V / P / S', `${h.scouted.w} / ${h.scouted.d} / ${h.scouted.l}`)}<div class="ev">${h.games.map((g) => `<a href="${esc(g.url)}" target="_blank" rel="noopener">${{ w: '🟢', d: '⚪', l: '🔴' }[g.o]} ${g.white ? 'bianco' : 'nero'} · ${esc(g.tc)} · ${date(g.t)}</a>`).join('<br>')}</div></div>`
+    : '<div class="card"><h4>Scontri diretti con te</h4><span class="ev">Nessuna partita contro di te nel campione recente.</span></div>') : '';
+  const tr = r.ratingTrend;
+  const trendCard = tr ? (() => {
+    const W = 300, H = 60, xs = tr.pts.map((p) => p[0]), x0 = xs[0], x1 = xs[xs.length - 1] || x0 + 1, span = Math.max(1, tr.max - tr.min);
+    const pts = tr.pts.map((p) => `${((p[0] - x0) / Math.max(1, x1 - x0) * W).toFixed(1)},${(H - 4 - (p[1] - tr.min) / span * (H - 8)).toFixed(1)}`).join(' ');
+    return `<div class="card"><h4>Rating (${esc(tr.tc)})</h4><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" style="width:100%;height:60px"><polyline fill="none" stroke="#5aa0e6" stroke-width="1.5" points="${pts}"/></svg>
+      ${kv('Inizio → fine', `${tr.first} → ${tr.last} (${tr.delta > 0 ? '+' : ''}${tr.delta})`)}${kv('Min / max', `${tr.min} / ${tr.max}`)}</div>`;
+  })() : '';
   const how = (o) => Object.entries(o).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${v}`).join(' · ') || '–';
   const o = r.overall, deg = (o.w / Math.max(1, o.n)) * 360, deg2 = deg + (o.d / Math.max(1, o.n)) * 360;
   const tiles = `<div class="tiles">
@@ -320,6 +342,6 @@ function renderScout(r) {
   <div class="card"><h4>Aperture – col bianco</h4>${opens(r.openingsWhite)}</div>
   <div class="card"><h4>Aperture – col nero</h4>${opens(r.openingsBlack)}</div>
   <div class="card"><h4>Come vince / perde</h4>${kv('Vince per', '')}<div class="ev">${esc(how(r.winHow))}</div>${kv('Perde per', '')}<div class="ev">${esc(how(r.lossHow))}</div></div>
-  ${repCard}
+  ${trendCard}${h2hCard}${repCard}
   <div class="card"><h4>Riepilogo e consigli</h4><ul class="tips">${r.tips.map((t) => `<li>${esc(t)}</li>`).join('') || '<li>Nessuna tendenza rilevante.</li>'}</ul></div>`;
 }

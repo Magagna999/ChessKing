@@ -78,3 +78,26 @@ test('nessuna partita: nessun crash e avviso propagato', () => {
   assert.equal(r.sample, 0); assert.equal(r.warning, 'bloccato');
   assert.deepEqual(r.repertoire.whiteFirst, []);
 });
+
+test('scontri diretti con me', () => {
+  const g = [
+    game('Rival', 'Me', 'win', 'checkmated', pgn(ITA)),
+    game('Me', 'Rival', 'win', 'resigned', pgn(ITA)),
+    game('Rival', 'Altro', 'win', 'checkmated', pgn(ITA)),
+  ];
+  const r = computeScout('rival', g, {}, {}, null, 'me');
+  assert.equal(r.h2h.n, 2);
+  assert.deepEqual(r.h2h.scouted, { w: 1, d: 0, l: 1 });
+  assert.equal(computeScout('rival', g, {}).h2h, null);
+});
+
+test('andamento rating sul ritmo principale', () => {
+  const g = [];
+  for (let i = 0; i < 20; i++) {
+    const x = game('Rival', 'x', 'win', 'checkmated', pgn(ITA)); x.white.rating = 1500 + i * 5; x.end_time = 1_760_000_000 + i; g.push(x);
+  }
+  g.push(game('Rival', 'y', 'win', 'checkmated', pgn(ITA), { time_class: 'bullet' }));
+  const t = computeScout('rival', g, {}).ratingTrend;
+  assert.equal(t.tc, 'blitz'); assert.equal(t.first, 1500); assert.equal(t.last, 1595); assert.equal(t.delta, 95);
+  assert.equal(computeScout('rival', [game('Rival', 'x', 'win', 'checkmated', pgn(ITA))], {}).ratingTrend, null);
+});

@@ -53,3 +53,35 @@ export function accuracy(R, cl) {
   const avg = (a) => (a.length ? Math.round(a.reduce((x, y) => x + y, 0) / a.length) : null);
   return { w: avg(mine.w), b: avg(mine.b) };
 }
+
+const NAG = { inacc: '?!', mistake: '?', blunder: '??' };
+const fmtEval = (R, i) => { // valutazione (punto di vista del bianco) della posizione i
+  const a = R.an[i];
+  if (!a) return i === R.fens.length - 1 && R.finalMate ? '#0' : '0.00';
+  if (!a.length) return '0.00';
+  const turn = R.fens[i].split(' ')[1];
+  if (a[0].mate !== null) { const m = turn === 'w' ? a[0].mate : -a[0].mate; return '#' + m; }
+  return (evalWhite(R, i) / 100).toFixed(2);
+};
+
+// PGN annotato: intestazioni originali + commenti [%eval], NAG (?!, ?, ??) e mossa migliore alternativa.
+// sanOf(i, uci) -> SAN della mossa uci nella posizione i.
+export function annotatedPgn(R, cl, originalPgn, sanOf) {
+  const head = (String(originalPgn).match(/^(\s*\[[^\]]*\]\s*)+/) || [''])[0].trim().split('\n').filter((l) => !/^\[(Annotator|Engine)\s/.test(l));
+  head.push('[Annotator "ChessKing"]', '[Engine "Stockfish 19"]');
+  const out = [];
+  R.sans.forEach((san, i) => {
+    const white = i % 2 === 0;
+    const c = cl ? cl[i] : null;
+    let s = white ? `${i / 2 + 1}. ${san}` : (out.length && !out[out.length - 1].endsWith('}') ? san : `${Math.floor(i / 2) + 1}... ${san}`);
+    if (c && NAG[c.cls]) s += NAG[c.cls];
+    let cm = `[%eval ${fmtEval(R, i + 1)}]`;
+    if (c && c.missedMate) cm += ' Matto mancato.';
+    if (c && !c.isTop && (c.cls === 'inacc' || c.cls === 'mistake' || c.cls === 'blunder') && R.an[i] && R.an[i][0]) {
+      cm += ` Migliore: ${sanOf(i, R.an[i][0].pv[0])} (${fmtEval(R, i).replace(/^(?=\d)/, '')}).`;
+    }
+    out.push(`${s} { ${cm} }`);
+  });
+  const res = (String(originalPgn).match(/\[Result "([^"]+)"\]/) || [, '*'])[1];
+  return head.join('\n') + '\n\n' + out.join(' ') + ' ' + res + '\n';
+}
