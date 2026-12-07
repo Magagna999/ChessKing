@@ -14,7 +14,7 @@ test('stessi segnaposto in it ed en', () => {
 });
 test('ogni chiave usata nel codice o in HTML esiste', () => {
   const dir = new URL('../extension/', import.meta.url);
-  const src = readdirSync(dir).filter((f) => /\.(js|html)$/.test(f) && f !== 'locales.js').map((f) => readFileSync(new URL(f, dir), 'utf8')).join('\n');
+  const src = [...readdirSync(dir).filter((f) => /\.(js|html)$/.test(f) && f !== 'locales.js'), ...readdirSync(new URL('views/', dir)).map((f) => 'views/' + f)].map((f) => readFileSync(new URL(f, dir), 'utf8')).join('\n');
   const used = new Set();
   for (const m of src.matchAll(/\bt(?:r)?\(\s*'([a-z]+\.[\w.]+)'/g)) used.add(m[1]);
   for (const m of src.matchAll(/data-i18n[\w-]*="([^"]+)"/g)) used.add(m[1]);
@@ -24,7 +24,7 @@ test('ogni chiave usata nel codice o in HTML esiste', () => {
 });
 test('ogni chiave del dizionario è usata (nessuna orfana)', () => {
   const dir = new URL('../extension/', import.meta.url);
-  const src = readdirSync(dir).filter((f) => /\.(js|html)$/.test(f) && f !== 'locales.js').map((f) => readFileSync(new URL(f, dir), 'utf8')).join('\n');
+  const src = [...readdirSync(dir).filter((f) => /\.(js|html)$/.test(f) && f !== 'locales.js'), ...readdirSync(new URL('views/', dir)).map((f) => 'views/' + f)].map((f) => readFileSync(new URL(f, dir), 'utf8')).join('\n');
   const dyn = ['res.', 'a.', 'p.w', 'p.d', 'p.l', 'pr.phase.', 'pr.e.', 'pp.', 'eg.', 'pc.'];  // chiavi costruite dinamicamente
   for (const k of Object.keys(IT)) if (!dyn.some((d) => k.startsWith(d)) && !k.startsWith('p.t') && !src.includes(`'${k}'`) && !src.includes(`"${k}"`)) assert.fail('orfana ' + k);
 });
