@@ -285,6 +285,16 @@ export const IT = {
   'h.engLite': 'Lite (veloce)',
   'h.engFull': 'Completo (più forte)',
   'h.engineT': 'Stockfish completo: analisi più forte ma più lenta e più memoria',
+  'pc.p': 'pedone',
+  'pc.n': 'cavallo',
+  'pc.b': 'alfiere',
+  'pc.r': 'torre',
+  'pc.q': 'donna',
+  'pc.k': 're',
+  'pc.w': 'bianco',
+  'pc.b2': 'nero',
+  'pc.empty': 'vuota',
+  'pc.label': '{sq}: {piece}',
 };
 
 export const EN = {
@@ -569,4 +579,14 @@ export const EN = {
   'h.engLite': 'Lite (fast)',
   'h.engFull': 'Full (stronger)',
   'h.engineT': 'Full Stockfish: stronger but slower analysis and more memory',
+  'pc.p': 'pawn',
+  'pc.n': 'knight',
+  'pc.b': 'bishop',
+  'pc.r': 'rook',
+  'pc.q': 'queen',
+  'pc.k': 'king',
+  'pc.w': 'white',
+  'pc.b2': 'black',
+  'pc.empty': 'empty',
+  'pc.label': '{sq}: {piece}',
 };

@@ -648,17 +648,23 @@ function tDraw(mark = {}) {
     const rr = flip ? 7 - r : r, ff = flip ? 7 - f : f, p = rows[rr][ff], sq = 'abcdefgh'[ff] + (8 - rr);
     const d = document.createElement('div'); d.className = (rr + ff) % 2 ? 'd' : 'l';
     if (sq === T.sel) d.classList.add('sel');
+    d.dataset.sq = sq;
     if (targets.includes(sq)) d.classList.add('dot');
     if (mark.ok === sq) d.classList.add('okmv'); if (mark.bad === sq) d.classList.add('badmv');
     if (f === 0) d.insertAdjacentHTML('beforeend', `<span class="co r">${8 - rr}</span>`);
     if (r === 7) d.insertAdjacentHTML('beforeend', `<span class="co f">${'abcdefgh'[ff]}</span>`);
     if (p) { const im = document.createElement('img'); im.src = `pieces/${p.color}${p.type}.svg`; im.alt = ''; d.appendChild(im); }
+    d.tabIndex = 0; d.setAttribute('role', 'button');
+    d.setAttribute('aria-label', t('pc.label', { sq, piece: p ? `${t('pc.' + p.type)} ${t(p.color === 'w' ? 'pc.w' : 'pc.b2')}` : t('pc.empty') }));
     d.addEventListener('click', () => tClick(sq));
+    d.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); T.kb = true; tClick(sq); } });
     bd.appendChild(d);
   }
+  if (T.kb && T.focus) { const el = bd.querySelector(`[data-sq="${T.focus}"]`); if (el) el.focus(); }
 }
 async function tClick(sq) {
   if (!T || T.done) return;
+  T.focus = sq;
   const it = T.item, c = new Chess(it.fen), p = c.get(sq);
   const mine = it.white ? 'w' : 'b';
   if (T.sel && T.sel !== sq) {
@@ -674,7 +680,7 @@ async function tAnswer(uci) {
   if (ok) T.ok++;
   tDraw(ok ? { ok: uci.slice(2, 4) } : { bad: uci.slice(2, 4) });
   const san = sanFor(it.fen, uci), flip = tFlip();
-  const f = $('tfeed'); f.hidden = false; f.className = 'tfeed ' + (ok ? 'ok' : 'no');
+  const f = $('tfeed'); f.hidden = false; f.className = 'tfeed ' + (ok ? 'ok' : 'no'); f.setAttribute('role', 'status');
   f.innerHTML = ok ? `${icon('check', 16)} ${t('tr.ok')}<small>${esc(t('tr.okSub', { san, ev: it.ev }))}</small>`
     : `${icon('alert', 16)} ${t('tr.no')}<small>${esc(t('tr.noSub', { best: it.bestSan, ev: it.ev, played: it.playedSan, loss: Math.round(it.loss) }))}</small>`;
   if (!ok) { const b = it.good[0]; $('tarrows').innerHTML = arrow(b.slice(0, 2), b.slice(2, 4), 'var(--arrow-1)', flip, 0.2); }
