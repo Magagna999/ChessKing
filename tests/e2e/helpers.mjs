@@ -54,7 +54,8 @@ export async function withPanel(fn, { lang = 'it', mock = {}, scheme = 'dark' } 
     page.on('console', (m) => { if (m.type() === 'error' && !/status of (403|429)/.test(m.text())) errors.push('console: ' + m.text()); });
     await page.emulateMedia({ colorScheme: scheme });
     await page.goto(`chrome-extension://${id}/sidepanel.html`);
-    return await fn({ ctx, page, id, errors, reload: () => page.reload() });
+    await page.waitForSelector('body[data-ready]', { state: 'attached' });
+    return await fn({ ctx, page, id, errors, reload: async () => { await page.reload(); await page.waitForSelector('body[data-ready]', { state: 'attached' }); } });
   } finally { await ctx.close(); rmSync(dir, { recursive: true, force: true }); }
 }
 

@@ -83,3 +83,4 @@ $('btn-copy').addEventListener('click', async () => {
   try { await navigator.clipboard.writeText($('diag-out').textContent); $('btn-copy').lastChild.textContent = t('p.copied'); setTimeout(() => ($('btn-copy').lastChild.textContent = t('h.copy')), 1500); } catch { /* ignora */ }
 });
 
+document.body.dataset.ready = '1';   // il pannello è pronto: tutti i gestori sono collegati (usato dai test)

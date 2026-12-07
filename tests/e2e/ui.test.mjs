@@ -113,11 +113,11 @@ test('lingua: il cambio si salva e sopravvive al ricaricamento', T, () => withPa
   await page.click('#btn-settings');
   assert.equal(await page.isVisible('#tab-settings'), true);
   await Promise.all([page.waitForEvent('load'), page.selectOption('#lang', 'en')]);
-  await page.waitForSelector('#lang', { state: 'attached' });
+  await page.waitForSelector('body[data-ready]', { state: 'attached' });
   assert.equal(await getStore(page, 'lang'), 'en');
   assert.equal(await page.inputValue('#lang'), 'en');
   assert.notEqual(await label(), it);
-  await page.reload();
+  await page.reload(); await page.waitForSelector('body[data-ready]', { state: 'attached' });
   await page.click('#btn-settings');
   assert.equal(await page.inputValue('#lang'), 'en');
   await page.click('#btn-settings');
