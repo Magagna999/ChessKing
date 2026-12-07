@@ -3,3 +3,4 @@ node_modules/
 
 # Motore "full" (scaricato con scripts/fetch-full-engine.sh)
 extension/engine/stockfish-19-single.*
+store/screenshots/share-example.png
