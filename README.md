@@ -8,7 +8,7 @@ Tutto gira nel browser, senza server né account. Interfaccia in **italiano e in
 
 ![Analisi partita](store/screenshots/1-analisi.png)
 
-> **Stato del progetto.** Il codice è completo e coperto da 83 test automatici veloci e 18 test end-to-end (eseguiti anche in CI
+> **Stato del progetto.** Il codice è completo e coperto da 83 test automatici veloci e 19 test end-to-end (eseguiti anche in CI
 > su GitHub); l'interfaccia è stata verificata in Chromium con dati simulati. Non è ancora stato provato su chess.com reale (l'ambiente di sviluppo non ci può accedere): al primo uso
 > esegui la **Diagnostica** (vedi sotto) e segnala eventuali problemi.
 
@@ -60,7 +60,7 @@ Nella scheda Progressi, **Esporta dati / Importa dati** salvano e ripristinano s
 sul tuo dispositivo (utile se cambi computer o reinstalli).
 
 ### Grafica e usabilità
-Intestazione che scorre via con la pagina (resta fissa solo la barra delle schede, per avere più spazio), mascotte negli stati vuoti, esito della mossa corrente dentro il riquadro della scacchiera, azioni finali in una riga, segnale visivo a fine analisi, aree cliccabili di almeno 36–38 px e movimento ridotto rispettato.
+Intestazione che scorre via con la pagina (resta fissa solo la barra delle schede, per avere più spazio), mascotte negli stati vuoti, esito della mossa corrente dentro il riquadro della scacchiera, azioni finali in una riga, segnale visivo a fine analisi, una **barra compatta** (mossa, migliore, valutazione) che compare quando la scacchiera esce dalla vista, aree cliccabili di almeno 36–38 px e movimento ridotto rispettato.
 
 ### Robustezza e accessibilità
 Messaggi d'errore chiari (utente inesistente, troppe richieste, server o rete non raggiungibili), campo username evidenziato alla prima
@@ -98,7 +98,7 @@ conviene con velocità «Profonda».
 ```bash
 npm test                              # 83 test automatici veloci (logica pura, contrasti, sicurezza HTML, Node ≥ 20)
 npm install && npx playwright install chromium
-npm run test:e2e                      # 18 test end-to-end in Chromium con l'estensione caricata e chess.com simulato
+npm run test:e2e                      # 19 test end-to-end in Chromium con l'estensione caricata e chess.com simulato
 npm run pack                          # dist/chessking-<versione>.zip per il Chrome Web Store
 node scripts/store-screenshots.cjs    # rigenera gli screenshot 1280×800 (Playwright, dati di esempio)
 ```
@@ -119,7 +119,7 @@ Struttura di `extension/`:
 | `errlog.js`, `errtext.js` | registro degli errori ignorati e messaggi d'errore comprensibili |
 | `diagnostics.js`, `content.js`, `background.js` | diagnostica, script di pagina, pannello laterale |
 
-I test end-to-end (`tests/e2e/`) coprono: tutte le schede in italiano/inglese e tema chiaro/scuro, errore dell'API, analisi completa con export di PGN e immagine, stima del tempo e annullamento, analisi approfondita, scouting, allenamento da tastiera, progressi, esportazione/importazione dei dati, lingua e tema, Lichess, accesso da tastiera, content script su pagine chess.com simulate e protezione da HTML iniettato nei dati di chess.com. Due test statici controllano anche che i campi esterni nell'HTML passino sempre da `esc()` e che i contrasti rispettino il livello AA.
+I test end-to-end (`tests/e2e/`) coprono: tutte le schede in italiano/inglese e tema chiaro/scuro, errore dell'API, analisi completa con export di PGN e immagine, stima del tempo e annullamento, analisi approfondita, scouting, allenamento da tastiera, progressi, esportazione/importazione dei dati, lingua e tema, Lichess, accesso da tastiera, analisi automatica a fine partita e content script su pagine chess.com simulate e protezione da HTML iniettato nei dati di chess.com. Due test statici controllano anche che i campi esterni nell'HTML passino sempre da `esc()` e che i contrasti rispettino il livello AA.
 
 Le funzioni pure ricevono le dipendenze per parametro, quindi si testano senza browser; `tests/i18n.test.mjs` verifica che
 ogni testo esista in entrambe le lingue con gli stessi segnaposto.

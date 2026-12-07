@@ -85,13 +85,14 @@ Partendo dalle schermate reali in tema scuro e chiaro (generate con Playwright),
 4. **Gerarchia nello scouting**: un **consiglio principale** in evidenza e gli altri consigli più sobri, raggruppati.
 5. **Stati vuoti** con la mascotte dell'icona al posto delle forme generiche.
 6. **Allenati**: **serie di giorni** e obiettivo giornaliero (5 esercizi), con regola chiara: la serie resta valida fino a ieri se oggi non ti sei ancora allenato, si spezza con un giorno saltato. I giorni sono inclusi nel backup.
-7. **Rifiniture**: segnale visivo a fine analisi, token di design condivisi (spaziature, curva di movimento, altezza dei bersagli), aree cliccabili più grandi.
+7. **Barra compatta** nella revisione: quando la scacchiera esce dalla vista compare sotto le schede una riga con mossa corrente, mossa migliore e valutazione; un clic riporta alla scacchiera.
+8. **Rifiniture**: segnale visivo a fine analisi, token di design condivisi (spaziature, curva di movimento, altezza dei bersagli), aree cliccabili più grandi.
 
-Restano idee di design non fatte: un riquadro delle mosse migliori sempre visibile mentre si naviga, illustrazioni dedicate per ogni stato vuoto, animazione per le mosse brillanti.
+Restano idee di design non fatte: illustrazioni dedicate per ogni stato vuoto, animazione per le mosse brillanti.
 
 ## Come è verificato
 - **83 test veloci** (`npm test`): logica pura, chiavi di traduzione, contrasti AA, sicurezza dell'HTML, backup, errori, informativa.
-- **18 test end-to-end** (`npm run test:e2e`): Chromium con l'estensione caricata e API di chess.com simulate.
+- **19 test end-to-end** (`npm run test:e2e`): Chromium con l'estensione caricata e API di chess.com simulate.
 - **CI su GitHub**: entrambi i gruppi su ogni push della pull request.
 
 ## Cosa non è stato verificato
@@ -101,7 +102,7 @@ Restano idee di design non fatte: un riquadro delle mosse migliori sempre visibi
 - **Il confronto con le partite dei maestri** non è stato fatto: richiederebbe l'API di Lichess, quindi un permesso in più nel
   manifest e l'invio delle posizioni a un servizio esterno. Se lo si vuole, va introdotto come opzione da attivare e dichiarata
   nell'informativa privacy.
-- Il **watcher dell'analisi automatica** dipende dalla pagina reale e non ha un test automatico completo.
+- Il **watcher dell'analisi automatica** è coperto da un test end-to-end su una pagina chess.com simulata (rileva la partita aperta e avvia l'analisi), ma non è provato sul sito reale.
 
 ## Da fare a mano
 1. Provare su chess.com reale (vedi sopra).
