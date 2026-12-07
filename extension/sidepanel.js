@@ -28,7 +28,7 @@ let games = [], engine = null, run = 0, R = null;
 async function loadList() {
   if (!me()) { $('game-status').textContent = 'Inserisci prima il tuo username.'; return null; }
   $('game-status').textContent = 'Carico le tue partite terminate…';
-  try { games = await recentGames(me(), 2); } catch (e) { $('game-status').textContent = 'Errore: ' + e.message; return null; }
+  try { games = await recentGames(me(), { months: 2, max: 40 }); } catch (e) { $('game-status').textContent = e.status === 403 || e.status === 429 ? 'chess.com ha rifiutato la richiesta (troppe richieste). Riprova tra qualche minuto.' : 'Errore: ' + e.message; return null; }
   $('game-status').textContent = games.length ? '' : 'Nessuna partita trovata.';
   const ul = $('game-list'); ul.innerHTML = '';
   games.slice(0, 15).forEach((g, i) => {
@@ -284,7 +284,8 @@ function renderScout(r) {
     <div class="tile"><b>${pct(r.asBlack.pct)}</b><span>col nero</span></div></div>
     <div class="card" style="text-align:center"><div class="donut" style="background:conic-gradient(var(--acc) 0 ${deg}deg,#888 ${deg}deg ${deg2}deg,var(--bad) ${deg2}deg 360deg)"></div>
     <span class="ev">${o.w} vittorie · ${o.d} patte · ${o.l} sconfitte</span></div>`;
-  return tiles + `
+  if (!r.sample) return (r.warning ? `<div class="warnbox">${esc(r.warning)}</div>` : '<div class="warnbox">Nessuna partita recente trovata.</div>') + `<div class="card"><h4>Profilo</h4><b>${esc(p.username)}</b> ${p.title ? `<span class="tag t-good">${esc(p.title)}</span>` : ''}${kv('Paese', country)}${kv('Iscritto dal', date(p.joined))}${kv('Ultimo accesso', date(p.last_online))}${kv('Stato', p.status || '–')}</div><div class="card"><h4>Rating</h4>${ratings || '—'}</div>`;
+  return (r.warning ? `<div class="warnbox">${esc(r.warning)}</div>` : '') + tiles + `
   <div class="card"><h4>Profilo</h4>
     <b>${esc(p.username)}</b> ${p.title ? `<span class="tag t-good">${esc(p.title)}</span>` : ''} ${p.name ? '· ' + esc(p.name) : ''}
     ${kv('Paese', country)}${kv('Iscritto dal', date(p.joined))}${kv('Ultimo accesso', date(p.last_online))}

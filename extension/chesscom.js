@@ -1,21 +1,38 @@
 // Client per le API pubbliche di chess.com + calcolo del profilo avversario.
 const API = 'https://api.chess.com/pub';
-async function get(path) {
-  const r = await fetch(API + path, { headers: { Accept: 'application/json' } });
-  if (!r.ok) throw new Error(`chess.com ${r.status} su ${path}`);
-  return r.json();
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+let lastCall = 0;
+export class ApiError extends Error { constructor(status, path) { super(`chess.com ${status} su ${path}`); this.status = status; } }
+
+// Richieste una alla volta e distanziate: l'API pubblica blocca i client troppo aggressivi.
+async function get(path, { cache = false } = {}) {
+  const key = 'cc:' + path;
+  if (cache) { const c = (await chrome.storage.local.get(key))[key]; if (c) return c; }
+  const wait = 350 - (Date.now() - lastCall);
+  if (wait > 0) await sleep(wait);
+  lastCall = Date.now();
+  let r = await fetch(API + path, { headers: { Accept: 'application/json' } });
+  if (r.status === 429) { await sleep(2000); lastCall = Date.now(); r = await fetch(API + path, { headers: { Accept: 'application/json' } }); }
+  if (!r.ok) throw new ApiError(r.status, path);
+  const j = await r.json();
+  if (cache) { try { await chrome.storage.local.set({ [key]: j }); } catch { /* quota */ } }
+  return j;
 }
 const lc = (s) => String(s).toLowerCase();
 
 export async function getArchives(user) { return (await get(`/player/${lc(user)}/games/archives`)).archives; }
 
-export async function recentGames(user, months = 3) {
+// Scarica dal mese più recente a ritroso, fermandosi appena ha `max` partite.
+// I mesi conclusi vengono messi in cache (non cambiano più); il mese corrente no.
+export async function recentGames(user, { months = 3, max = 300 } = {}) {
   const arch = (await getArchives(user)).slice(-months).reverse();
+  const now = new Date(), cur = `${now.getUTCFullYear()}/${String(now.getUTCMonth() + 1).padStart(2, '0')}`;
   const out = [];
   for (const url of arch) {
     const m = url.match(/\/(\d{4})\/(\d{2})$/);
-    const d = await get(`/player/${lc(user)}/games/${m[1]}/${m[2]}`);
+    const d = await get(`/player/${lc(user)}/games/${m[1]}/${m[2]}`, { cache: `${m[1]}/${m[2]}` !== cur });
     out.push(...d.games.sort((a, b) => b.end_time - a.end_time));
+    if (out.length >= max) break;
   }
   return out;
 }
@@ -45,8 +62,13 @@ export async function scout(user, onStatus = () => {}) {
   onStatus('Scarico profilo e statistiche…');
   const [profile, stats] = await Promise.all([get(`/player/${u}`), get(`/player/${u}/stats`).catch(() => ({}))]);
   onStatus('Scarico le partite recenti…');
-  let games = [];
-  try { games = await recentGames(u, 3); } catch (e) { /* profilo senza archivio */ }
+  let games = [], warning = null;
+  try { games = await recentGames(u, { months: 3, max: 300 }); }
+  catch (e) {
+    warning = e.status === 403 || e.status === 429
+      ? 'chess.com ha rifiutato la richiesta delle partite (limite di frequenza). Riprova tra qualche minuto: profilo e rating sono comunque validi.'
+      : 'Impossibile scaricare le partite recenti (' + e.message + ').';
+  }
   games = games.filter((g) => g.rules === 'chess').slice(0, 300);
 
   const rows = games.map((g) => {
@@ -72,7 +94,7 @@ export async function scout(user, onStatus = () => {}) {
 
   const white = rows.filter((r) => r.white), black = rows.filter((r) => !r.white);
   const result = {
-    profile, stats, sample: rows.length,
+    profile, stats, warning, sample: rows.length,
     overall: agg(rows), asWhite: agg(white), asBlack: agg(black),
     openingsWhite: byOpening(white), openingsBlack: byOpening(black),
     // Aperture affrontate dall'avversario quando ha il nero = come risponde al tuo 1.e4/1.d4
