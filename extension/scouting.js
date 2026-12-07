@@ -1,4 +1,5 @@
 import { timeUsed, sideStats } from './clock.js';
+import { t as tr } from './i18n.js';
 const lc = (s) => String(s).toLowerCase();
 // ---------- Scouting ----------
 const WIN = ['win'];
@@ -8,7 +9,7 @@ const outcome = (r) => (WIN.includes(r) ? 'w' : DRAW.includes(r) ? 'd' : 'l');
 
 function openingName(g) {
   const m = (g.pgn || '').match(/\[ECOUrl "[^"]*\/openings\/([^"]+)"\]/);
-  if (!m) return 'Sconosciuta';
+  if (!m) return tr('s.unknown');
   const parts = m[1].split('-');
   const cut = parts.findIndex((p) => /\d/.test(p));
   return (cut > 0 ? parts.slice(0, cut) : parts).slice(0, 4).join(' ');
@@ -135,56 +136,56 @@ function avg(a) { return a.length ? a.reduce((x, y) => x + y, 0) / a.length : 0;
 function pct(x) { return Math.round(x * 100) + '%'; }
 function tips(r) {
   const t = [];
-  if (r.sample < 20) t.push('Campione piccolo (' + r.sample + ' partite): le tendenze sono poco affidabili.');
+  if (r.sample < 20) t.push(tr('s.small', { n: r.sample }));
   const o = r.overall;
   if (r.sample >= 20) {
     if (r.asWhite.n >= 8 && r.asBlack.n >= 8) {
       const diff = r.asWhite.pct - r.asBlack.pct;
-      if (Math.abs(diff) > 0.1) t.push(`Rende meglio col ${diff > 0 ? 'bianco' : 'nero'} (${pct(Math.max(r.asWhite.pct, r.asBlack.pct))} vs ${pct(Math.min(r.asWhite.pct, r.asBlack.pct))}): se puoi scegliere, il suo lato debole è il ${diff > 0 ? 'nero' : 'bianco'}.`);
+      if (Math.abs(diff) > 0.1) t.push(tr('s.side', { side: tr(diff > 0 ? 's.white' : 's.black'), a: pct(Math.max(r.asWhite.pct, r.asBlack.pct)), b: pct(Math.min(r.asWhite.pct, r.asBlack.pct)), weak: tr(diff > 0 ? 's.black' : 's.white') }));
     }
     const total = Object.values(r.lossHow).reduce((a, b) => a + b, 0);
     if (total >= 5) {
       const to = (r.lossHow.timeout || 0) / total, rs = (r.lossHow.resigned || 0) / total, mt = (r.lossHow.checkmated || 0) / total;
-      if (to > 0.3) t.push(`Perde spesso a tempo (${pct(to)} delle sconfitte): tende a gestire male il clock, mantieni complessità e pressione.`);
-      if (mt > 0.4) t.push(`Molte sconfitte per matto (${pct(mt)}): spesso trascura la sicurezza del re, cerca l'attacco.`);
-      if (rs > 0.6) t.push('Abbandona facilmente nelle posizioni inferiori: un vantaggio solido spesso basta.');
+      if (to > 0.3) t.push(tr('s.timeouts', { p: pct(to) }));
+      if (mt > 0.4) t.push(tr('s.mates', { p: pct(mt) }));
+      if (rs > 0.6) t.push(tr('s.resign'));
     }
-    if (r.shortLosses >= 3) t.push(`${r.shortLosses} sconfitte in ≤20 mosse: cade in trappole/attacchi precoci.`);
-    if (r.avgPlies && r.avgPlies < 28) t.push('Partite mediamente brevi: stile aggressivo/tattico.');
-    if (r.avgPlies > 45) t.push('Partite lunghe: stile posizionale, buon finale; evita semplificazioni senza vantaggio.');
+    if (r.shortLosses >= 3) t.push(tr('s.short', { n: r.shortLosses }));
+    if (r.avgPlies && r.avgPlies < 28) t.push(tr('s.avgShort'));
+    if (r.avgPlies > 45) t.push(tr('s.avgLong'));
   }
   const ow = r.openingsWhite[0], ob = r.openingsBlack[0];
-  if (ow && ow.n >= 5) t.push(`Col bianco gioca soprattutto ${ow.name} (${ow.n} partite, ${pct(ow.pct)} di punteggio): preparati una linea contro di essa.`);
-  if (ob && ob.n >= 5) t.push(`Col nero risponde spesso con ${ob.name} (${ob.n} partite, ${pct(ob.pct)}): valuta di evitarla o prepararti in anticipo.`);
+  if (ow && ow.n >= 5) t.push(tr('s.topW', { name: ow.name, n: ow.n, p: pct(ow.pct) }));
+  if (ob && ob.n >= 5) t.push(tr('s.topB', { name: ob.name, n: ob.n, p: pct(ob.pct) }));
   const weakW = r.openingsWhite.filter((x) => x.n >= 4).sort((a, b) => a.pct - b.pct)[0];
-  if (weakW && weakW.pct < 0.4) t.push(`Con ${weakW.name} (bianco) ha solo ${pct(weakW.pct)}: è un suo punto debole.`);
+  if (weakW && weakW.pct < 0.4) t.push(tr('s.weakW', { name: weakW.name, p: pct(weakW.pct) }));
   const weakB = r.openingsBlack.filter((x) => x.n >= 4).sort((a, b) => a.pct - b.pct)[0];
-  if (weakB && weakB.pct < 0.4) t.push(`Con ${weakB.name} (nero) ha solo ${pct(weakB.pct)}: è un suo punto debole.`);
+  if (weakB && weakB.pct < 0.4) t.push(tr('s.weakB', { name: weakB.name, p: pct(weakB.pct) }));
   if (r.ratingTrend && r.ratingTrend.pts.length >= 15) {
     const d = r.ratingTrend.delta;
-    if (d >= 40) t.push(`Rating in crescita nel ritmo ${r.ratingTrend.tc}: +${d} nel periodo.`);
-    if (d <= -40) t.push(`Rating in calo nel ritmo ${r.ratingTrend.tc}: ${d} nel periodo.`);
+    if (d >= 40) t.push(tr('s.up', { tc: r.ratingTrend.tc, d }));
+    if (d <= -40) t.push(tr('s.down', { tc: r.ratingTrend.tc, d }));
   }
   const ck = r.clock;
   if (ck && ck.games >= 10) {
-    if (ck.troubleShare >= 0.4) t.push(`Finisce spesso in zeitnot (${pct(ck.troubleShare)} delle partite sotto i 10 s): complica la posizione e mantieni il tuo tempo.`);
-    else if (ck.troubleShare <= 0.1) t.push('Gestisce bene il tempo: raramente scende in zeitnot, il solo orologio non basterà.');
-    if (ck.quickShare >= 0.5) t.push(`Gioca molto in fretta (${pct(ck.quickShare)} delle mosse in meno di 2 s): mosse inattese e posizioni complesse lo mettono in difficoltà.`);
+    if (ck.troubleShare >= 0.4) t.push(tr('s.zeit', { p: pct(ck.troubleShare) }));
+    else if (ck.troubleShare <= 0.1) t.push(tr('s.timeOk'));
+    if (ck.quickShare >= 0.5) t.push(tr('s.fast', { p: pct(ck.quickShare) }));
   }
   const rp = r.repertoire;
   if (rp && r.sample >= 20) {
     const wf = rp.whiteFirst[0];
-    if (wf && wf.share >= 0.5 && r.asWhite.n >= 10) t.push(`Col bianco apre con 1.${wf.key} nel ${pct(wf.share)} dei casi.`);
+    if (wf && wf.share >= 0.5 && r.asWhite.n >= 10) t.push(tr('s.opensWith', { mv: wf.key, p: pct(wf.share) }));
     Object.entries(rp.blackVs).forEach(([f, arr]) => {
       const top = arr[0];
-      if (top && top.n >= 5 && top.share >= 0.5) t.push(`Contro 1.${f} il nero risponde ${top.key} nel ${pct(top.share)} dei casi (${top.n} partite, ${pct(top.pct)} di punteggio).`);
+      if (top && top.n >= 5 && top.share >= 0.5) t.push(tr('s.answers', { f, mv: top.key, p: pct(top.share), n: top.n, pp: pct(top.pct) }));
     });
   }
   const f = r.form, wins = f.filter((x) => x === 'w').length, loss = f.filter((x) => x === 'l').length;
-  if (f.length >= 8 && loss >= 6) t.push('Forma recente negativa: possibile tilt, tende a giocare più nervosamente.');
-  if (f.length >= 8 && wins >= 7) t.push('In grande forma recente: non sottovalutarlo.');
+  if (f.length >= 8 && loss >= 6) t.push(tr('s.tilt'));
+  if (f.length >= 8 && wins >= 7) t.push(tr('s.hot'));
   if (r.profile.status && r.profile.status !== 'basic' && r.profile.status !== 'premium' && r.profile.status !== 'staff' && r.profile.status !== 'mod' && r.profile.status !== 'founder') {
-    t.push('Stato account anomalo su chess.com: ' + r.profile.status + '.');
+    t.push(tr('s.status', { status: r.profile.status }));
   }
   return t;
 }

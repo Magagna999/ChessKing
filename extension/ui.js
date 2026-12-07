@@ -1,3 +1,4 @@
+import { t } from './i18n.js';
 // Componenti grafici (stringhe HTML/SVG pure, senza dipendenze dal DOM): icone, anelli, ciambelle, grafici.
 export const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -57,7 +58,7 @@ export function donut({ w, d, l }, { size = 104, center = '' } = {}) {
 }
 
 // Barra V/P/S impilata.
-export const wdlBar = (a, h = 8) => `<div class="wdl" style="height:${h}px" title="${a.w}V ${a.d}P ${a.l}S"><i style="width:${a.n ? a.w / a.n * 100 : 0}%;background:var(--c-best)"></i><i style="width:${a.n ? a.d / a.n * 100 : 0}%;background:var(--c-draw)"></i><i style="width:${a.n ? a.l / a.n * 100 : 0}%;background:var(--c-blunder)"></i></div>`;
+export const wdlBar = (a, h = 8) => `<div class="wdl" style="height:${h}px" title="${t('u.wdl', { w: a.w, d: a.d, l: a.l })}"><i style="width:${a.n ? a.w / a.n * 100 : 0}%;background:var(--c-best)"></i><i style="width:${a.n ? a.d / a.n * 100 : 0}%;background:var(--c-draw)"></i><i style="width:${a.n ? a.l / a.n * 100 : 0}%;background:var(--c-blunder)"></i></div>`;
 
 // Barra di punteggio 0..1 colorata in base al valore.
 export const scoreBar = (p) => `<div class="sbar"><i style="width:${Math.round(p * 100)}%;background:${p >= 0.6 ? 'var(--c-best)' : p >= 0.45 ? 'var(--c-inacc)' : 'var(--c-blunder)'}"></i></div>`;
@@ -76,7 +77,7 @@ export function evalChart(values, cur, marks = [], { W = 300, H = 84 } = {}) {
   const area = `M0,${mid} L${pts.map((p) => p.map((x) => x.toFixed(1)).join(',')).join(' L')} L${pts[pts.length - 1][0].toFixed(1)},${mid} Z`;
   const cx = values.length > 1 ? (W * cur) / (values.length - 1) : 0;
   const dots = marks.map((m) => pts[m.i] ? `<circle cx="${pts[m.i][0].toFixed(1)}" cy="${pts[m.i][1].toFixed(1)}" r="2.6" fill="var(--c-${m.cls})" stroke="var(--surface)" stroke-width="1"/>` : '').join('');
-  return `<svg viewBox="0 0 ${W} ${H}" class="chart" role="img" aria-label="Andamento della valutazione">
+  return `<svg viewBox="0 0 ${W} ${H}" class="chart" role="img" aria-label="${t('u.evoChart')}">
     <defs><clipPath id="up"><rect x="0" y="0" width="${W}" height="${mid}"/></clipPath><clipPath id="dn"><rect x="0" y="${mid}" width="${W}" height="${mid}"/></clipPath></defs>
     <rect width="${W}" height="${H}" fill="var(--chart-bg)"/>
     <path d="${area}" fill="var(--chart-white)" clip-path="url(#up)"/><path d="${area}" fill="var(--chart-black)" clip-path="url(#dn)"/>
@@ -109,5 +110,5 @@ export function timeChart(used, troubleFlags, cur, { W = 300, H = 90 } = {}) {
     return `<rect data-ply="${i + 1}" x="${(x + bw * 0.12).toFixed(2)}" y="${y.toFixed(2)}" width="${Math.max(0.8, bw * 0.76).toFixed(2)}" height="${h.toFixed(2)}" rx="1" fill="${col}" fill-opacity="${white ? 0.8 : 0.9}"/>`;
   }).join('');
   const c = cur >= 1 && cur <= n ? `<rect x="${((cur - 1) * bw).toFixed(2)}" y="0" width="${bw.toFixed(2)}" height="${H}" fill="var(--accent-2)" fill-opacity=".14"/>` : '';
-  return `<svg viewBox="0 0 ${W} ${H}" class="chart" role="img" aria-label="Tempo speso per mossa"><rect width="${W}" height="${H}" fill="var(--chart-bg)"/>${c}<line x1="0" x2="${W}" y1="${mid}" y2="${mid}" stroke="var(--border-strong)"/>${bars}</svg>`;
+  return `<svg viewBox="0 0 ${W} ${H}" class="chart" role="img" aria-label="${t('u.timeChart')}"><rect width="${W}" height="${H}" fill="var(--chart-bg)"/>${c}<line x1="0" x2="${W}" y1="${mid}" y2="${mid}" stroke="var(--border-strong)"/>${bars}</svg>`;
 }

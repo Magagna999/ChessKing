@@ -285,3 +285,4 @@ pre{white-space:pre-wrap;background:var(--surface);border:1px solid var(--border
 .lgd i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px}
 .tcard .chart{cursor:pointer;border-radius:8px}
 .kv b{white-space:nowrap}
+.langsel{position:absolute;top:12px;right:14px;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:3px 6px;font:600 11px/1 inherit;cursor:pointer}

@@ -11,46 +11,47 @@
 <header class="app-header">
   <div class="brand">
     <span id="logo"></span>
-    <div><h1>ChessKing</h1><small>Analisi e scouting per chess.com</small></div>
+    <div><h1>ChessKing</h1><small data-i18n="h.tag">Analisi e scouting per chess.com</small></div>
   </div>
+  <select id="lang" class="langsel" aria-label="Language" title="Language / Lingua"><option value="it">IT</option><option value="en">EN</option></select>
   <label class="account">
     <span id="me-avatar" class="avatar-slot"></span>
-    <input id="me" placeholder="Il tuo username chess.com" autocomplete="off" spellcheck="false" aria-label="Il tuo username chess.com">
+    <input id="me" placeholder="Il tuo username chess.com" data-i18n-ph="h.me" autocomplete="off" spellcheck="false" aria-label="Il tuo username chess.com" data-i18n-aria="h.me">
   </label>
   <nav class="tabs" role="tablist">
-    <button class="tab active" data-tab="game" role="tab"><span data-icon="chart"></span>Analisi partita</button>
-    <button class="tab" data-tab="scout" role="tab"><span data-icon="target"></span>Avversario</button>
+    <button class="tab active" data-tab="game" role="tab"><span data-icon="chart"></span><span data-i18n="h.tabGame">Analisi partita</span></button>
+    <button class="tab" data-tab="scout" role="tab"><span data-icon="target"></span><span data-i18n="h.tabOpp">Avversario</span></button>
   </nav>
 </header>
 
 <main>
   <section id="tab-game">
     <div class="toolbar">
-      <button id="btn-current" class="btn primary"><span data-icon="chart"></span>Analizza partita aperta</button>
-      <button id="btn-refresh" class="btn"><span data-icon="refresh"></span>Le mie partite</button>
-      <label class="select" title="Tempo di analisi per posizione"><span>Velocità</span>
-        <select id="speed"><option value="250">Veloce</option><option value="450" selected>Normale</option><option value="1000">Profonda</option></select>
+      <button id="btn-current" class="btn primary"><span data-icon="chart"></span><span data-i18n="h.current">Analizza partita aperta</span></button>
+      <button id="btn-refresh" class="btn"><span data-icon="refresh"></span><span data-i18n="h.mine">Le mie partite</span></button>
+      <label class="select" title="Tempo di analisi per posizione" data-i18n-title="h.speedT"><span data-i18n="h.speed">Velocità</span>
+        <select id="speed"><option value="250" data-i18n="h.fast">Veloce</option><option value="450" selected data-i18n="h.normal">Normale</option><option value="1000" data-i18n="h.deep">Profonda</option></select>
       </label>
     </div>
-    <label class="switch" title="Quando la partita aperta termina, l'analisi parte da sola">
-      <input type="checkbox" id="auto" checked><span class="sw"></span><span class="swl">Analisi automatica a fine partita</span>
+    <label class="switch" title="Quando la partita aperta termina, l'analisi parte da sola" data-i18n-title="h.autoT">
+      <input type="checkbox" id="auto" checked><span class="sw"></span><span class="swl" data-i18n="h.auto">Analisi automatica a fine partita</span>
     </label>
     <div id="watch" class="watch" hidden><i></i><span id="watch-text"></span></div>
-    <div class="callout"><span data-icon="info"></span><p>Il motore analizza solo partite <b>già terminate</b>: nessun aiuto durante le partite in corso.</p></div>
+    <div class="callout"><span data-icon="info"></span><p data-i18n-html="h.callout">Il motore analizza solo partite <b>già terminate</b>: nessun aiuto durante le partite in corso.</p></div>
     <div id="game-status" class="status" role="status"></div>
     <ul id="game-list" class="glist"></ul>
     <div id="game-empty" class="empty">
       <svg viewBox="0 0 120 120" aria-hidden="true"><rect x="14" y="14" width="92" height="92" rx="14" fill="var(--surface-2)"/><g fill="var(--surface-3)"><rect x="14" y="14" width="23" height="23"/><rect x="60" y="14" width="23" height="23"/><rect x="37" y="37" width="23" height="23"/><rect x="83" y="37" width="23" height="23"/><rect x="14" y="60" width="23" height="23"/><rect x="60" y="60" width="23" height="23"/><rect x="37" y="83" width="23" height="23"/><rect x="83" y="83" width="23" height="23"/></g><path d="M60 30v10m-5-5h10M47 80h26l2-7H45zM49 73c-3-10 0-18 11-18s14 8 11 18" fill="var(--accent)" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round"/></svg>
-      <h2>Rivedi le tue partite</h2>
-      <p>Inserisci il tuo username e scegli una partita terminata: otterrai le mosse migliori, gli errori e le tattiche.</p>
+      <h2 data-i18n="h.emptyT">Rivedi le tue partite</h2>
+      <p data-i18n="h.emptyP">Inserisci il tuo username e scegli una partita terminata: otterrai le mosse migliori, gli errori e le tattiche.</p>
     </div>
 
     <div id="review" hidden>
-      <button id="btn-back" class="link"><span data-icon="prev"></span>Tutte le partite</button>
+      <button id="btn-back" class="link"><span data-icon="prev"></span><span data-i18n="h.all">Tutte le partite</span></button>
       <div id="review-head" class="players"></div>
       <div class="progress" id="progress"><div class="track"><div id="bar"></div></div><span id="prog-label"></span></div>
       <div id="acc" class="acc"></div>
-      <div id="graph" class="graph card" role="button" tabindex="0" aria-label="Clicca sul grafico per saltare a una posizione"></div>
+      <div id="graph" class="graph card" role="button" tabindex="0" aria-label="Clicca sul grafico per saltare a una posizione" data-i18n-aria="h.graph"></div>
 
       <div class="boardcard">
         <div id="strip-top" class="strip"></div>
@@ -60,51 +61,51 @@
         </div>
         <div id="strip-bot" class="strip"></div>
         <div class="controls">
-          <button id="first" class="icon-btn" aria-label="Inizio"><span data-icon="first"></span></button>
-          <button id="prev" class="icon-btn" aria-label="Mossa precedente"><span data-icon="prev"></span></button>
+          <button id="first" class="icon-btn" aria-label="Inizio" data-i18n-aria="h.first"><span data-icon="first"></span></button>
+          <button id="prev" class="icon-btn" aria-label="Mossa precedente" data-i18n-aria="h.prev"><span data-icon="prev"></span></button>
           <span id="ply-label"></span>
-          <button id="next" class="icon-btn" aria-label="Mossa successiva"><span data-icon="next"></span></button>
-          <button id="last" class="icon-btn" aria-label="Fine"><span data-icon="last"></span></button>
+          <button id="next" class="icon-btn" aria-label="Mossa successiva" data-i18n-aria="h.next"><span data-icon="next"></span></button>
+          <button id="last" class="icon-btn" aria-label="Fine" data-i18n-aria="h.last"><span data-icon="last"></span></button>
         </div>
-        <div class="legend"><i style="background:var(--arrow-1)"></i>1ª <i style="background:var(--arrow-2)"></i>2ª <i style="background:var(--arrow-3)"></i>3ª <i style="background:var(--c-blunder)"></i>giocata (se errore) <span class="kbd">← →</span></div>
+        <div class="legend"><i style="background:var(--arrow-1)"></i><span data-i18n="h.l1">1ª</span> <i style="background:var(--arrow-2)"></i><span data-i18n="h.l2">2ª</span> <i style="background:var(--arrow-3)"></i><span data-i18n="h.l3">3ª</span> <i style="background:var(--c-blunder)"></i><span data-i18n="h.lp">giocata (se errore)</span> <span class="kbd">← →</span></div>
       </div>
 
       <div id="pos-info" class="posinfo"></div>
 
-      <h3 class="sec">Mosse migliori</h3>
+      <h3 class="sec" data-i18n="h.best">Mosse migliori</h3>
       <ol id="best" class="best"></ol>
 
-      <h3 class="sec">Notazione</h3>
+      <h3 class="sec" data-i18n="h.notation">Notazione</h3>
       <div id="moves" class="moves card"></div>
 
       <div id="timecard"></div>
       <div id="brilliants"></div>
-      <h3 class="sec">Errori principali</h3>
+      <h3 class="sec" data-i18n="h.errors">Errori principali</h3>
       <ul id="mistakes" class="mlist"></ul>
 
-      <button id="btn-pgn" class="btn block" disabled><span data-icon="download"></span>Esporta PGN annotato</button>
+      <button id="btn-pgn" class="btn block" disabled><span data-icon="download"></span><span data-i18n="h.pgn">Esporta PGN annotato</span></button>
     </div>
   </section>
 
   <section id="tab-scout" hidden>
     <div class="searchbar">
       <span data-icon="user"></span>
-      <input id="opp" placeholder="Username avversario" autocomplete="off" spellcheck="false" aria-label="Username avversario">
-      <button id="btn-scout" class="btn primary">Analizza</button>
+      <input id="opp" placeholder="Username avversario" data-i18n-ph="h.opp" autocomplete="off" spellcheck="false" aria-label="Username avversario" data-i18n-aria="h.opp">
+      <button id="btn-scout" class="btn primary" data-i18n="h.scout">Analizza</button>
     </div>
-    <button id="btn-detect" class="link"><span data-icon="target"></span>Rileva l'avversario dalla pagina aperta</button>
+    <button id="btn-detect" class="link"><span data-icon="target"></span><span data-i18n="h.detect">Rileva l'avversario dalla pagina aperta</span></button>
     <div id="scout-status" class="status" role="status"></div>
     <div id="scout-empty" class="empty">
       <svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="44" fill="var(--surface-2)"/><circle cx="60" cy="60" r="30" fill="none" stroke="var(--surface-3)" stroke-width="6"/><circle cx="60" cy="60" r="16" fill="none" stroke="var(--surface-3)" stroke-width="6"/><circle cx="60" cy="60" r="5" fill="var(--accent)"/><path d="M60 60l30-30M82 28h10v10" fill="none" stroke="var(--accent)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      <h2>Studia chi hai di fronte</h2>
-      <p>Profilo, rating, aperture preferite, punti deboli e consigli per prepararti, dai dati pubblici di chess.com.</p>
+      <h2 data-i18n="h.scoutT">Studia chi hai di fronte</h2>
+      <p data-i18n="h.scoutP">Profilo, rating, aperture preferite, punti deboli e consigli per prepararti, dai dati pubblici di chess.com.</p>
     </div>
     <div id="scout-out"></div>
   </section>
 
-  <details class="diag"><summary><span data-icon="info"></span>Diagnostica</summary>
-    <p class="muted">Se qualcosa non funziona, esegui la diagnostica e copia il rapporto.</p>
-    <div class="row"><button id="btn-diag" class="btn">Esegui diagnostica</button><button id="btn-copy" class="btn" disabled><span data-icon="copy"></span>Copia</button></div>
+  <details class="diag"><summary><span data-icon="info"></span><span data-i18n="h.diag">Diagnostica</span></summary>
+    <p class="muted" data-i18n="h.diagP">Se qualcosa non funziona, esegui la diagnostica e copia il rapporto.</p>
+    <div class="row"><button id="btn-diag" class="btn" data-i18n="h.diagRun">Esegui diagnostica</button><button id="btn-copy" class="btn" disabled><span data-icon="copy"></span><span data-i18n="h.copy">Copia</span></button></div>
     <pre id="diag-out"></pre>
   </details>
 </main>

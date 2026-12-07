@@ -4,6 +4,8 @@
 // Il motore parte SOLO quando la partita compare tra quelle terminate nell'archivio pubblico di chess.com:
 // finché la partita è in corso non c'è nulla da trovare e nessuna analisi viene avviata (fair play).
 
+import { t } from './i18n.js';
+
 export const BURST = [0, 6000, 15000, 30000, 60000, 120000];   // dopo un "indizio" di fine partita
 export const SLOW_MS = 120000, SLOW_MAX = 10;                  // controllo lento di riserva
 export const BACKOFF_MAX = 300000;
@@ -22,7 +24,7 @@ export function createAutoAnalyzer(deps) {
     let ms;
     if (plan.length) ms = plan.shift();
     else if (slowLeft > 0) { slowLeft--; ms = SLOW_MS; }
-    else { onStatus({ state: 'idle', text: 'Controllo automatico terminato. Premi “Analizza partita aperta” a fine partita.' }); return; }
+    else { onStatus({ state: 'idle', text: t('w.idle') }); return; }
     ms = Math.max(ms, backoff);
     timer = schedule(check, ms);
   };
@@ -30,9 +32,9 @@ export function createAutoAnalyzer(deps) {
   async function check() {
     timer = null;
     if (inflight) return next();
-    if (!isEnabled()) { onStatus({ state: 'off', text: 'Avvio automatico disattivato.' }); return; }
+    if (!isEnabled()) { onStatus({ state: 'off', text: t('w.off') }); return; }
     const me = getMe();
-    if (!me) { onStatus({ state: 'need-me', text: 'Inserisci il tuo username per l’analisi automatica.' }); return; }
+    if (!me) { onStatus({ state: 'need-me', text: t('w.needMe') }); return; }
     if (!gameId) return;
     inflight = true;
     const id = gameId;
@@ -41,11 +43,11 @@ export function createAutoAnalyzer(deps) {
       if (id !== gameId) return;            // pagina cambiata durante la richiesta
       backoff = 0;
       const g = games.find((x) => gameIdOf(x) === id);
-      if (g) { done.add(id); clear(); onStatus({ state: 'found', text: 'Partita terminata: analisi in avvio…' }); Promise.resolve(onFound(g)).catch(() => {}); return; }
-      onStatus({ state: 'waiting', text: 'In attesa che la partita termini e compaia su chess.com…' });
+      if (g) { done.add(id); clear(); onStatus({ state: 'found', text: t('w.found') }); Promise.resolve(onFound(g)).catch(() => {}); return; }
+      onStatus({ state: 'waiting', text: t('w.waiting') });
     } catch (e) {
       backoff = e && (e.status === 403 || e.status === 429) ? Math.min(BACKOFF_MAX, Math.max(30000, backoff * 2)) : backoff;
-      onStatus({ state: 'error', text: e && (e.status === 403 || e.status === 429) ? 'chess.com limita le richieste: riprovo con calma.' : 'Controllo non riuscito, riprovo.' });
+      onStatus({ state: 'error', text: e && (e.status === 403 || e.status === 429) ? t('w.limited') : t('w.failed') });
     } finally { inflight = false; }
     if (id === gameId) next();
   }
@@ -59,10 +61,10 @@ export function createAutoAnalyzer(deps) {
     clear(); gameId = id; backoff = 0;
     if (!id) { onStatus({ state: 'none', text: '' }); return; }
     if (!isEnabled()) { onStatus({ state: 'off', text: '' }); return; }
-    if (!getMe()) { onStatus({ state: 'need-me', text: 'Inserisci il tuo username per l’analisi automatica.' }); return; }
-    if (done.has(id)) { onStatus({ state: 'found', text: 'Questa partita è già stata analizzata.' }); return; }
+    if (!getMe()) { onStatus({ state: 'need-me', text: t('w.needMe') }); return; }
+    if (done.has(id)) { onStatus({ state: 'found', text: t('w.already') }); return; }
     plan = [3000]; slowLeft = SLOW_MAX;      // primo controllo subito dopo l'apertura (partita già finita?), poi lento
-    onStatus({ state: 'waiting', text: 'Sorveglio la partita: l’analisi parte da sola a fine partita.' });
+    onStatus({ state: 'waiting', text: t('w.watching') });
     next();
   }
 

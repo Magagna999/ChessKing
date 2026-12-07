@@ -1,4 +1,5 @@
 // Client per le API pubbliche di chess.com + calcolo del profilo avversario.
+import { t } from './i18n.js';
 const API = 'https://api.chess.com/pub';
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 let lastCall = 0;
@@ -50,8 +51,8 @@ export async function scout(user, onStatus = () => {}, me = null) {
   try { games = await recentGames(u, { months: 3, max: 300 }); }
   catch (e) {
     warning = e.status === 403 || e.status === 429
-      ? 'chess.com ha rifiutato la richiesta delle partite (limite di frequenza). Riprova tra qualche minuto: profilo e rating sono comunque validi.'
-      : 'Impossibile scaricare le partite recenti (' + e.message + ').';
+      ? t('c.rate')
+      : t('c.fail', { msg: e.message });
   }
   return computeScout(u, games, profile, stats, warning, me);
 }

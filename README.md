@@ -67,3 +67,7 @@ chess.com e porta al ban. Lo scouting dell'avversario usa solo dati pubblici.
 - Stockfish 19 (WASM, thread singolo, rete NNUE integrata, versione *lite* ~2 MB) e chess.js sono inclusi in `extension/engine` e `extension/lib` (licenze GPL / BSD nelle cartelle).
 - Per usare la versione *full* (più forte, ~99 MB): scarica `stockfish-19-single.js` e `.wasm` dal pacchetto npm `stockfish`, mettili in `extension/engine/` e crea `new Engine(true)` in `sidepanel.js`.
 - I dati dello scouting si basano sulle ultime ~300 partite degli ultimi 3 mesi: con campioni piccoli le tendenze sono indicative.
+
+## Lingue
+
+L'interfaccia è disponibile in **italiano** e **inglese**. All'avvio il pannello usa la lingua del browser (italiano → IT, altrimenti EN); il selettore IT/EN in alto a destra permette di cambiarla e la scelta viene ricordata. I testi stanno in `extension/locales.js`; `tests/i18n.test.mjs` verifica che ogni chiave esista in entrambe le lingue con gli stessi segnaposto. La diagnostica resta in italiano.

@@ -30,7 +30,7 @@ const CAP = (t, s) => `<div style="position:fixed;left:60px;top:300px;width:560p
 const BG = 'html{background:radial-gradient(circle at 20% 30%,#3d5a24,#1b1d18 60%)!important}body{max-width:440px;margin:0 60px 0 auto!important;background:var(--bg);box-shadow:0 0 60px #000a;min-height:100vh}';
 
 (async () => {
-  const ctx = await chromium.launchPersistentContext('/tmp/cks-profile', { headless: false, viewport: { width: 1280, height: 800 },
+  const ctx = await chromium.launchPersistentContext('/tmp/cks-profile', { headless: false, viewport: { width: 1280, height: 800 }, locale: process.env.LOC || 'it-IT',
     args: ['--headless=new', '--no-sandbox', `--disable-extensions-except=${dir}`, `--load-extension=${dir}`] });
   const sw = ctx.serviceWorkers()[0] || await ctx.waitForEvent('serviceworker'); const id = sw.url().split('/')[2];
   await ctx.route('https://api.chess.com/**', (r) => {
@@ -66,7 +66,7 @@ const BG = 'html{background:radial-gradient(circle at 20% 30%,#3d5a24,#1b1d18 60
   await cap('Studia il tuo avversario', 'Profilo, rating, forma recente e consigli automatici dai dati pubblici.');
   await shot('3-scouting.png');
 
-  await page.evaluate(() => { document.querySelectorAll('div[style*="position:fixed"]').forEach((e) => e.remove()); const d=[...document.querySelectorAll('details.card')].find((h) => /Repertorio/.test(h.textContent)); d.open = true; d.scrollIntoView({ block: 'start' }); window.scrollBy(0, -150); });
+  await page.evaluate(() => { document.querySelectorAll('div[style*="position:fixed"]').forEach((e) => e.remove()); const d=[...document.querySelectorAll('details.card')].find((h) => /Repertorio|Repertoire/.test(h.textContent)); d.open = true; d.scrollIntoView({ block: 'start' }); window.scrollBy(0, -150); });
   await cap('Il suo repertorio di aperture', 'Prima mossa, risposte a 1.e4 e 1.d4, linee più giocate e punteggio.');
   await shot('4-repertorio.png');
   await ctx.close();

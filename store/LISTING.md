@@ -45,3 +45,7 @@ Nessuno: tutto il codice (incluso il motore WASM) è nel pacchetto.
 
 ## Categoria
 Giochi / Strumenti
+
+## Lingue
+
+UI in italiano e inglese (selezione automatica + selettore manuale). Descrizione manifest localizzata (`_locales/it`, `_locales/en`).

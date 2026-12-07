@@ -1,5 +1,6 @@
 // Logica pura di valutazione mosse (nessuna dipendenza dal DOM / dal motore).
 import { Chess } from './lib/chess.js';
+import { t } from './i18n.js';
 export const winPct = (cp) => 50 + 50 * (2 / (1 + Math.exp(-0.00368208 * cp)) - 1);
 
 // cp dal punto di vista del bianco per la posizione i. an[i]: array MultiPV (side-to-move pov), null = terminale.
@@ -14,7 +15,7 @@ export function evalWhite(R, i) {
   return turn === 'w' ? a[0].cp : -a[0].cp;
 }
 
-const CLS = [[2, 'best', 'Ottima'], [5, 'good', 'Buona'], [10, 'inacc', 'Imprecisione'], [20, 'mistake', 'Errore'], [101, 'blunder', 'Svista']];
+const CLS = [[2, 'best'], [5, 'good'], [10, 'inacc'], [20, 'mistake'], [101, 'blunder']];
 
 const VAL = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 0 };
 const mv = (u) => ({ from: u.slice(0, 2), to: u.slice(2, 4), promotion: u[4] });
@@ -85,7 +86,7 @@ export function classify(R, i) {
   return {
     loss, isTop, missedMate, tactic: tactic(R, i, loss),
     acc: Math.max(0, Math.min(100, 103.1668 * Math.exp(-0.04354 * loss) - 3.1669)),
-    cls: c[1], label: isTop ? 'Migliore' : c[2],
+    cls: c[1], label: t(isTop ? 'a.top' : 'a.' + c[1]),
   };
 }
 
@@ -108,11 +109,11 @@ export function accuracy(R, cl) {
 }
 
 export const TACTIC_TXT = {
-  hang: (t) => `Pezzo lasciato in presa (${PIECE_IT[t.piece]} in ${t.square}).`,
-  missed: (t) => `Occasione mancata: si vinceva ${PIECE_IT[t.piece]} in ${t.square}.`,
-  brilliant: () => 'Mossa brillante (sacrificio).',
+  hang: (x) => t('a.hang', { piece: pieceName(x.piece), sq: x.square }),
+  missed: (x) => t('a.missed', { piece: pieceName(x.piece), sq: x.square }),
+  brilliant: () => t('a.brilliant'),
 };
-export const PIECE_IT = { p: 'un pedone', n: 'un cavallo', b: 'un alfiere', r: 'una torre', q: 'la donna' };
+const pieceName = (p) => t('a.p.' + p);
 const NAG = { inacc: '?!', mistake: '?', blunder: '??' };
 const fmtEval = (R, i) => { // valutazione (punto di vista del bianco) della posizione i
   const a = R.an[i];
@@ -136,10 +137,10 @@ export function annotatedPgn(R, cl, originalPgn, sanOf) {
     if (c && c.tactic && c.tactic.type === 'brilliant') s += '!!';
     else if (c && NAG[c.cls]) s += NAG[c.cls];
     let cm = `[%eval ${fmtEval(R, i + 1)}]`;
-    if (c && c.missedMate) cm += ' Matto mancato.';
+    if (c && c.missedMate) cm += ' ' + t('a.matedMissed');
     if (c && c.tactic) cm += ' ' + TACTIC_TXT[c.tactic.type](c.tactic);
     if (c && !c.isTop && (c.cls === 'inacc' || c.cls === 'mistake' || c.cls === 'blunder') && R.an[i] && R.an[i][0]) {
-      cm += ` Migliore: ${sanOf(i, R.an[i][0].pv[0])} (${fmtEval(R, i).replace(/^(?=\d)/, '')}).`;
+      cm += ' ' + t('a.bestMove', { san: sanOf(i, R.an[i][0].pv[0]), ev: fmtEval(R, i).replace(/^(?=\d)/, '') });
     }
     out.push(`${s} { ${cm} }`);
   });
