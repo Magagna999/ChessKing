@@ -1,9 +1,9 @@
 /* ChessKing – design system del pannello laterale */
 :root{
-  --bg:#12130f; --surface:#1b1d17; --surface-2:#23261f; --surface-3:#2d3128;
-  --border:rgba(255,255,255,.07); --border-strong:rgba(255,255,255,.16);
-  --text:#eef1e8; --muted:#9aa28d; --faint:#6e7563;
-  --accent:#8bc34a; --accent-ink:#10200a; --accent-2:#5ba4f0;
+  --bg:#0e1030; --surface:#171a42; --surface-2:#1f2354; --surface-3:#2b3068;
+  --border:rgba(165,175,255,.13); --border-strong:rgba(165,175,255,.28);
+  --text:#f2f3ff; --muted:#a6abd8; --faint:#737aae;
+  --accent:#ffc83d; --accent-ink:#3a2400; --accent-2:#9a86ff;
   --c-brill:#26c2a3; --c-best:#8fc552; --c-good:#a6c97a; --c-inacc:#f2c231; --c-mistake:#f08a3c; --c-blunder:#e5534b; --c-draw:#8b9180; --c-book:#b08968;
   --arrow-1:#8fe05a; --arrow-2:#5ba4f0; --arrow-3:#f2b13a;
   --sq-l:#eeeed2; --sq-d:#769656; --sq-hl:#cdd26a;
@@ -13,14 +13,14 @@
 }
 @media (prefers-color-scheme:light){
   :root{
-    --bg:#f3f4ef; --surface:#ffffff; --surface-2:#f0f2ea; --surface-3:#e2e6d8;
-    --border:rgba(20,30,10,.09); --border-strong:rgba(20,30,10,.2);
-    --text:#1b2014; --muted:#5f6853; --faint:#8a917d;
-    --accent:#5f9a22; --accent-ink:#fff; --accent-2:#2f7fd6;
+    --bg:#f1f0fc; --surface:#ffffff; --surface-2:#ebe9f9; --surface-3:#dcd9f2;
+    --border:rgba(40,30,120,.1); --border-strong:rgba(40,30,120,.22);
+    --text:#1a1740; --muted:#5b5a8c; --faint:#8a89b4;
+    --accent:#c98500; --accent-ink:#3a2400; --accent-2:#5b3fe0;
     --c-best:#6aa32c; --c-good:#86ad52; --c-inacc:#d9a400; --c-mistake:#e0701a; --c-blunder:#d63a32; --c-brill:#12a98a; --c-draw:#99a08d;
     --arrow-1:#4fae1a; --arrow-2:#2f7fd6; --arrow-3:#e0971c;
     --chart-white:rgba(255,255,255,.95); --chart-black:rgba(20,30,10,.35);
-    --shadow:0 6px 20px rgba(30,40,10,.12);
+    --shadow:0 6px 20px rgba(40,30,120,.14);
   }
 }
 *{box-sizing:border-box}
@@ -289,7 +289,7 @@ pre{white-space:pre-wrap;background:var(--surface);border:1px solid var(--border
 
 /* ===== Polish v2: più carattere ===== */
 :root{
-  --grad-accent:linear-gradient(135deg,#a6dd5c 0%,#6fb82f 55%,#4f9a2a 100%);
+  --grad-accent:linear-gradient(135deg,#ffe27a 0%,#ffc83d 50%,#f0a000 100%);
   --grad-card:linear-gradient(160deg,color-mix(in srgb,var(--surface) 92%,#fff) 0%,var(--surface) 60%);
   --glow:0 0 0 1px color-mix(in srgb,var(--accent) 35%,transparent),0 8px 28px color-mix(in srgb,var(--accent) 22%,transparent);
 }
