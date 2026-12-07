@@ -469,3 +469,13 @@ body{background:
 .boardcard .posinfo .tag{font-size:13px;padding:4px 11px}
 @keyframes pop{0%{transform:scale(.97);opacity:.6}60%{transform:scale(1.015)}100%{transform:none;opacity:1}}
 .acc.pop{animation:pop .6s var(--ease)}
+
+/* ===== Barra compatta: sempre sotto le schede quando la scacchiera non si vede ===== */
+.peek{position:sticky;top:58px;z-index:9;display:flex;align-items:center;gap:10px;width:100%;margin:0 0 8px;padding:7px 12px;background:color-mix(in srgb,var(--surface-2) 92%,transparent);backdrop-filter:blur(12px);border:1px solid var(--border-strong);border-radius:10px;color:var(--text);font:inherit;font-size:12.5px;cursor:pointer;box-shadow:var(--shadow)}
+.peek[hidden]{display:none}
+.peek #peek-ply{font-weight:700}
+.peek #peek-best{color:var(--muted);flex:1;text-align:left}
+.peek b{font-variant-numeric:tabular-nums}
+.peek b.pos{color:var(--c-best)}.peek b.neg{color:var(--c-blunder)}
+@keyframes shine{0%{background-position:200% 0}100%{background-position:-200% 0}}
+.tag.t-brill{background-image:linear-gradient(110deg,transparent 35%,rgba(255,255,255,.55) 50%,transparent 65%);background-size:200% 100%;animation:shine 2.8s linear infinite}

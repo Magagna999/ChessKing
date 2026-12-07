@@ -302,8 +302,18 @@ const fmt = (l, turn) => {
 // Classe colore in base al punto di vista del bianco (chiaro = vantaggio bianco, scuro = vantaggio nero).
 const evCls = (l, turn) => ((turn === 'w' ? l.cp : -l.cp) >= 0 ? 'pos' : 'neg');
 
+// Barra compatta (visibile quando la scacchiera è fuori schermo): mossa corrente, migliore e valutazione.
+function updatePeek() {
+  const a = S.R && ((S.R.deep && S.R.deep[S.R.cur]) || S.R.an[S.R.cur]);
+  if (!a || !a[0]) { $('peek-best').textContent = ''; $('peek-ev').textContent = ''; return; }
+  const turn = S.R.fens[S.R.cur].split(' ')[1];
+  $('peek-ply').textContent = $('ply-label').textContent;
+  $('peek-best').textContent = `${t('p.bestLbl')} ${sanOf(S.R.cur, a[0].pv[0])}`;
+  $('peek-ev').textContent = fmt(a[0], turn); $('peek-ev').className = evCls(a[0], turn);
+}
 function showBest() {
   if (!S.R) return;
+  updatePeek();
   const i = S.R.cur, a = (S.R.deep && S.R.deep[i]) || S.R.an[i], ol = $('best'); ol.innerHTML = '';
   const turn = S.R.fens[i].split(' ')[1];
   if (a === undefined) { ol.innerHTML = '<li><span class="note ev" style="grid-column:1/4">' + t('p.running') + '</span></li>'; return; }
@@ -398,3 +408,7 @@ $('graph').addEventListener('click', (e) => {
   goto(Math.round(((e.clientX - r.left) / r.width) * (S.R.fens.length - 1)));
 });
 
+
+// La barra compatta compare solo quando la scacchiera esce dalla vista; un clic riporta alla scacchiera.
+new IntersectionObserver(([e]) => { $('peek').hidden = e.isIntersecting || $('review').hidden; }, { threshold: 0.1 }).observe(document.querySelector('.boardcard'));
+$('peek').addEventListener('click', () => document.querySelector('.boardcard').scrollIntoView({ block: 'start', behavior: 'smooth' }));

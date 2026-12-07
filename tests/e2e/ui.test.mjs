@@ -208,6 +208,13 @@ test('analisi approfondita della posizione corrente a revisione completata', T, 
   await page.waitForFunction(() => /profondità|depth/i.test(document.getElementById('best').textContent), null, { timeout: 30000 });
   assert.equal(await page.isDisabled('#btn-deep'), true); // già approfondita
   assert.ok(await page.locator('#best li').count() >= 2);
+  // barra compatta: compare quando la scacchiera esce dalla vista e riporta su con un clic
+  assert.equal(await page.isVisible('#peek'), false);
+  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+  await page.waitForSelector('#peek', { state: 'visible' });
+  assert.match(await page.innerText('#peek'), /Migliore:/);
+  await page.click('#peek');
+  await page.waitForSelector('#peek', { state: 'hidden' });
   assert.deepEqual(errors, []);
 }));
 
@@ -238,5 +245,18 @@ test('content script: legge giocatori, ID partita e profilo dalle pagine, anche 
   assert.deepEqual([u.gameId, u.players], ['8888', []]);       // layout ignoto: nessun nome, ma nessun errore
   const p = await info('/member/Marco');
   assert.deepEqual([p.gameId, p.profileUser], [null, 'Marco']);
+  assert.deepEqual(errors, []);
+}));
+
+test('analisi automatica: la partita aperta su chess.com, appena presente nell’archivio, viene analizzata da sola', T, () => withPanel(async ({ ctx, page, id, errors }) => {
+  await ctx.route('https://www.chess.com/**', (r) => r.fulfill({ status: 200, contentType: 'text/html', body: '<!doctype html><title>t</title><main><a class="user-username-component">Giulia</a><a class="user-username-component">Marco</a><div class="game-over-modal"></div></main>' }));
+  const tab = await ctx.newPage(); await tab.goto('https://www.chess.com/game/live/9999'); await tab.waitForLoadState('load');
+  const tabId = await page.evaluate(async () => (await chrome.tabs.query({ url: 'https://www.chess.com/*' }))[0].id);
+  await setStore(page, { me: 'Giulia', auto: true });
+  await page.goto(`chrome-extension://${id}/sidepanel.html?tabId=${tabId}`);       // il pannello osserva la scheda chess.com indicata
+  await page.waitForSelector('#review:not([hidden])', { timeout: 60000 });          // l'analisi parte senza premere nulla
+  assert.match(await page.innerText('#watch-text'), /archivio|analisi|trovata|found/i);
+  await page.waitForFunction(() => document.getElementById('progress').classList.contains('done'), null, { timeout: 120000 });
+  assert.equal(await page.locator('#acc .accbox').count(), 2);
   assert.deepEqual(errors, []);
 }));
