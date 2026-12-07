@@ -2,5 +2,9 @@
   "name": "chessking",
   "private": true,
   "type": "module",
-  "scripts": { "test": "node --test tests/*.test.mjs" }
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "pack": "bash scripts/pack.sh"
+  },
+  "license": "GPL-3.0-or-later"
 }

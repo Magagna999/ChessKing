@@ -1,0 +1,44 @@
+# Scheda Chrome Web Store
+
+## Nome
+ChessKing – Analisi e scouting per chess.com
+
+## Descrizione breve (≤132 caratteri)
+Analizza le tue partite finite con Stockfish e studia il profilo e le aperture dell'avversario su chess.com.
+
+## Descrizione dettagliata
+ChessKing aggiunge un pannello laterale a Chrome con due strumenti per migliorare agli scacchi.
+
+**Analisi partita (Stockfish 19, locale)**
+• Le 3 mosse migliori in ordine, con valutazione e variante, e frecce sulla scacchiera
+• Mosse classificate: migliore, buona, imprecisione, errore, svista
+• Matti mancati, pezzi lasciati in presa, occasioni mancate e mosse brillanti
+• Precisione per colore, grafico del vantaggio, lista mosse cliccabile
+• Esporta il PGN annotato
+
+**Scouting avversario (dati pubblici)**
+• Profilo, rating e andamento nel tempo, forma recente
+• Aperture e repertorio: prima mossa, risposte a 1.e4/1.d4, linee più giocate con punteggio
+• Come vince e come perde, scontri diretti con te
+• Consigli automatici per prepararti
+
+**Fair play**
+L'analisi con il motore è attiva solo su partite già terminate: ChessKing non offre alcun aiuto sulle partite in corso.
+
+**Privacy**
+Tutto gira nel tuo browser. Nessun dato personale raccolto o inviato a terzi; l'estensione contatta solo le API pubbliche di chess.com.
+
+Progetto indipendente, non affiliato a Chess.com. Open source (GPL-3.0).
+
+## Giustificazione dei permessi
+- `sidePanel`: mostra l'interfaccia nel pannello laterale.
+- `storage`: salva username, velocità di analisi e cache delle analisi in locale.
+- `host: https://www.chess.com/*`: legge ID partita e nomi giocatori dalla pagina aperta per precompilare i campi.
+- `host: https://api.chess.com/*`: scarica profilo, statistiche e partite pubbliche.
+- `wasm-unsafe-eval` (CSP): necessario per eseguire Stockfish in WebAssembly.
+
+## Uso di codice remoto
+Nessuno: tutto il codice (incluso il motore WASM) è nel pacchetto.
+
+## Categoria
+Giochi / Strumenti

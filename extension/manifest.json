@@ -2,17 +2,43 @@
   "manifest_version": 3,
   "name": "ChessKing – Analisi & Scouting per chess.com",
   "version": "1.0.0",
-  "description": "Analisi post-partita con Stockfish (mosse migliori in ordine) e scouting dell'avversario da chess.com.",
-  "permissions": ["sidePanel", "storage", "tabs"],
-  "host_permissions": ["https://www.chess.com/*", "https://api.chess.com/*"],
-  "background": { "service_worker": "background.js" },
-  "side_panel": { "default_path": "sidepanel.html" },
-  "action": { "default_title": "ChessKing" },
+  "description": "Analisi post-partita con Stockfish e scouting dell'avversario per chess.com. Nessun aiuto sulle partite in corso.",
+  "permissions": [
+    "sidePanel",
+    "storage"
+  ],
+  "host_permissions": [
+    "https://www.chess.com/*",
+    "https://api.chess.com/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "side_panel": {
+    "default_path": "sidepanel.html"
+  },
+  "action": {
+    "default_title": "ChessKing"
+  },
   "content_scripts": [
-    { "matches": ["https://www.chess.com/*"], "js": ["content.js"], "run_at": "document_idle" }
+    {
+      "matches": [
+        "https://www.chess.com/*"
+      ],
+      "js": [
+        "content.js"
+      ],
+      "run_at": "document_idle"
+    }
   ],
   "content_security_policy": {
     "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'self'"
   },
-  "icons": { "16": "icons/16.png", "48": "icons/48.png", "128": "icons/128.png" }
+  "icons": {
+    "16": "icons/16.png",
+    "32": "icons/32.png",
+    "48": "icons/48.png",
+    "128": "icons/128.png"
+  },
+  "minimum_chrome_version": "114"
 }

@@ -19,6 +19,15 @@ npm test   # test automatici (Node ≥ 20) sulla logica di scouting e di valutaz
 ```
 La logica pura sta in `extension/scouting.js` e `extension/analysis.js`; l'interfaccia in `extension/sidepanel.*`.
 
+## Pubblicazione sul Chrome Web Store
+```bash
+npm run pack   # crea dist/chessking-<versione>.zip
+```
+Nella cartella `store/` ci sono testi della scheda e giustificazione dei permessi, in `PRIVACY.md` l'informativa
+privacy, in `THIRD_PARTY_NOTICES.md` le licenze (il progetto è GPL-3.0-or-later perché include Stockfish).
+Mancano da preparare a mano: screenshot 1280×800 dell'estensione in uso, URL pubblico dell'informativa privacy e
+account sviluppatore Chrome (una tantum).
+
 ## Fair play
 L'analisi con motore è volutamente limitata alle **partite già terminate** (vengono lette dall'archivio pubblico
 di chess.com): durante una partita in corso contro un umano l'aiuto di un engine è vietato dal regolamento
