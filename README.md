@@ -79,3 +79,7 @@ Ogni partita analizzata (con il tuo username impostato) viene salvata in locale 
 ## Allenati sui tuoi errori
 
 Dopo ogni analisi, le tue sviste ed errori diventano esercizi (posizione prima della mossa sbagliata). Nella scheda **Allenati** devi trovare la mossa giusta cliccando sulla scacchiera: sono accettate la migliore e le alternative quasi equivalenti secondo Stockfish. Le risposte esatte tornano a intervalli crescenti (1, 3, 7, 14, 30 giorni), quelle sbagliate subito. Tutto resta in locale.
+
+## Piano di preparazione
+
+Nella scheda **Avversario**, dopo lo scouting, un card propone cosa giocare: con il bianco la prima mossa (1.e4 o 1.d4) contro cui lui rende meno e la risposta che si aspetta; con il nero cosa aspettarti e il suo punto debole col bianco; più indicazioni sul ritmo (zeitnot, gioco rapido). Le linee tipiche si aprono su una piccola scacchiera.

@@ -69,6 +69,14 @@ const BG = 'html{background:radial-gradient(circle at 20% 30%,#3b2f8f,#0e1030 60
   await page.evaluate(() => { document.querySelectorAll('div[style*="position:fixed"]').forEach((e) => e.remove()); const d=[...document.querySelectorAll('details.card')].find((h) => /Repertorio|Repertoire/.test(h.textContent)); d.open = true; d.scrollIntoView({ block: 'start' }); window.scrollBy(0, -150); });
   await cap('Il suo repertorio di aperture', 'Prima mossa, risposte a 1.e4 e 1.d4, linee più giocate e punteggio.');
   await shot('4-repertorio.png');
+  await open();
+  await page.click('[data-tab=scout]'); await page.fill('#opp', 'Marco'); await page.click('#btn-scout');
+  await page.waitForSelector('.lineprev'); await page.click('.lineprev summary');
+  await page.evaluate(() => { const d = document.querySelector('.lineprev'); d.closest('.card').scrollIntoView({ block: 'start' }); window.scrollBy(0, -150); });
+  await cap('Piano di preparazione', 'Cosa giocare contro di lui, cosa aspettarti e come usare il suo clock.');
+  await page.waitForTimeout(900);
+  await shot('6-piano.png');
+
   // Progressi: dati dimostrativi + partita realmente analizzata sopra
   await page.evaluate(async () => {
     const ops = ['Italian Game', 'Sicilian Defense', 'French Defense', 'Queens Gambit'];
