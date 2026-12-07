@@ -179,7 +179,18 @@ function showBest() {
   }
 }
 
-const PIECES = { p: '♟', n: '♞', b: '♝', r: '♜', q: '♛', k: '♚', P: '♙', N: '♘', B: '♗', R: '♖', Q: '♕', K: '♔' };
+const COLORS = ['#5fd35f', '#5aa0e6', '#e6a23c'];
+function sqXY(sq, flip) {
+  const f = 'abcdefgh'.indexOf(sq[0]), r = +sq[1] - 1;
+  return flip ? [7 - f + 0.5, r + 0.5] : [f + 0.5, 7 - r + 0.5];
+}
+function arrow(from, to, color, flip, w = 0.17) {
+  const [x1, y1] = sqXY(from, flip), [x2, y2] = sqXY(to, flip);
+  const dx = x2 - x1, dy = y2 - y1, len = Math.hypot(dx, dy) || 1, ux = dx / len, uy = dy / len;
+  const hl = 0.38, ex = x2 - ux * hl, ey = y2 - uy * hl, px = -uy, py = ux;
+  return `<line x1="${x1}" y1="${y1}" x2="${ex}" y2="${ey}" stroke="${color}" stroke-width="${w}" stroke-linecap="round" opacity=".8"/>` +
+    `<polygon points="${x2},${y2} ${ex + px * 0.2},${ey + py * 0.2} ${ex - px * 0.2},${ey - py * 0.2}" fill="${color}" opacity=".85"/>`;
+}
 function render() {
   if (!R) return;
   const i = R.cur, c = new Chess(R.fens[i]);
@@ -192,13 +203,29 @@ function render() {
     const p = rows[rr][ff], sq = 'abcdefgh'[ff] + (8 - rr);
     const d = document.createElement('div');
     d.className = (rr + ff) % 2 ? 'd' : 'l';
-    if (last && (sq === last.from || sq === last.to)) d.classList.add('hl');
-    if (p) d.textContent = PIECES[p.color === 'w' ? p.type.toUpperCase() : p.type];
+    if (last && (sq === last.from || sq === last.to)) d.style.background = '#cdd26a';
+    if (p) { const im = document.createElement('img'); im.src = `pieces/${p.color}${p.type}.svg`; d.appendChild(im); }
     bd.appendChild(d);
   }
-  const cl = R.cl && i > 0 ? R.cl[i - 1] : null;
+  // frecce: 3 migliori + giocata se è un errore
+  let svg = '';
+  const a = R.an[i];
+  const cl = R.cl && i < R.hist.length ? R.cl[i] : null;
+  if (a && a.length) {
+    a.slice().reverse().forEach((l, k) => { const idx = a.length - 1 - k; svg += arrow(l.pv[0].slice(0, 2), l.pv[0].slice(2, 4), COLORS[idx], flip, idx === 0 ? 0.2 : 0.14); });
+    if (cl && (cl.cls === 'mistake' || cl.cls === 'blunder' || cl.cls === 'inacc')) { const m = R.hist[i]; svg += arrow(m.from, m.to, '#e05b4b', flip, 0.12); }
+  }
+  $('arrows').innerHTML = svg;
+  // barra valutazione
+  const ew = R.an[i] !== undefined ? evalWhite(i) : 0;
+  const wp = winPct(ew);
+  $('evalfill').style.height = (flip ? 100 - wp : wp) + '%';
+  $('evalfill').style.background = flip ? '#222' : '#f0f0f0';
+  $('evalbar').style.background = flip ? '#f0f0f0' : '#222';
+  $('evaltxt').textContent = Math.abs(ew) >= 9000 ? '#' : (ew / 100).toFixed(1);
+  const pcl = R.cl && i > 0 ? R.cl[i - 1] : null;
   $('ply-label').textContent = i === 0 ? 'Posizione iniziale' : `${Math.ceil(i / 2)}${i % 2 ? '.' : '...'} ${R.sans[i - 1]}`;
-  $('pos-info').innerHTML = (cl ? `<span class="tag t-${cl.cls}">${cl.label}</span> ${cl.isTop ? "" : ` (−${cl.loss.toFixed(0)}%)`}<br>` : '') +
+  $('pos-info').innerHTML = (pcl ? `<span class="tag t-${pcl.cls}">${pcl.label}</span>${pcl.isTop ? '' : ` (−${pcl.loss.toFixed(0)}%)`} · ` : '') +
     `Valutazione: <b>${R.an[i] !== undefined ? (R.an[i] && R.an[i].length ? fmt(R.an[i][0], c.turn()) : '0.00') : '…'}</b>`;
   showBest();
 }
@@ -246,11 +273,18 @@ function renderScout(r) {
     return kv(k.replace('chess_', ''), `${x.last.rating} (best ${x.best ? x.best.rating : '–'}) · ${rec.win || 0}V/${rec.draw || 0}P/${rec.loss || 0}S`);
   }).join('');
   const country = p.country ? p.country.split('/').pop() : '–';
-  const opens = (l) => l.length ? l.map((o) => `<div>${esc(o.name)} <span class="ev">· ${o.n} partite</span>${wdl(o)}<span class="ev">${pct(o.pct)} punteggio</span></div>`).join('') : '<span class="ev">dati insufficienti</span>';
+  const opens = (l) => l.length ? l.map((o) => `<div>${esc(o.name)} <span class="ev">· ${o.n} partite · ${pct(o.pct)}</span>${wdl(o)}</div>`).join('') : '<span class="ev">dati insufficienti</span>';
   const form = r.form.map((x) => ({ w: '🟢', d: '⚪', l: '🔴' }[x])).join('');
   const tcRows = r.timeClasses.map((t) => kv(t.k, `${t.n} partite · ${pct(t.pct)} · rating medio ${Math.round(t.avgMe)}`)).join('');
   const how = (o) => Object.entries(o).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${v}`).join(' · ') || '–';
-  return `
+  const o = r.overall, deg = (o.w / Math.max(1, o.n)) * 360, deg2 = deg + (o.d / Math.max(1, o.n)) * 360;
+  const tiles = `<div class="tiles">
+    <div class="tile"><b>${pct(o.pct)}</b><span>punteggio</span></div>
+    <div class="tile"><b>${pct(r.asWhite.pct)}</b><span>col bianco</span></div>
+    <div class="tile"><b>${pct(r.asBlack.pct)}</b><span>col nero</span></div></div>
+    <div class="card" style="text-align:center"><div class="donut" style="background:conic-gradient(var(--acc) 0 ${deg}deg,#888 ${deg}deg ${deg2}deg,var(--bad) ${deg2}deg 360deg)"></div>
+    <span class="ev">${o.w} vittorie · ${o.d} patte · ${o.l} sconfitte</span></div>`;
+  return tiles + `
   <div class="card"><h4>Profilo</h4>
     <b>${esc(p.username)}</b> ${p.title ? `<span class="tag t-good">${esc(p.title)}</span>` : ''} ${p.name ? '· ' + esc(p.name) : ''}
     ${kv('Paese', country)}${kv('Iscritto dal', date(p.joined))}${kv('Ultimo accesso', date(p.last_online))}

@@ -35,9 +35,11 @@
       <div id="acc"></div>
       <svg id="graph" viewBox="0 0 300 70" preserveAspectRatio="none"></svg>
       <div class="boardwrap">
-        <div id="board"></div>
-        <div id="pos-info"></div>
+        <div id="evalbar"><div id="evalfill"></div><span id="evaltxt"></span></div>
+        <div id="boardbox"><div id="board"></div><svg id="arrows" viewBox="0 0 8 8"></svg></div>
       </div>
+      <div id="pos-info"></div>
+      <div class="legend"><i style="background:#5fd35f"></i>1ª <i style="background:#5aa0e6"></i>2ª <i style="background:#e6a23c"></i>3ª <i style="background:#e05b4b"></i>giocata (se errore)</div>
       <div class="row">
         <button id="prev">◀</button><button id="next">▶</button>
         <span id="ply-label"></span>
