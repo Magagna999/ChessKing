@@ -260,6 +260,13 @@ export const IT = {
   'pp.fast': 'Gioca in fretta: posizioni con mosse non banali lo mettono in difficoltà.',
   'pp.calm': 'Gestisce bene il tempo: preparati a una partita lunga, l’orologio non lo aiuterà a sbagliare.',
   'pp.show': 'Mostra la posizione',
+  'sh.btn': 'Immagine da condividere',
+  'sh.acc': 'precisione',
+  'sh.blunder': 'sviste',
+  'sh.mistake': 'errori',
+  'sh.inacc': 'imprecisioni',
+  'sh.brill': 'brillanti',
+  'sh.footer': 'Analizzata con ChessKing · Stockfish',
 };
 
 export const EN = {
@@ -519,4 +526,11 @@ export const EN = {
   'pp.fast': 'Plays fast: positions with non-obvious moves put them in difficulty.',
   'pp.calm': 'Manages time well: prepare for a long game, the clock won’t make them err.',
   'pp.show': 'Show position',
+  'sh.btn': 'Share image',
+  'sh.acc': 'accuracy',
+  'sh.blunder': 'blunders',
+  'sh.mistake': 'mistakes',
+  'sh.inacc': 'inaccuracies',
+  'sh.brill': 'brilliant',
+  'sh.footer': 'Analyzed with ChessKing · Stockfish',
 };

@@ -59,6 +59,7 @@ const BG = 'html{background:radial-gradient(circle at 20% 30%,#3b2f8f,#0e1030 60
   await page.evaluate(() => { document.querySelectorAll('div[style*="position:fixed"]').forEach((e) => e.remove()); document.getElementById('best').scrollIntoView({ block: 'start' }); window.scrollBy(0, -150); });
   await cap('Errori, tattiche e matti mancati', 'Svista, pezzi in presa, occasioni mancate e mosse brillanti. Esporta il PGN annotato.');
   await shot('2-errori.png');
+  { const [dl] = await Promise.all([page.waitForEvent('download'), page.click('#btn-share')]); await dl.saveAs(path.join(process.env.OUT || outDir, 'share-example.png')); }
 
   await open();
   await page.click('[data-tab=scout]'); await page.fill('#opp', 'Marco'); await page.click('#btn-scout');

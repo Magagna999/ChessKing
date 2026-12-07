@@ -7,6 +7,7 @@ import { winPct, evalWhite as evalWhiteImpl, classify as classifyImpl, accuracy,
 import { gameRecord, summarizeProgress } from './progress.js';
 import { makeItems, isCorrect, grade, pickDue, mergeItems, sanFor } from './training.js';
 import { prepPlan, sansOfLine } from './prep.js';
+import { shareData, renderShareBlob } from './share.js';
 import { timeUsed, sideStats, troubleLimit, fmtSecs } from './clock.js';
 import { t, setLang, getLang, detectLang, applyI18n } from './i18n.js';
 import { esc, icon, LOGO, timeChart, TC_ICON, avatar, ring, donut, wdlBar, scoreBar, evalChart, sparkArea, BADGE } from './ui.js';
@@ -133,7 +134,7 @@ async function analyzeGame(g) {
   const white = g.white.username.toLowerCase() === me().toLowerCase();
   R = { g, fens, sans, hist, an: [], cur: 0, white };
   $('game-empty').hidden = true; $('game-list').hidden = true;
-  $('review').hidden = false; setStatus($('game-status'), ''); $('btn-pgn').disabled = true;
+  $('review').hidden = false; setStatus($('game-status'), ''); $('btn-pgn').disabled = true; $('btn-share').disabled = true;
   $('progress').classList.remove('done'); $('bar').style.width = '0%'; $('prog-label').textContent = t('p.running');
   renderHead(); $('acc').innerHTML = ''; $('best').innerHTML = ''; $('mistakes').innerHTML = ''; $('brilliants').innerHTML = '';
   $('review').scrollIntoView({ block: 'start' });
@@ -195,6 +196,16 @@ chrome.tabs.onUpdated.addListener((_id, ch, tab) => { if (tab.active && (ch.url 
 // Torna all'elenco partite.
 function backToList() { $('review').hidden = true; $('game-list').hidden = false; $('game-empty').hidden = games.length > 0; if (engine) { engine.destroy(); engine = null; } run++; }
 
+$('btn-share').addEventListener('click', async () => {
+  if (!R || !R.cl) return;
+  const L = { locale: getLang() === 'it' ? 'it-IT' : 'en-GB', acc: t('sh.acc'), blunder: t('sh.blunder'), mistake: t('sh.mistake'), inacc: t('sh.inacc'), brill: t('sh.brill'), footer: t('sh.footer') };
+  const blob = await renderShareBlob(shareData(R, R.cl), L, 'icons/logo.png');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `chessking_${R.g.white.username}_vs_${R.g.black.username}.png`;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+});
 $('btn-back').addEventListener('click', backToList);
 $('btn-pgn').addEventListener('click', () => {
   if (!R || !R.cl) return;
@@ -258,7 +269,7 @@ function summarize() {
   };
   const box = (name, c, v, par) => `<div class="accbox">${ring(v, { size: 60 })}<div><small><span class="dot ${c}"></span>${esc(name)}</small><div class="chips">${counts(par)}</div></div></div>`;
   $('acc').innerHTML = box(R.g.white.username, 'w', ac.w, 0) + box(R.g.black.username, 'b', ac.b, 1);
-  $('btn-pgn').disabled = false;
+  $('btn-pgn').disabled = false; $('btn-share').disabled = false;
   renderTime();
 
   const br = R.cl.map((c, i) => ({ c, i })).filter((x) => x.c && x.c.tactic && x.c.tactic.type === 'brilliant');
