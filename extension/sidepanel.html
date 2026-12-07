@@ -18,13 +18,15 @@
     <span id="me-avatar" class="avatar-slot"></span>
     <input id="me" placeholder="Il tuo username chess.com" data-i18n-ph="h.me" autocomplete="off" spellcheck="false" aria-label="Il tuo username chess.com" data-i18n-aria="h.me">
   </label>
+</header>
+<div class="tabbar">
   <nav class="tabs" role="tablist">
     <button class="tab active" data-tab="game" role="tab"><span data-icon="chart"></span><span data-i18n="h.tabGame">Analisi partita</span></button>
     <button class="tab" data-tab="scout" role="tab"><span data-icon="target"></span><span data-i18n="h.tabOpp">Avversario</span></button>
     <button class="tab" data-tab="progress" role="tab"><span data-icon="trend"></span><span data-i18n="h.tabProg">Progressi</span></button>
     <button class="tab" data-tab="train" role="tab"><span data-icon="bulb"></span><span data-i18n="h.tabTrain">Allenati</span></button>
   </nav>
-</header>
+</div>
 
 <main>
   <section id="tab-game">
@@ -63,10 +65,9 @@
           <button id="next" class="icon-btn" aria-label="Mossa successiva" data-i18n-aria="h.next"><span data-icon="next"></span></button>
           <button id="last" class="icon-btn" aria-label="Fine" data-i18n-aria="h.last"><span data-icon="last"></span></button>
         </div>
+        <div id="pos-info" class="posinfo"></div>
         <div class="legend"><i style="background:var(--arrow-1)"></i><span data-i18n="h.l1">1ª</span> <i style="background:var(--arrow-2)"></i><span data-i18n="h.l2">2ª</span> <i style="background:var(--arrow-3)"></i><span data-i18n="h.l3">3ª</span> <i style="background:var(--c-blunder)"></i><span data-i18n="h.lp">giocata (se errore)</span> <span class="kbd">← →</span></div>
       </div>
-
-      <div id="pos-info" class="posinfo"></div>
 
       <h3 class="sec" data-i18n="h.best">Mosse migliori</h3>
       <ol id="best" class="best"></ol>
@@ -80,9 +81,11 @@
       <h3 class="sec" data-i18n="h.errors">Errori principali</h3>
       <ul id="mistakes" class="mlist"></ul>
 
-      <button id="btn-share" class="btn block" disabled><span data-icon="link"></span><span data-i18n="sh.btn">Immagine da condividere</span></button>
-      <button id="btn-lichess" class="btn block" disabled><span data-icon="link"></span><span data-i18n="li.btn">Apri su Lichess</span></button>
-      <button id="btn-pgn" class="btn block" disabled><span data-icon="download"></span><span data-i18n="h.pgn">Esporta PGN annotato</span></button>
+      <div class="actions">
+      <button id="btn-share" class="btn act" disabled><span data-icon="link"></span><span data-i18n="sh.btn">Immagine da condividere</span></button>
+      <button id="btn-lichess" class="btn act" disabled><span data-icon="link"></span><span data-i18n="li.btn">Apri su Lichess</span></button>
+      <button id="btn-pgn" class="btn act" disabled><span data-icon="download"></span><span data-i18n="h.pgn">Esporta PGN annotato</span></button>
+      </div>
     </div>
   </section>
 
