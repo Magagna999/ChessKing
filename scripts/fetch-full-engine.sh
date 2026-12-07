@@ -10,4 +10,5 @@ for f in stockfish-19-single.js stockfish-19-single.wasm; do
   [ -f "$src/$f" ] || { echo "File mancante nel pacchetto: $f" >&2; ls "$src" >&2; exit 1; }
   cp "$src/$f" extension/engine/
 done
+sed -i 's/HAS_FULL = false/HAS_FULL = true/' extension/build.js   # attiva il menu «Motore» (non committare questa modifica)
 ls -lh extension/engine/stockfish-19-single.*

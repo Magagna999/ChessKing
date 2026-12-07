@@ -73,7 +73,7 @@ Requisiti: Chrome ≥ 114. Per sviluppare/testare: Node ≥ 20.
 Di serie c'è Stockfish 19 *lite* (~2 MB). La versione *full* (~95 MB) è più forte ma più lenta e pesante e **non è nel
 pacchetto dello store** (niente codice remoto). Per usarla:
 ```bash
-npm run fetch-engine   # scarica i file dal pacchetto npm `stockfish` in extension/engine/ (ignorati da git)
+npm run fetch-engine   # scarica i file in extension/engine/ (ignorati da git) e attiva il menu in extension/build.js (non committare quella modifica)
 npm run pack:full      # zip con il motore completo (oppure carica extension/ come estensione non pacchettizzata)
 ```
 Nel pannello compare il menu **Motore**. A parità di tempo il completo raggiunge una profondità minore ma valuta meglio:

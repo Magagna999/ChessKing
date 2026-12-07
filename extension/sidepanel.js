@@ -9,6 +9,7 @@ import { makeItems, isCorrect, grade, pickDue, mergeItems, sanFor } from './trai
 import { prepPlan, sansOfLine } from './prep.js';
 import { shareData, renderShareBlob } from './share.js';
 import { timeUsed, sideStats, troubleLimit, fmtSecs } from './clock.js';
+import { HAS_FULL } from './build.js';
 import { t, setLang, getLang, detectLang, applyI18n } from './i18n.js';
 import { esc, icon, LOGO, timeChart, TC_ICON, avatar, ring, donut, wdlBar, scoreBar, evalChart, sparkArea, BADGE } from './ui.js';
 
@@ -61,12 +62,10 @@ async function pageInfo() {
 const me = () => $('me').value.trim();
 // Motore completo: disponibile solo nella build "full" (i file pesanti non sono nel pacchetto dello store).
 const useFull = () => !$('engine-sel').hidden && $('engine-kind').value === 'full';
-fetch(chrome.runtime.getURL('engine/stockfish-19-single.wasm'), { method: 'HEAD' }).then(async (r) => {
-  if (!r.ok) return;
+if (HAS_FULL) {
   $('engine-sel').hidden = false;
-  const { engine: k } = await chrome.storage.local.get('engine');
-  if (k === 'full') $('engine-kind').value = 'full';
-}).catch(() => {});
+  chrome.storage.local.get('engine').then(({ engine: k }) => { if (k === 'full') $('engine-kind').value = 'full'; });
+}
 $('engine-kind').addEventListener('change', () => chrome.storage.local.set({ engine: $('engine-kind').value }));
 
 // ---------- Elenco partite ----------
