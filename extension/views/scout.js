@@ -4,6 +4,7 @@ import { TC_ICON, avatar, donut, esc, icon, scoreBar, sparkArea, wdlBar } from '
 import { fmtSecs } from '../clock.js';
 import { prepPlan, sansOfLine } from '../prep.js';
 import { scout } from '../chesscom.js';
+import { lineItems, mergeItems } from '../training.js';
 import { t } from '../i18n.js';
 
 // ---------- Scouting ----------
@@ -64,7 +65,7 @@ function renderScout(r) {
     ${key ? `<div class="keytip">${icon('target', 20)}<div><small>${t('p.keyTip')}</small><p>${esc(key)}</p></div></div>` : ''}
     <ul class="tips">${others.map((tp) => `<li class="${POS.test(tp) ? 'pos' : ''}">${icon(POS.test(tp) ? 'target' : 'info', 16)}<span>${esc(tp)}</span></li>`).join('') || (key ? '' : '<li>' + icon('info', 16) + '<span>' + t('p.noTrend') + '</span></li>')}</ul></div>`;
 
-  const lineView = (line, flip) => line ? `<details class="lineprev" data-line="${esc(line.key)}" data-flip="${flip ? 1 : 0}"><summary><code>${esc(line.key)}</code><span class="ev">${t('pp.show')}</span></summary><div class="mini"></div></details>` : '';
+  const lineView = (line, flip) => line ? `<details class="lineprev" data-line="${esc(line.key)}" data-flip="${flip ? 1 : 0}"><summary><code>${esc(line.key)}</code><span class="ev">${t('pp.show')}</span></summary><div class="mini"></div><button type="button" class="link learn" data-learn="${esc(line.key)}" data-white="${flip ? 0 : 1}">${icon('target', 14)}<span>${t('pp.learn')}</span></button></details>` : '';
   const pp = prepPlan(r);
   const ppItem = (ic, html) => `<li>${icon(ic, 16)}<div>${html}</div></li>`;
   const prep = pp ? `<div class="card"><h4>${icon('crown', 14)}${t('pp.title')}</h4>
@@ -123,3 +124,14 @@ document.addEventListener('toggle', (e) => {
   if (d.classList && d.classList.contains('lineprev') && d.open) { const m = d.querySelector('.mini'); if (!m.firstChild) m.innerHTML = miniBoard(d.dataset.line, d.dataset.flip === '1'); }
 }, true);
 
+
+// «Impara questa linea»: ogni tua mossa della linea diventa un esercizio in Allenati.
+document.addEventListener('click', async (e) => {
+  const b = e.target.closest && e.target.closest('[data-learn]');
+  if (!b || !me()) return;
+  e.preventDefault();
+  const items = lineItems(b.dataset.learn, b.dataset.white === '1', me(), $('opp').value.trim() || '?');
+  const { 'tr:items': old = [] } = await chrome.storage.local.get('tr:items');
+  await chrome.storage.local.set({ 'tr:items': mergeItems(old, items) });
+  b.querySelector('span').textContent = t('pp.learned', { n: items.length }); b.disabled = true;
+});

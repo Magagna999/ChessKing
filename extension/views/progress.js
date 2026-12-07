@@ -1,8 +1,10 @@
-import { $, S, TC_LABEL, me, pct, setStatus } from './shared.js';
+import { $, S, TC_LABEL, hasMe, me, pct, setStatus } from './shared.js';
 import { esc, icon, ring, scoreBar, sparkArea } from '../ui.js';
 import { gameIdOf } from '../chesscom.js';
 import { gameRecord, summarizeProgress } from '../progress.js';
 import { makeItems, mergeItems } from '../training.js';
+import { h, raw } from '../html.js';
+import { findPatterns } from '../patterns.js';
 import { t } from '../i18n.js';
 import { logErr } from '../errlog.js';
 import { buildBackup, mergeBackup, parseBackup } from '../backup.js';
@@ -11,7 +13,7 @@ import { buildBackup, mergeBackup, parseBackup } from '../backup.js';
 export async function recordProgress() {
   if (!S.R || !S.R.cl) return;
   const m = me().toLowerCase();
-  if (!m || ![S.R.g.white.username, S.R.g.black.username].some((u) => u.toLowerCase() === m)) return;
+  if (!m || !hasMe(S.R.g)) return;
   try {
     const rec = { ...gameRecord(S.R, S.R.cl, gameIdOf(S.R.g) || S.R.g.url), me: m };
     const { 'st:records': all = [] } = await chrome.storage.local.get('st:records');
@@ -35,6 +37,9 @@ export async function renderProgress() {
   const ph = ['opening', 'middle', 'end'], maxPh = Math.max(...ph.map((p) => s.phases[p] || 0), 1);
   const trendTxt = s.trend === null ? '' : s.trend >= 2 ? t('pr.trendUp', { d: s.trend }) : s.trend <= -2 ? t('pr.trendDown', { d: s.trend }) : t('pr.trendFlat');
   const trendCls = s.trend === null ? '' : s.trend >= 2 ? 'up' : s.trend <= -2 ? 'down' : '';
+  const pv = (p) => ({ ...p.vars, phase: p.vars.phase && t('pr.phase.' + p.vars.phase).replace(/ \(.*\)$/, ''), side: p.vars.side && t(p.vars.side === 'w' ? 'p.white' : 'p.black').toLowerCase(), tc: p.vars.tc && (TC_LABEL[p.vars.tc] || p.vars.tc) });
+  const pats = findPatterns(all.filter((x) => x.me === m));
+  const patCard = pats.length ? String(h`<div class="card"><h4>${raw(icon('flame', 14))}${t('pt.title')}</h4><ul class="tips">${pats.map((p) => h`<li>${raw(icon('target', 16))}<div>${t('pt.' + p.key, pv(p))}<br><small class="ev">${t('pt.' + p.key + 'Tip')}</small></div></li>`)}</ul></div>`) : '';
   const hero = `<div class="card"><h4>${icon('trend', 14)}${t('pr.games', { n: s.n })}</h4>
     <div class="overview">${ring(Math.round(s.avgAcc), { size: 84 })}<div class="legend2">
       <div>${t('pr.avgAcc')}<b>${Math.round(s.avgAcc)}%</b></div><div>${t('pr.best')}<b>${Math.round(s.best)}%</b></div><div>${t('pr.worst')}<b>${Math.round(s.worst)}%</b></div><div>${t('pr.score')}<b>${pct(s.score)}</b></div></div></div>
@@ -50,7 +55,7 @@ export async function renderProgress() {
   const egW = s.endgames.filter((x) => x.n >= 2).sort((a, b) => b.loss - a.loss)[0];
   const ends = s.endgames.length ? `<div class="card"><h4>${icon('crown', 14)}${t('pr.endH')}</h4>${s.endgames.map((x) => `<div class="orow"><div class="t"><b>${t('eg.' + x.type)}</b><span class="ev">${t('pr.endLine', { n: x.n, l: x.loss.toFixed(1), p: pct(x.pct) })}</span></div>${scoreBar(x.pct)}</div>`).join('')}${egW ? `<p class="trend down">${esc(t('pr.endTip', { e: t('eg.' + egW.type) }))}</p>` : ''}</div>` : '';
   const opens = `<div class="card"><h4>${icon('book', 14)}${t('pr.openH')}</h4>${s.weakOpenings.length ? s.weakOpenings.map((x) => line(x.key, x)).join('') : `<span class="ev">${t('pr.openNone')}</span>`}</div>`;
-  out.innerHTML = hero + chart + phases + errs + split + ends + opens + `<button id="btn-reset" class="link">${icon('refresh', 14)}<span>${t('pr.reset')}</span></button>`;
+  out.innerHTML = hero + patCard + chart + phases + errs + split + ends + opens + `<button id="btn-reset" class="link">${icon('refresh', 14)}<span>${t('pr.reset')}</span></button>`;
   $('btn-reset').addEventListener('click', async () => { if (confirm(t('pr.resetAsk'))) { await chrome.storage.local.remove('st:records'); renderProgress(); } });
 }
 

@@ -21,6 +21,10 @@ export async function pageInfo() {
   try { return await chrome.tabs.sendMessage(tab.id, { type: 'getPageInfo' }); } catch (e) { logErr('content script', e); return { url: tab.url, players: [] }; }
 }
 export const me = () => $('me').value.trim();
+// Da che parte gioco in questa partita? Le partite di altre fonti portano meColor; per le altre si confronta l'username chess.com.
+export const isWhite = (g) => (g.meColor ? g.meColor === 'white' : g.white.username.toLowerCase() === me().toLowerCase());
+// La partita è «mia» (si possono salvare statistiche ed esercizi)? Un PGN incollato di altri non lo è.
+export const hasMe = (g) => (g.noStats ? false : g.meColor ? true : [g.white.username, g.black.username].some((u) => u.toLowerCase() === me().toLowerCase()));
 // Motore completo: disponibile solo nella build "full" (i file pesanti non sono nel pacchetto dello store).
 export const useFull = () => !$('engine-sel').hidden && $('engine-kind').value === 'full';
 export function sqXY(sq, flip) {

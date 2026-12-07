@@ -14,7 +14,7 @@ export function material(fen) {
 // 'pawn' | 'rook' | 'queen' | 'bishop' | 'knight' | 'minor' | 'rookminor' | 'other'
 export function endgameType(fen) {
   const { cnt } = material(fen);
-  const s = ['q', 'r', 'b', 'n'].reduce((a, k) => { a[k] = cnt.w[k] + cnt.b[k]; return a; }, {});
+  const s = ['q', 'r', 'b', 'n'].reduce((a, k) => { a[k] = cnt.w[k] + cnt.b[k]; return a; }, /** @type {Record<string, number>} */ ({}));
   const minors = s.b + s.n;
   if (!s.q && !s.r && !minors) return 'pawn';
   if (s.q && !s.r && !minors) return 'queen';

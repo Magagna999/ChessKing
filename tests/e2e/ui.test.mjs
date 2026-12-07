@@ -1,4 +1,4 @@
-import test from 'node:test';
+import test, { describe } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
@@ -22,6 +22,8 @@ for (const scheme of ['dark', 'light']) for (const lang of ['it', 'en']) {
   }, { lang, scheme }));
 }
 
+// Test indipendenti (ognuno ha il suo profilo Chromium): ne girano 2 alla volta.
+describe('e2e', { concurrency: 2 }, () => {
 test('API che rifiuta (403): messaggio d’errore, nessuna eccezione', T, () => withPanel(async ({ page, errors }) => {
   await page.fill('#me', 'x'); await page.dispatchEvent('#me', 'change'); await page.click('#btn-refresh');
   await page.waitForFunction(() => document.getElementById('game-status').textContent.length > 0);
@@ -235,8 +237,9 @@ test('content script: legge giocatori, ID partita e profilo dalle pagine, anche 
   await ctx.route('https://www.chess.com/**', (r) => { const p = new URL(r.request().url()).pathname; r.fulfill({ status: 200, contentType: 'text/html', body: `<!doctype html><title>t</title>${FIX[p] || '<main></main>'}` }); });
   const info = async (path) => {
     const tab = await ctx.newPage(); await tab.goto('https://www.chess.com' + path);
-    await tab.waitForLoadState('load'); await tab.waitForTimeout(400);
-    const r = await page.evaluate(async () => { const [t] = await chrome.tabs.query({ url: 'https://www.chess.com/*' }); return chrome.tabs.sendMessage(t.id, { type: 'getPageInfo' }); });
+    await tab.waitForLoadState('load');
+    // il content script parte a document_idle: si ritenta finché risponde (nessuna attesa fissa)
+    const r = await page.waitForFunction(async () => { const [t] = await chrome.tabs.query({ url: 'https://www.chess.com/*' }); try { return await chrome.tabs.sendMessage(t.id, { type: 'getPageInfo' }); } catch { return false; } }, null, { timeout: 15000, polling: 250 }).then((h) => h.jsonValue());
     await tab.close(); return r;
   };
   const g = await info('/game/live/9999');
@@ -287,3 +290,70 @@ test('confronto con i maestri: spento di default, nessuna richiesta; acceso most
   assert.equal(await page.isHidden('#masters-sec'), true);
   assert.deepEqual(errors, []);
 }));
+
+test('schemi ricorrenti: compaiono nei progressi solo con abbastanza partite', T, () => withPanel(async ({ page, errors, reload }) => {
+  const rec = (i) => ({ id: 'r' + i, me: 'giulia', t: 1000 + i, white: i % 2 === 0, tc: 'blitz', opp: 'x', score: 1, acc: 80, oppAcc: 70, moves: 40, eg: null, opening: 'Italian', ph: { opening: 1, middle: 6, end: 1 }, k: { blunder: 1, mistake: 0, inacc: 0, brill: 0 } });
+  await setStore(page, { me: 'Giulia', 'st:records': Array.from({ length: 6 }, (_, i) => rec(i)) });
+  await reload(); await page.click('[data-tab=progress]'); await page.waitForSelector('#prog-out .card');
+  assert.doesNotMatch(await page.textContent('#prog-out'), /Cosa si ripete/);
+  await setStore(page, { 'st:records': Array.from({ length: 16 }, (_, i) => rec(i)) });
+  await reload(); await page.click('[data-tab=progress]'); await page.waitForSelector('#prog-out .card');
+  const txt = await page.textContent('#prog-out');
+  assert.match(txt, /Cosa si ripete/); assert.match(txt, /Mediogioco/i); assert.match(txt, /almeno una svista/);
+  assert.deepEqual(errors, []);
+}));
+
+test('allenamento di oggi: al massimo 5 esercizi, mai più di 2 per partita', T, () => withPanel(async ({ page, errors, reload }) => {
+  const base = { me: 'giulia', ev: '+0.30', loss: 14, ply: 10, opp: 'marco', t: 1, box: 0, due: 0, tactic: null, missedMate: false, fen: START, white: true, good: ['e2e4'], bestSan: 'e4', played: 'a2a3', playedSan: 'a3' };
+  await setStore(page, { me: 'Giulia', 'tr:items': Array.from({ length: 9 }, (_, i) => ({ ...base, id: `g${i % 3}:${i}` })) });
+  await reload(); await page.click('[data-tab=train]'); await page.click('#t-start');
+  let seen = 0;
+  while (await page.isVisible('#train-play') && seen < 12) { await page.click('#t-show'); seen++; await page.click('#t-next'); }
+  assert.equal(seen, 5);
+  assert.deepEqual(errors, []);
+}));
+
+test('impara questa linea: la linea di preparazione diventa esercizi', T, () => withPanel(async ({ page, errors }) => {
+  await page.fill('#me', 'Giulia'); await page.dispatchEvent('#me', 'change');
+  await page.click('[data-tab=scout]'); await page.fill('#opp', 'Marco'); await page.click('#btn-scout');
+  await page.waitForSelector('.lineprev');
+  await page.click('.lineprev summary'); await page.click('.lineprev .learn');
+  await page.waitForFunction(() => /Aggiunta/.test(document.querySelector('.lineprev .learn').textContent));
+  const items = await getStore(page, 'tr:items');
+  assert.ok(items.length >= 2 && items.every((x) => x.kind === 'line' && x.me === 'giulia' && x.good.length === 1));
+  assert.deepEqual(errors, []);
+}));
+
+const SHORT = '[White "Ann"]\n[Black "Bob"]\n[Result "1-0"]\n\n1. e4 e5 2. Qh5 Nc6 3. Bc4 Nf6 4. Qxf7# 1-0';
+test('PGN incollato: partita non terminata rifiutata; terminata analizzata senza salvare statistiche', T, () => withPanel(async ({ page, errors }) => {
+  await page.click('#more-src summary');
+  await page.fill('#pgn-in', '[Result "*"]\n\n1. e4 e5 2. Nf3 *'); await page.click('#btn-pgn-go');
+  assert.match(await page.textContent('#game-status'), /non è terminata/);
+  await page.fill('#pgn-in', 'testo a caso'); await page.click('#btn-pgn-go');
+  assert.match(await page.textContent('#game-status'), /PGN valido/);
+  await page.fill('#pgn-in', SHORT); await page.click('#btn-pgn-go');
+  await page.waitForFunction(() => document.getElementById('progress').classList.contains('done'), null, { timeout: 120000 });
+  assert.equal(await page.isVisible('#review'), true);
+  assert.equal((await getStore(page, 'st:records')) === undefined || (await getStore(page, 'st:records')).length === 0, true);   // di altri: niente statistiche
+  assert.deepEqual(errors, []);
+}));
+
+test('Lichess: partite caricate solo dopo il permesso e riconosciute come tue', T, () => withPanel(async ({ ctx, page, errors }) => {
+  const asked = [];
+  await ctx.route('https://lichess.org/**', (r) => {
+    asked.push(r.request().url());
+    const j = { id: 'AbCd1234', variant: 'standard', speed: 'blitz', status: 'mate', winner: 'white', lastMoveAt: 1.76e12, pgn: '[White "Ann"]\n[Black "Bob"]\n[Result "1-0"]\n\n1. e4 e5 2. Qh5 Nc6 3. Bc4 Nf6 4. Qxf7# 1-0', players: { white: { user: { name: 'Ann' }, rating: 1700 }, black: { user: { name: 'Bob' }, rating: 1650 } } };
+    r.fulfill({ status: 200, contentType: 'application/x-ndjson', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(j) + '\n' });
+  });
+  assert.equal(asked.length, 0);
+  await page.evaluate(() => { chrome.permissions.request = async () => false; });
+  await page.click('#more-src summary'); await page.fill('#lichess-user', 'Ann'); await page.click('#btn-lichess-games');
+  assert.match(await page.textContent('#game-status'), /Permesso non concesso/); assert.equal(asked.length, 0);
+  await page.evaluate(() => { chrome.permissions.request = async () => true; chrome.permissions.contains = async () => true; });
+  await page.click('#btn-lichess-games'); await page.waitForSelector('#game-list li');
+  assert.match(await page.textContent('#game-list li'), /Bob/);                  // l'avversario è Bob: «Ann» sono io
+  assert.ok(asked.length === 1 && /user\/Ann\?/.test(asked[0]) && !/giulia/i.test(asked[0]));
+  assert.deepEqual(errors, []);
+}));
+
+});

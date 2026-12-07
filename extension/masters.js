@@ -27,7 +27,7 @@ export function summarize(j) {
 }
 
 // Un client con cache in memoria e richieste distanziate (l'explorer è un servizio gratuito: niente raffiche).
-export function createMasters({ fetchImpl = (...a) => fetch(...a), now = () => Date.now(), sleep = (ms) => new Promise((r) => setTimeout(r, ms)), gap = 700 } = {}) {
+export function createMasters({ fetchImpl = (/** @type {string} */ u, /** @type {RequestInit} */ o) => fetch(u, o), now = () => Date.now(), sleep = (ms) => new Promise((r) => setTimeout(r, ms)), gap = 700 } = {}) {
   const cache = new Map(); let last = 0, chain = Promise.resolve();
   async function load(fen) {
     const key = fenKey(fen);

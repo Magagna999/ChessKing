@@ -5,7 +5,7 @@ Il progetto è distribuito con licenza **GPL-3.0-or-later** (vedi `LICENSE`), co
 | Componente | Percorso | Licenza |
 | --- | --- | --- |
 | Stockfish (motore) – build WebAssembly di *stockfish.js* (Nathan Rugg / Stockfish developers) | `extension/engine/` | GPL-3.0 |
-| chess.js (Jeff Hlywa) | `extension/lib/` | BSD-2-Clause |
+| chess.js 1.4.0 (Jeff Hlywa) | `extension/lib/` | BSD-2-Clause |
 | Pezzi "cburnett" (Colin M. L. Burnett), via *chessground* | `extension/pieces/` | GPL-2.0+ / GPL-3.0 |
 | Space Grotesk (The Space Grotesk Project Authors), font dei titoli | `extension/fonts/` | SIL OFL 1.1 |
 
@@ -24,7 +24,9 @@ I file del motore *lite* sono identici a quelli del pacchetto npm `stockfish@19.
 | --- | --- |
 | `extension/engine/stockfish-19-lite-single.js` | `ccb130d7ff29408531c47d859a49f91d59d4f482d05a53eb1a3231a4f624c91a` |
 | `extension/engine/stockfish-19-lite-single.wasm` | `ee4f115bdb2d32cadf96cada104a05b5ec257d7ad6f57582190b49bc71f096de` |
-| `extension/lib/chess.js` | `0fa99f23f5c9c6b5d90fe4d78e83fc7f585f7d62fdb305af92450ae4a62febaf` |
+| `extension/lib/chess.js` | `0fd3d85b712fd650987416ebdc9e85a97406dbc69cb759a2179e96cc7770f16d` |
+
+`extension/lib/chess.js` è `dist/esm/chess.js` del pacchetto npm `chess.js@1.4.0`, senza la sola riga finale del source map.
 
 Motore *completo* (opzionale, non nel repository; `npm run fetch-engine` ne verifica le impronte):
 

@@ -582,3 +582,7 @@ main>section:not([hidden]) .card:nth-child(n+5){animation-delay:.2s}
   .gbar{background:rgba(40,30,120,.12)}
   .co{opacity:.9}
 }
+
+/* Impara questa linea / schemi */
+.lineprev .learn{margin-top:8px;display:inline-flex;gap:6px;align-items:center}
+.lineprev .learn[disabled]{opacity:.7}
