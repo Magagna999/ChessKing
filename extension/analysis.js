@@ -140,7 +140,7 @@ export function annotatedPgn(R, cl, originalPgn, sanOf) {
     if (c && c.missedMate) cm += ' ' + t('a.matedMissed');
     if (c && c.tactic) cm += ' ' + TACTIC_TXT[c.tactic.type](c.tactic);
     if (c && !c.isTop && (c.cls === 'inacc' || c.cls === 'mistake' || c.cls === 'blunder') && R.an[i] && R.an[i][0]) {
-      cm += ' ' + t('a.bestMove', { san: sanOf(i, R.an[i][0].pv[0]), ev: fmtEval(R, i).replace(/^(?=\d)/, '') });
+      cm += ' ' + t('a.bestMove', { san: sanOf(i, R.an[i][0].pv[0]), ev: fmtEval(R, i) });
     }
     out.push(`${s} { ${cm} }`);
   });
