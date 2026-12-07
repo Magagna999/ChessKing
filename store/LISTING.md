@@ -17,7 +17,8 @@ ChessKing aggiunge un pannello laterale a Chrome con quattro strumenti per migli
 • Precisione per colore, grafico del vantaggio, lista mosse cliccabile
 • Gestione del tempo: grafico per mossa, zeitnot ed errori sotto pressione
 • Esporta il PGN annotato, aprilo su Lichess o crea un'immagine da condividere
-• Analisi automatica a fine partita (disattivabile)
+• Analisi automatica a fine partita (disattivabile), stima del tempo e possibilità di annullare
+• Approfondimento di una singola posizione a revisione completata
 
 **Scouting avversario (dati pubblici)**
 • Profilo, rating e andamento nel tempo, forma recente
@@ -28,6 +29,7 @@ ChessKing aggiunge un pannello laterale a Chrome con quattro strumenti per migli
 **Progressi**
 • Precisione nel tempo, fase in cui perdi più punti (apertura, mediogioco, finale)
 • Errori ogni 100 mosse, risultati per colore e ritmo, aperture e finali da sistemare
+• Esporta e importa i tuoi dati in un file sul tuo dispositivo
 
 **Allenati**
 • Le tue sviste diventano esercizi: ritrova la mossa giusta, con ripasso a intervalli crescenti

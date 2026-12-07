@@ -1,0 +1,97 @@
+# Storia dello sviluppo di ChessKing
+
+Racconto passo passo di come l'estensione è stata costruita, nell'ordine in cui è successo, con le decisioni prese e i limiti
+noti. Le sigle tra parentesi sono i commit (`git log` mostra i dettagli).
+
+## Idea di partenza
+Un'estensione Chrome per chess.com che analizza le partite dell'utente con Stockfish, mostrando le mosse migliori in ordine,
+e che studia gli avversari. Due regole fissate subito:
+
+- **Fair play.** Il motore lavora **solo su partite già terminate**. Durante una partita in corso l'aiuto di un motore è
+  vietato da chess.com, quindi l'estensione non lo offre. Lo scouting usa soltanto le API pubbliche.
+- **Tutto in locale.** Nessun server, nessun account, nessuna analitica.
+
+Vincolo di lavoro: l'ambiente di sviluppo non può raggiungere chess.com, quindi tutto è stato verificato in Chromium con dati
+simulati (vedi «Cosa non è stato verificato»).
+
+## Fase 1 – Le fondamenta (`5ce02c9`, `9c1ff04`, `7f1ee39`)
+1. Estensione Manifest V3 con **pannello laterale**, Stockfish compilato in WebAssembly e libreria chess.js.
+2. Prime due schede: **Partita** (3 mosse migliori, frecce, barra della valutazione) e **Avversario** (profilo, rating, aperture).
+3. Client delle API pubbliche di chess.com con richieste **una alla volta e distanziate**, cache dei mesi e messaggi chiari
+   su errori 403/429.
+4. Motore portato da Stockfish 16 a **Stockfish 19 lite** (rete neurale integrata); versione *full* come opzione.
+
+## Fase 2 – Qualità dell'analisi (`2dcc344`, `9d0d4e4`, `2b29b83`, `1b838e4`, `d364ca7`)
+1. Logica estratta in **moduli puri** (`analysis.js`, `scouting.js`, `clock.js`…) che ricevono le dipendenze per parametro, così
+   si testano con `node:test` senza browser.
+2. Classificazione delle mosse, **matti mancati**, cache delle analisi, velocità regolabile.
+3. **Tattiche**: pezzo in presa, occasione mancata, mossa brillante.
+4. **Analisi adattiva**: passaggio veloce su tutta la partita (risultati subito consultabili), poi approfondimento solo delle
+   posizioni decisive.
+5. **Gestione del tempo** dai tempi nel PGN: tempo per mossa, zeitnot, errori sotto pressione; stessa lettura per l'avversario.
+6. Scouting più ricco: repertorio, scontri diretti, andamento del rating, **PGN annotato**.
+
+## Fase 3 – Automazione, grafica, lingue (`c5a420d`, `80e89f3`, `92d88c4`, `897cf57`, `1055a88`, `4dff466`)
+1. **Analisi automatica a fine partita**: con il pannello aperto, quando la partita compare nell'archivio pubblico parte da sola.
+   Un piccolo script di pagina dà solo un indizio («game over» nei nomi delle classi) per anticipare il controllo; non legge mosse.
+2. **Nuova grafica** con tema chiaro/scuro, icone SVG, anelli di precisione, grafico cliccabile, stati vuoti e scheletri di caricamento.
+3. **Italiano e inglese** con `t(chiave, variabili)`; un test verifica che ogni chiave esista in entrambe le lingue con gli stessi segnaposto.
+4. **Icona** disegnata dall'utente (ritagliata nelle misure 16–128 px) e tema **blu/viola con accento oro** coerente con essa.
+
+## Fase 4 – Nuove funzioni (`f63ac08`, `04fd10d`, `b594f07`, `3511db9`, `98725be`, `a76fa2d`)
+1. **Progressi**: ogni partita analizzata è salvata in forma compatta; precisione nel tempo, fasi dove si perdono punti,
+   errori ogni 100 mosse, aperture da sistemare, **finali per tipo**.
+2. **Allenati**: svista ed errori diventano esercizi (trova la mossa giusta sulla scacchiera) con **ripasso a intervalli crescenti**.
+3. **Piano di preparazione** contro l'avversario, con anteprima delle linee su una piccola scacchiera.
+4. **Immagine da condividere** (PNG 1080×1080 generato in locale).
+5. **Apri su Lichess**: copia il PGN annotato e apre la pagina di importazione; l'utente incolla, l'estensione non invia nulla.
+6. **Motore completo opzionale** (~95 MB): non è nel pacchetto dello store (niente codice remoto); si scarica con uno script e si
+   attiva con un flag di build.
+
+## Fase 5 – Pubblicazione e controlli (`928ab98`, `aec9acb`, `36bd92e`, `001846b`, `e71502c`, `d5b4ee1`, `a3cd18d`, `9ab22b1`)
+1. Pacchetto per il **Chrome Web Store** (script di build, scheda, giustificazione dei permessi, licenze, screenshot generati con dati di esempio).
+2. **Diagnostica** copiabile: controlla pagina attiva, API di chess.com, archivio, avvio automatico, motore e archivio locale.
+3. README riscritta, **CI su GitHub** (test veloci + pacchetto leggero) e **test end-to-end** in Chromium con l'estensione caricata e chess.com simulato.
+4. Un errore trovato dalla CI (richieste a file inesistenti nel pacchetto leggero) ha portato a sostituire la verifica con un flag di build.
+5. Accessibilità della scacchiera di allenamento (tastiera ed etichette per lettori di schermo).
+
+## Fase 6 – Pulizia del codice e robustezza (`d465d22` → `97b286f`, `9989b19`)
+Dopo aver elencato i miglioramenti possibili, sono stati fatti in quest'ordine:
+
+1. **Divisione di `sidepanel.js`** in `app.js` e un modulo per scheda (`views/*.js`). Un test end-to-end ha subito rivelato una
+   dimenticanza (il modulo dello scouting non era importato) e il problema è stato corretto prima di pubblicare.
+2. **Errori ignorati registrati** (`errlog.js`) e mostrati nel rapporto di Diagnostica.
+3. **Quota di storage**: la cache dei mesi di chess.com ha ora un tetto (24 mesi, i più vecchi scartati).
+4. **Sicurezza HTML**: un test statico verifica che i campi che arrivano da fuori (nomi, titoli, messaggi) passino sempre da `esc()`.
+5. **Lingue in file separati** (`locales/it.js`, `locales/en.js`): per aggiungerne una basta copiare e registrarla.
+6. **Test dei flussi mancanti**: cambio lingua, tema della scacchiera, pulsante Lichess.
+7. **Helper condivisi** tra le viste (immagini dei pezzi, conversione delle mosse).
+8. **Esporta / importa i dati** in un file JSON (`backup.js`): unione senza duplicati, validazione, i progressi di ripasso esistenti prevalgono.
+9. **Pannello Impostazioni** dietro un'icona a ingranaggio: lingua, tema, velocità, motore, analisi automatica, Diagnostica.
+10. **Accessibilità**: test sui contrasti (livello AA) con correzione del colore d'accento nel tema chiaro; elenchi di partite ed errori usabili da tastiera.
+11. **Stima del tempo rimanente** durante l'analisi e pulsante **Annulla**.
+12. **Approfondisci questa posizione**: rianalisi di 6 secondi della posizione corrente, solo a revisione completata.
+13. Un test della CI è risultato instabile (cliccava prima che il pannello fosse pronto): ora il pannello espone un segnale «pronto» e i test lo attendono.
+14. **Messaggi d'errore chiari** (utente inesistente, troppe richieste, server, rete), **evidenziazione del campo username** alla prima
+    apertura, test del **content script** su pagine chess.com simulate con layout diversi, e **informativa privacy pubblicabile**
+    (`docs/privacy.html`, generata da `PRIVACY.md` e controllata da un test).
+
+## Come è verificato
+- **80 test veloci** (`npm test`): logica pura, chiavi di traduzione, contrasti AA, sicurezza dell'HTML, backup, errori, informativa.
+- **18 test end-to-end** (`npm run test:e2e`): Chromium con l'estensione caricata e API di chess.com simulate.
+- **CI su GitHub**: entrambi i gruppi su ogni push della pull request.
+
+## Cosa non è stato verificato
+- **Il sito reale di chess.com.** Selettori della pagina, riconoscimento della fine partita e ritardo di comparsa nell'archivio
+  pubblico sono stati provati solo su pagine simulate. È il primo test da fare: aprire una partita finita, premere **Analizza partita
+  aperta** e, se serve, usare **Diagnostica** (Impostazioni) per ottenere un rapporto da condividere.
+- **Il confronto con le partite dei maestri** non è stato fatto: richiederebbe l'API di Lichess, quindi un permesso in più nel
+  manifest e l'invio delle posizioni a un servizio esterno. Se lo si vuole, va introdotto come opzione da attivare e dichiarata
+  nell'informativa privacy.
+- Il **watcher dell'analisi automatica** dipende dalla pagina reale e non ha un test automatico completo.
+
+## Da fare a mano
+1. Provare su chess.com reale (vedi sopra).
+2. Attivare **GitHub Pages** (Settings → Pages → cartella `/docs`) per ottenere l'indirizzo pubblico dell'informativa.
+3. Creare l'account sviluppatore Chrome e caricare lo zip di `npm run pack`.
+4. Decidere il merge della pull request.

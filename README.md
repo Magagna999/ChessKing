@@ -8,8 +8,8 @@ Tutto gira nel browser, senza server né account. Interfaccia in **italiano e in
 
 ![Analisi partita](store/screenshots/1-analisi.png)
 
-> **Stato del progetto.** Il codice è completo e coperto da 70 test automatici; l'interfaccia è stata verificata in Chromium
-> con dati simulati. Non è ancora stato provato su chess.com reale (l'ambiente di sviluppo non ci può accedere): al primo uso
+> **Stato del progetto.** Il codice è completo e coperto da 80 test automatici veloci e 18 test end-to-end (eseguiti anche in CI
+> su GitHub); l'interfaccia è stata verificata in Chromium con dati simulati. Non è ancora stato provato su chess.com reale (l'ambiente di sviluppo non ci può accedere): al primo uso
 > esegui la **Diagnostica** (vedi sotto) e segnala eventuali problemi.
 
 ## Funzioni
@@ -25,6 +25,8 @@ Tutto gira nel browser, senza server né account. Interfaccia in **italiano e in
   nell'archivio pubblico delle partite finite parte l'analisi.
 - **Esporta PGN annotato** (eval, ?!/?/??, mossa migliore), **Apri su Lichess** (copia il PGN e apre la pagina di
   importazione; incolli tu) e **Immagine da condividere** (PNG 1080×1080 con esito, precisione, errori e grafico).
+- **Stima del tempo rimanente** durante l'analisi e pulsante **Annulla**.
+- **Approfondisci questa posizione**: rianalizza a fondo la posizione corrente (solo a revisione completata, non altera il riepilogo).
 - Cache delle analisi, velocità regolabile, 4 temi di scacchiera.
 
 ![Errori e tattiche](store/screenshots/2-errori.png)
@@ -50,6 +52,15 @@ Ogni partita analizzata viene salvata in locale in forma compatta. Il riepilogo 
 Ogni tua svista o errore diventa un **esercizio**: stessa posizione, trova la mossa giusta cliccando sulla scacchiera
 (sono accettate la migliore e le alternative quasi equivalenti). Ripasso a intervalli crescenti (1, 3, 7, 14, 30 giorni;
 subito se sbagli).
+
+### Impostazioni (icona a ingranaggio) e dati
+Lingua, tema della scacchiera, velocità, motore, analisi automatica e **Diagnostica** sono raccolti in un unico pannello.
+Nella scheda Progressi, **Esporta dati / Importa dati** salvano e ripristinano statistiche, esercizi e impostazioni in un file JSON
+sul tuo dispositivo (utile se cambi computer o reinstalli).
+
+### Robustezza e accessibilità
+Messaggi d'errore chiari (utente inesistente, troppe richieste, server o rete non raggiungibili), campo username evidenziato alla prima
+apertura, elenchi e scacchiera di allenamento usabili da tastiera, contrasti verificati a livello AA in tema chiaro e scuro.
 
 ## Fair play
 L'analisi con motore è volutamente limitata alle **partite già terminate** (lette dall'archivio pubblico): durante una
@@ -81,9 +92,9 @@ conviene con velocità «Profonda».
 
 ## Sviluppo e test
 ```bash
-npm test                              # 70 test automatici veloci (logica pura, Node ≥ 20)
+npm test                              # 80 test automatici veloci (logica pura, contrasti, sicurezza HTML, Node ≥ 20)
 npm install && npx playwright install chromium
-npm run test:e2e                      # 10 test end-to-end in Chromium con l'estensione caricata e chess.com simulato
+npm run test:e2e                      # 18 test end-to-end in Chromium con l'estensione caricata e chess.com simulato
 npm run pack                          # dist/chessking-<versione>.zip per il Chrome Web Store
 node scripts/store-screenshots.cjs    # rigenera gli screenshot 1280×800 (Playwright, dati di esempio)
 ```
@@ -91,7 +102,7 @@ Struttura di `extension/`:
 
 | File | Ruolo |
 |---|---|
-| `sidepanel.html/.css/.js` | interfaccia del pannello (tab, rendering, eventi) |
+| `sidepanel.html/.css` | struttura e stile del pannello (temi, tema chiaro/scuro) |
 | `analysis.js`, `clock.js`, `endgame.js` | valutazione mosse, tempo, finali (puri) |
 | `scouting.js`, `prep.js` | profilo avversario e piano di preparazione (puri) |
 | `progress.js`, `training.js`, `share.js` | statistiche, esercizi, immagine (parte pura testata) |
@@ -101,9 +112,10 @@ Struttura di `extension/`:
 | `chesscom.js` | client delle API pubbliche (throttling, cache, errori) |
 | `engine.js`, `engine/`, `lib/`, `pieces/` | wrapper UCI, Stockfish WASM, chess.js, pezzi SVG |
 | `i18n.js`, `locales/*.js` | traduzioni, un file per lingua (test sulle chiavi) |
+| `errlog.js`, `errtext.js` | registro degli errori ignorati e messaggi d'errore comprensibili |
 | `diagnostics.js`, `content.js`, `background.js` | diagnostica, script di pagina, pannello laterale |
 
-I test end-to-end (`tests/e2e/`) coprono: tutte le schede in italiano/inglese e tema chiaro/scuro, errore dell'API, analisi completa con export di PGN e immagine, scouting, allenamento da tastiera, progressi e protezione da HTML iniettato nei dati di chess.com.
+I test end-to-end (`tests/e2e/`) coprono: tutte le schede in italiano/inglese e tema chiaro/scuro, errore dell'API, analisi completa con export di PGN e immagine, stima del tempo e annullamento, analisi approfondita, scouting, allenamento da tastiera, progressi, esportazione/importazione dei dati, lingua e tema, Lichess, accesso da tastiera, content script su pagine chess.com simulate e protezione da HTML iniettato nei dati di chess.com. Due test statici controllano anche che i campi esterni nell'HTML passino sempre da `esc()` e che i contrasti rispettino il livello AA.
 
 Le funzioni pure ricevono le dipendenze per parametro, quindi si testano senza browser; `tests/i18n.test.mjs` verifica che
 ogni testo esista in entrambe le lingue con gli stessi segnaposto.
@@ -118,6 +130,9 @@ Testi della scheda e giustificazione dei permessi in [`store/LISTING.md`](store/
 (generata da `PRIVACY.md` con `node scripts/build-privacy.mjs`; un test controlla che sia aggiornata). Per ottenere l'URL pubblico:
 su GitHub apri *Settings → Pages*, scegli il branch `main` e la cartella `/docs`; l'indirizzo sarà
 `https://<utente>.github.io/ChessKing/privacy.html`. Da fare a mano: attivare Pages (dopo il merge) e creare l'account sviluppatore Chrome (una tantum).
+
+## Storia del progetto
+Il racconto passo passo di come è stato costruito, con le decisioni prese e i limiti noti, è in [`docs/SVILUPPO.md`](docs/SVILUPPO.md).
 
 ## Licenza
 GPL-3.0-or-later (include Stockfish, GPL). Licenze di terze parti in [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
