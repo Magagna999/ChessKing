@@ -160,7 +160,7 @@ test('dati: esporta, azzera e reimporta il backup', T, () => withPanel(async ({ 
   const file = await dl.path();
   await page.evaluate(() => chrome.storage.local.remove(['st:records', 'tr:items']));
   await page.setInputFiles('#file-import', file);
-  await page.waitForSelector('#prog-out .card');
+  await page.waitForFunction(() => /3/.test(document.getElementById('data-status').textContent));   // l'importazione è terminata
   assert.equal((await getStore(page, 'st:records')).length, 3);
   assert.equal((await getStore(page, 'tr:items'))[0].box, 2);
   assert.match(await page.innerText('#data-status'), /3/);
