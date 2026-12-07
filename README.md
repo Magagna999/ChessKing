@@ -13,6 +13,10 @@ analizzate si riaprono subito), velocità di analisi regolabile, **export del PG
 **tattiche** (pezzo lasciato in presa, occasione mancata, mossa brillante), **scontri diretti** con te, **andamento del rating** e **repertorio dell'avversario** (prima mossa, risposte a
 1.e4/1.d4 e linee più giocate, con frequenza e punteggio).
 
+## Diagnostica
+In fondo al pannello c'è «Diagnostica»: controlla scheda attiva, API di chess.com, motore e archivio locale e produce un
+rapporto da copiare, utile per segnalare problemi.
+
 ## Sviluppo e test
 ```bash
 npm test   # test automatici (Node ≥ 20) sulla logica di scouting e di valutazione delle mosse
@@ -25,7 +29,8 @@ npm run pack   # crea dist/chessking-<versione>.zip
 ```
 Nella cartella `store/` ci sono testi della scheda e giustificazione dei permessi, in `PRIVACY.md` l'informativa
 privacy, in `THIRD_PARTY_NOTICES.md` le licenze (il progetto è GPL-3.0-or-later perché include Stockfish).
-Mancano da preparare a mano: screenshot 1280×800 dell'estensione in uso, URL pubblico dell'informativa privacy e
+Gli screenshot 1280×800 sono in `store/screenshots/` (rigenerabili con `node scripts/store-screenshots.cjs`, dati di esempio).
+Mancano da preparare a mano: URL pubblico dell'informativa privacy e
 account sviluppatore Chrome (una tantum).
 
 ## Fair play

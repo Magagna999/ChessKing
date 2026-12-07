@@ -1,6 +1,7 @@
 import { Chess } from './lib/chess.js';
 import { Engine } from './engine.js';
 import { recentGames, gameIdOf, scout } from './chesscom.js';
+import { runDiagnostics } from './diagnostics.js';
 import { winPct, evalWhite as evalWhiteImpl, classify as classifyImpl, accuracy, annotatedPgn, TACTIC_TXT } from './analysis.js';
 
 const $ = (id) => document.getElementById(id);
@@ -350,3 +351,13 @@ function renderScout(r) {
   ${trendCard}${h2hCard}${repCard}
   <div class="card"><h4>Riepilogo e consigli</h4><ul class="tips">${r.tips.map((t) => `<li>${esc(t)}</li>`).join('') || '<li>Nessuna tendenza rilevante.</li>'}</ul></div>`;
 }
+
+// ---------- Diagnostica ----------
+$('btn-diag').addEventListener('click', async () => {
+  $('diag-out').textContent = 'In corso…'; $('btn-copy').disabled = true;
+  $('diag-out').textContent = await runDiagnostics({ pageInfo, me: me() });
+  $('btn-copy').disabled = false;
+});
+$('btn-copy').addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText($('diag-out').textContent); $('btn-copy').textContent = 'Copiato ✔'; setTimeout(() => ($('btn-copy').textContent = 'Copia'), 1500); } catch { /* ignora */ }
+});

@@ -1,0 +1,73 @@
+// Genera gli screenshot 1280x800 per il Chrome Web Store con dati di esempio (richiede `playwright`).
+const { chromium } = require('playwright');
+const path = require('path');
+const dir = path.resolve(__dirname, '../extension'), outDir = path.resolve(__dirname, '../store/screenshots');
+require('fs').mkdirSync(outDir, { recursive: true });
+
+const H = (eco) => `[Event "Live Chess"]\n[White "Giulia"]\n[Black "Marco"]\n[ECOUrl "https://www.chess.com/openings/${eco}"]\n\n`;
+const LINES = [
+  [H('Italian-Game-Two-Knights-Defense') + '1. e4 e5 2. Nf3 Nc6 3. Bc4 Nf6 4. Ng5 d5 5. exd5 Nxd5 6. Nxf7 Kxf7 7. Qf3+ Ke6 8. Nc3 Nb4 9. O-O c6 10. d4 Kd7 11. Bf4 Bd6 12. Rad1 1-0', 'e4'],
+  [H('Sicilian-Defense-Najdorf-Variation') + '1. e4 c5 2. Nf3 d6 3. d4 cxd4 4. Nxd4 Nf6 5. Nc3 a6 6. Be3 e5 7. Nb3 Be6 8. f3 Be7 9. Qd2 O-O 10. O-O-O Nbd7 1-0', 'e4'],
+  [H('French-Defense-Advance-Variation') + '1. e4 e6 2. d4 d5 3. e5 c5 4. c3 Nc6 5. Nf3 Qb6 6. Be2 cxd4 7. cxd4 Nh6 8. b3 Nf5 9. Bb2 Bd7 1-0', 'e4'],
+  [H('Queens-Gambit-Declined') + '1. d4 d5 2. c4 e6 3. Nc3 Nf6 4. Bg5 Be7 5. e3 O-O 6. Nf3 h6 7. Bh4 b6 8. cxd5 Nxd5 9. Bxe7 Qxe7 1-0', 'd4'],
+  [H('Kings-Indian-Defense-Classical-Variation') + '1. d4 Nf6 2. c4 g6 3. Nc3 Bg7 4. e4 d6 5. Nf3 O-O 6. Be2 e5 7. O-O Nc6 8. d5 Ne7 9. Ne1 Nd7 1-0', 'd4'],
+];
+const RES = ['win', 'win', 'resigned', 'timeout', 'win', 'checkmated', 'win', 'win', 'abandoned', 'win'];
+const mk = (i, marcoWhite) => {
+  const [pgn] = LINES[(i * 7 + (marcoWhite ? 1 : 0)) % LINES.length];
+  const r = RES[(i * 3) % RES.length], marcoWins = r === 'win';
+  const marco = { username: 'Marco', rating: 1480 + (i % 12) * 6, result: marcoWins ? 'win' : r === 'win' ? 'win' : r };
+  const rival = { username: 'Giulia', rating: 1500 + (i % 7) * 4, result: marcoWins ? 'resigned' : 'win' };
+  return { url: 'https://www.chess.com/game/live/' + (900 + i), pgn, rules: 'chess', time_class: i % 3 ? 'blitz' : 'rapid', end_time: 1760000000 + i * 5000,
+    white: marcoWhite ? marco : rival, black: marcoWhite ? rival : marco };
+};
+const games = Array.from({ length: 60 }, (_, i) => mk(i, i % 2 === 0));
+const PGN = LINES[0][0];
+const REVIEW = { ...mk(1, false), pgn: PGN, white: { username: 'Giulia', rating: 1500, result: 'win' }, black: { username: 'Marco', rating: 1492, result: 'resigned' }, url: 'https://www.chess.com/game/live/9999', end_time: 1769000000 };
+games.unshift(REVIEW);
+
+const CAP = (t, s) => `<div style="position:fixed;left:60px;top:300px;width:560px;font:700 44px/1.15 system-ui;color:#fff">${t}<div style="font:400 22px/1.4 system-ui;color:#b9c2a8;margin-top:18px">${s}</div></div>`;
+const BG = 'html{background:radial-gradient(circle at 20% 30%,#3d5a24,#1b1d18 60%)!important}body{max-width:440px;margin:0 60px 0 auto!important;background:#1e1e1c;box-shadow:0 0 60px #000a;min-height:100vh}';
+
+(async () => {
+  const ctx = await chromium.launchPersistentContext('/tmp/cks-profile', { headless: false, viewport: { width: 1280, height: 800 },
+    args: ['--headless=new', '--no-sandbox', `--disable-extensions-except=${dir}`, `--load-extension=${dir}`] });
+  const sw = ctx.serviceWorkers()[0] || await ctx.waitForEvent('serviceworker'); const id = sw.url().split('/')[2];
+  await ctx.route('https://api.chess.com/**', (r) => {
+    const u = r.request().url(), j = (o) => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(o) });
+    if (u.endsWith('/archives')) return j({ archives: ['https://api.chess.com/pub/player/marco/games/2026/12'] });
+    if (u.includes('/games/')) return j({ games });
+    if (u.endsWith('/stats')) return j({ chess_blitz: { last: { rating: 1512 }, best: { rating: 1620 }, record: { win: 410, loss: 380, draw: 40 } }, chess_rapid: { last: { rating: 1560 }, best: { rating: 1601 }, record: { win: 120, loss: 98, draw: 10 } } });
+    return j({ username: 'Marco', title: null, joined: 1500000000, last_online: 1765000000, status: 'basic', country: 'https://api.chess.com/pub/country/IT', followers: 12 });
+  });
+  const page = await ctx.newPage();
+  const open = async () => { await page.goto(`chrome-extension://${id}/sidepanel.html`); await page.addStyleTag({ content: BG }); };
+  const cap = (t, s) => page.evaluate((h) => document.body.insertAdjacentHTML('beforeend', h), CAP(t, s));
+  const shot = (n) => page.screenshot({ path: path.join(outDir, n) });
+
+  await open();
+  await page.fill('#me', 'Giulia'); await page.dispatchEvent('#me', 'change');
+  await page.click('#btn-refresh'); await page.waitForSelector('#game-list li');
+  await page.click('#game-list li:nth-child(1)');
+  await page.addStyleTag({ content: '#game-list{display:none}' });
+  await page.waitForFunction(() => document.getElementById('bar').style.width === '100%', null, { timeout: 120000 });
+  await page.click('#moves .mv:nth-of-type(11)');
+  await page.evaluate(() => document.getElementById('review-head').scrollIntoView());
+  await cap('Le mosse migliori, in ordine', 'Analisi con Stockfish 19 sulle tue partite finite: frecce, valutazione e varianti.');
+  await shot('1-analisi.png');
+
+  await page.evaluate(() => { document.querySelectorAll('div[style*="position:fixed"]').forEach((e) => e.remove()); document.getElementById('moves').scrollIntoView(); });
+  await cap('Errori, tattiche e matti mancati', 'Svista, pezzi in presa, occasioni mancate e mosse brillanti. Esporta il PGN annotato.');
+  await shot('2-errori.png');
+
+  await open();
+  await page.click('[data-tab=scout]'); await page.fill('#opp', 'Marco'); await page.click('#btn-scout');
+  await page.waitForSelector('.tips');
+  await cap('Studia il tuo avversario', 'Profilo, rating, forma recente e consigli automatici dai dati pubblici.');
+  await shot('3-scouting.png');
+
+  await page.evaluate(() => { document.querySelectorAll('div[style*="position:fixed"]').forEach((e) => e.remove()); [...document.querySelectorAll('h4')].find((h) => /Repertorio/.test(h.textContent)).scrollIntoView(); });
+  await cap('Il suo repertorio di aperture', 'Prima mossa, risposte a 1.e4 e 1.d4, linee più giocate e punteggio.');
+  await shot('4-repertorio.png');
+  await ctx.close();
+})().catch((e) => { console.error(e); process.exit(1); });
