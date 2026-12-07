@@ -1,4 +1,4 @@
-import { $, S, arrow, pieceImg, uciMove, date, kv, me, outcomeOf, pageInfo, resName, setStatus, useFull } from './shared.js';
+import { $, S, arrow, clickable, pieceImg, uciMove, date, kv, me, outcomeOf, pageInfo, resName, setStatus, useFull } from './shared.js';
 import { BADGE, TC_ICON, avatar, esc, evalChart, icon, ring, timeChart } from '../ui.js';
 import { Chess } from '../lib/chess.js';
 import { Engine } from '../engine.js';
@@ -33,7 +33,7 @@ export async function loadList() {
     li.innerHTML = `<span class="chip ${white ? 'w' : 'b'}"><img src="pieces/${white ? 'w' : 'b'}k.svg" width="22" height="22" alt="${t(white ? 'p.white' : 'p.black')}"></span>
       <div class="mid"><b>${esc(opp.username)} <span class="ev">(${opp.rating})</span></b><span>${icon(TC_ICON[g.time_class] || 'clock', 12)} ${esc(g.time_class)} · ${date(g.end_time)} · ${esc(resName(mine.result))}</span></div>
       <span class="res ${o}">${t('p.' + o)}</span>`;
-    li.addEventListener('click', () => analyzeGame(g));
+    clickable(li, () => analyzeGame(g));
     ul.appendChild(li);
   });
   return S.games;
@@ -226,7 +226,7 @@ function summarize() {
     li.className = c.cls === 'blunder' ? 'blunder' : c.tactic && c.cls !== 'mistake' ? 'tac' : '';
     li.innerHTML = `<div class="top"><b>${Math.floor(i / 2) + 1}${i % 2 ? '...' : '.'} ${esc(S.R.sans[i])}</b><span class="tag t-${c.cls}">${c.label}</span>${c.missedMate ? '<span class="tag t-blunder">' + t('p.missedMate') + '</span>' : ''}${tacticTag(c)}<span class="loss">−${c.loss.toFixed(0)}%</span></div>
       <div class="sub">${t('p.bestLbl')} <b>${esc(sanOf(i, S.R.an[i][0].pv[0]))}</b>${c.tactic ? ' · ' + esc(TACTIC_TXT[c.tactic.type](c.tactic)) : ''}</div>`;
-    li.addEventListener('click', () => { S.R.cur = i; render(); });
+    clickable(li, () => { S.R.cur = i; render(); });
     ul.appendChild(li);
   });
 }

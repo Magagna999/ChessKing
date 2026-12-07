@@ -169,3 +169,16 @@ test('dati: esporta, azzera e reimporta il backup', T, () => withPanel(async ({ 
   assert.equal((await getStore(page, 'st:records')).length, 3);
   assert.deepEqual(errors, []);
 }));
+
+test('tastiera: elenco partite raggiungibile con Tab e apribile con Invio', T, () => withPanel(async ({ page, errors }) => {
+  await page.fill('#me', 'Giulia'); await page.dispatchEvent('#me', 'change');
+  await page.click('#btn-refresh'); await page.waitForSelector('#game-list li');
+  assert.equal(await page.getAttribute('#game-list li', 'role'), 'button');
+  await page.focus('#game-list li:nth-child(1)');
+  await page.keyboard.press('Enter');
+  await page.waitForSelector('#review:not([hidden])');
+  await page.waitForFunction(() => document.getElementById('progress').classList.contains('done'), null, { timeout: 120000 });
+  await page.waitForSelector('#mistakes li');
+  assert.equal(await page.getAttribute('#mistakes li', 'tabindex'), '0');
+  assert.deepEqual(errors, []);
+}));
