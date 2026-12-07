@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ChessKing – Informativa sulla privacy</title>
+<style>body{font:16px/1.6 system-ui,sans-serif;max-width:720px;margin:40px auto;padding:0 16px;color:#1a1740}code{background:#eee;padding:1px 4px;border-radius:4px}h1{font-size:28px}h2{margin-top:28px}</style>
+</head><body>
+<h1>Informativa sulla privacy – ChessKing</h1>
+<p><strong>Ultimo aggiornamento:</strong> 7 dicembre 2026</p>
+<p>ChessKing è un'estensione per browser che gira interamente sul tuo dispositivo.</p>
+<h2>Dati trattati</h2>
+<ul>
+<li><strong>Username chess.com</strong> che inserisci, <strong>preferenze</strong> (velocità, lingua, motore, tema della scacchiera), <strong>analisi già calcolate</strong> (cache), <strong>statistiche delle tue partite analizzate</strong> (precisione, errori, aperture, finali) ed <strong>esercizi di allenamento</strong> generati dai tuoi errori: salvati solo nel <code>chrome.storage.local</code> del tuo browser. Non vengono inviati a nessun server nostro.</li>
+<li><strong>Pagina chess.com aperta:</strong> lo script di contenuto legge solo l'ID della partita e i nomi dei giocatori dall'URL e dalla pagina, per precompilare i campi. Cerca inoltre nella pagina la comparsa di un elemento “game over” (solo i nomi di classe) per sapere che la partita è finita. Non legge né trasmette mosse, messaggi o altri contenuti.</li>
+</ul>
+<h2>Comunicazioni di rete</h2>
+<p>L'estensione contatta <strong>solo</strong> le API pubbliche di chess.com (<code>https://api.chess.com/pub/…</code>) per scaricare profilo, statistiche e partite dell'username richiesto. Il motore Stockfish e la libreria di scacchi sono inclusi nell'estensione e funzionano in locale (WebAssembly): nessuna posizione viene inviata a servizi esterni.</p>
+<h2>Cosa non facciamo</h2>
+<p>Nessuna raccolta di dati personali, nessuna analitica, nessun tracciamento, nessuna pubblicità, nessuna vendita o condivisione di dati con terzi, nessun server gestito da noi.</p>
+<h2>Appunti e Lichess</h2>
+<p>Il pulsante “Apri su Lichess” copia il PGN annotato negli appunti <strong>solo quando lo premi</strong> e apre la pagina <code>lichess.org/paste</code> in una nuova scheda: l'estensione non invia nulla a Lichess, sei tu a incollare il testo. L'immagine da condividere viene creata localmente e scaricata sul tuo dispositivo.</p>
+<h2>Esportazione dei dati</h2>
+<p>Il pulsante “Esporta dati” (scheda Progressi) salva statistiche, esercizi e impostazioni in un file JSON sul tuo dispositivo; “Importa dati” lo rilegge. Il file non viene inviato a nessuno.</p>
+<h2>Controllo dei dati</h2>
+<p>Puoi cancellare le statistiche con il pulsante “Azzera statistiche” nella scheda Progressi, oppure username, cache ed esercizi rimuovendo l'estensione o i dati dalle impostazioni di Chrome.</p>
+<h2>Contatti</h2>
+<p>Apri una segnalazione nel repository del progetto.</p>
+</body></html>

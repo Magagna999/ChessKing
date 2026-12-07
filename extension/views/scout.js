@@ -1,4 +1,4 @@
-import { $, pieceSrc, TC_LABEL, date, kv, me, pageInfo, pct, resName, setStatus } from './shared.js';
+import { $, errText, pieceSrc, TC_LABEL, date, kv, me, pageInfo, pct, resName, setStatus } from './shared.js';
 import { Chess } from '../lib/chess.js';
 import { TC_ICON, avatar, donut, esc, icon, scoreBar, sparkArea, wdlBar } from '../ui.js';
 import { fmtSecs } from '../clock.js';
@@ -25,7 +25,7 @@ const doScout = async () => {
     const r = await scout(u, (s) => setStatus($('scout-status'), s), me());
     setStatus($('scout-status'), '');
     $('scout-out').innerHTML = renderScout(r);
-  } catch (e) { $('scout-out').innerHTML = ''; $('scout-empty').hidden = false; setStatus($('scout-status'), t('p.errUser', { msg: e.message }), true); }
+  } catch (e) { $('scout-out').innerHTML = ''; $('scout-empty').hidden = false; setStatus($('scout-status'), errText(e), true); }
   finally { $('btn-scout').disabled = false; }
 };
 $('btn-scout').addEventListener('click', doScout);

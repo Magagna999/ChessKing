@@ -1,4 +1,4 @@
-import { $, S, arrow, clickable, pieceImg, uciMove, date, kv, me, outcomeOf, pageInfo, resName, setStatus, useFull } from './shared.js';
+import { $, S, arrow, errText, clickable, pieceImg, uciMove, date, kv, me, outcomeOf, pageInfo, resName, setStatus, useFull } from './shared.js';
 import { BADGE, TC_ICON, avatar, esc, evalChart, icon, ring, timeChart } from '../ui.js';
 import { Chess } from '../lib/chess.js';
 import { Engine } from '../engine.js';
@@ -18,7 +18,7 @@ export async function loadList() {
   try { S.games = await recentGames(me(), { months: 2, max: 40 }); }
   catch (e) {
     $('game-list').innerHTML = ''; $('game-empty').hidden = false;
-    setStatus($('game-status'), e.status === 403 || e.status === 429 ? t('p.rateList') : t('p.error', { msg: e.message }), true);
+    setStatus($('game-status'), errText(e), true);
     return null;
   }
   setStatus($('game-status'), S.games.length ? '' : t('p.noGames'));

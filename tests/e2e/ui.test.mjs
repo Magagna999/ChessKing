@@ -208,3 +208,33 @@ test('analisi approfondita della posizione corrente a revisione completata', T, 
   assert.ok(await page.locator('#best li').count() >= 2);
   assert.deepEqual(errors, []);
 }));
+
+test('prima apertura: il campo username è evidenziato finché non si scrive', T, () => withPanel(async ({ page, errors }) => {
+  await page.waitForSelector('.account.attn');
+  await page.fill('#me', 'Giulia');
+  assert.equal(await page.locator('.account.attn').count(), 0);
+  assert.deepEqual(errors, []);
+}));
+
+// Content script su pagine chess.com simulate (nessun accesso al sito vero): layout diversi, nessun errore.
+const FIX = {
+  '/game/live/9999': '<main><div class="player-component"><a class="user-username-component">Giulia</a></div><div class="player-component"><span data-test-element="user-tagline-username">Marco</span></div><div class="game-over-modal"></div></main>',
+  '/game/live/8888': '<main><p>layout sconosciuto, nessun nome giocatore</p></main>',
+  '/member/Marco': '<main><h1>Profilo</h1></main>',
+};
+test('content script: legge giocatori, ID partita e profilo dalle pagine, anche con layout ignoto', T, () => withPanel(async ({ ctx, page, errors }) => {
+  await ctx.route('https://www.chess.com/**', (r) => { const p = new URL(r.request().url()).pathname; r.fulfill({ status: 200, contentType: 'text/html', body: `<!doctype html><title>t</title>${FIX[p] || '<main></main>'}` }); });
+  const info = async (path) => {
+    const tab = await ctx.newPage(); await tab.goto('https://www.chess.com' + path);
+    await tab.waitForLoadState('load'); await tab.waitForTimeout(400);
+    const r = await page.evaluate(async () => { const [t] = await chrome.tabs.query({ url: 'https://www.chess.com/*' }); return chrome.tabs.sendMessage(t.id, { type: 'getPageInfo' }); });
+    await tab.close(); return r;
+  };
+  const g = await info('/game/live/9999');
+  assert.deepEqual([g.gameId, g.gameType, g.players], ['9999', 'live', ['Giulia', 'Marco']]);
+  const u = await info('/game/live/8888');
+  assert.deepEqual([u.gameId, u.players], ['8888', []]);       // layout ignoto: nessun nome, ma nessun errore
+  const p = await info('/member/Marco');
+  assert.deepEqual([p.gameId, p.profileUser], [null, 'Marco']);
+  assert.deepEqual(errors, []);
+}));

@@ -42,6 +42,8 @@ const paintMe = () => { $('me-avatar').innerHTML = $('me').value.trim() ? avatar
 chrome.storage.local.get(['me', 'speed', 'auto']).then(({ me, speed, auto: a }) => {
   if (me) $('me').value = me; if (speed) $('speed').value = speed; if (a === false) $('auto').checked = false;
   paintMe(); auto.reset();
+  // prima apertura: evidenzia il campo username, unico passo necessario per iniziare
+  if (!me) { document.querySelector('.account').classList.add('attn'); $('me').addEventListener('input', () => document.querySelector('.account').classList.remove('attn'), { once: true }); }
 });
 $('speed').addEventListener('change', () => chrome.storage.local.set({ speed: $('speed').value }));
 $('me').addEventListener('input', paintMe);

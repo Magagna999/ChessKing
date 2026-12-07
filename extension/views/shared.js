@@ -2,9 +2,11 @@
 import { t, getLang } from '../i18n.js';
 import { esc } from '../ui.js';
 import { logErr } from '../errlog.js';
+import { errKey } from '../errtext.js';
 
 export const S = { games: [], engine: null, run: 0, R: null, T: null };   // partita aperta (R), motore, elenco, sessione di allenamento (T)
 export const $ = (id) => document.getElementById(id);
+export const errText = (e) => { const k = errKey(e); return k ? t(k) : t('p.error', { msg: (e && e.message) || e }); };
 export const pct = (x) => Math.round(x * 100) + '%';
 export const date = (ts) => (ts ? new Date(ts * 1000).toLocaleDateString(getLang() === 'it' ? 'it-IT' : 'en-GB') : '–');
 export const kv = (k, v) => `<div class="kv"><span>${esc(k)}</span><b>${esc(v)}</b></div>`;

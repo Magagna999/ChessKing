@@ -114,8 +114,10 @@ Nessun server, nessuna analitica. Username, preferenze, cache, statistiche ed es
 
 ## Pubblicazione sul Chrome Web Store
 Testi della scheda e giustificazione dei permessi in [`store/LISTING.md`](store/LISTING.md), icona 1024 px in
-`store/icon-1024.png`, screenshot in `store/screenshots/`. Da preparare a mano: URL pubblico dell'informativa privacy e
-account sviluppatore Chrome (una tantum).
+`store/icon-1024.png`, screenshot in `store/screenshots/`. L'informativa è già pronta come pagina web in `docs/privacy.html`
+(generata da `PRIVACY.md` con `node scripts/build-privacy.mjs`; un test controlla che sia aggiornata). Per ottenere l'URL pubblico:
+su GitHub apri *Settings → Pages*, scegli il branch `main` e la cartella `/docs`; l'indirizzo sarà
+`https://<utente>.github.io/ChessKing/privacy.html`. Da fare a mano: attivare Pages (dopo il merge) e creare l'account sviluppatore Chrome (una tantum).
 
 ## Licenza
 GPL-3.0-or-later (include Stockfish, GPL). Licenze di terze parti in [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).

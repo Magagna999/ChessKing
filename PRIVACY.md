@@ -22,6 +22,9 @@ condivisione di dati con terzi, nessun server gestito da noi.
 ## Appunti e Lichess
 Il pulsante “Apri su Lichess” copia il PGN annotato negli appunti **solo quando lo premi** e apre la pagina `lichess.org/paste` in una nuova scheda: l'estensione non invia nulla a Lichess, sei tu a incollare il testo. L'immagine da condividere viene creata localmente e scaricata sul tuo dispositivo.
 
+## Esportazione dei dati
+Il pulsante “Esporta dati” (scheda Progressi) salva statistiche, esercizi e impostazioni in un file JSON sul tuo dispositivo; “Importa dati” lo rilegge. Il file non viene inviato a nessuno.
+
 ## Controllo dei dati
 Puoi cancellare le statistiche con il pulsante “Azzera statistiche” nella scheda Progressi, oppure username, cache ed esercizi rimuovendo l'estensione o i dati dalle impostazioni di Chrome.
 

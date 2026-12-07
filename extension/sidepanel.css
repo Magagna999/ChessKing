@@ -424,3 +424,6 @@ body{background:
 #tab-settings .diag{margin-top:14px}
 .setrow label.select{flex:1;justify-content:space-between;font-size:inherit}.setrow label.select>span{color:var(--text);font-size:inherit}
 .glist li:focus-visible,.mlist li:focus-visible{outline:2px solid var(--accent-2);outline-offset:2px}
+@keyframes attn{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--accent) 45%,transparent)}50%{box-shadow:0 0 0 5px color-mix(in srgb,var(--accent) 0%,transparent)}}
+.account.attn{border-color:var(--accent);animation:attn 1.6s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){.account.attn{animation:none}}
