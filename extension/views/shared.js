@@ -31,7 +31,7 @@ export function arrow(from, to, color, flip, w = 0.17) {
   const [x1, y1] = sqXY(from, flip), [x2, y2] = sqXY(to, flip);
   const dx = x2 - x1, dy = y2 - y1, len = Math.hypot(dx, dy) || 1, ux = dx / len, uy = dy / len;
   const hl = 0.38, ex = x2 - ux * hl, ey = y2 - uy * hl, px = -uy, py = ux;
-  return `<line x1="${x1}" y1="${y1}" x2="${ex}" y2="${ey}" style="stroke:${color}" stroke-width="${w}" stroke-linecap="round" opacity=".85"/>` +
+  return `<line x1="${x1}" y1="${y1}" x2="${ex}" y2="${ey}" style="stroke:${color}" stroke-width="${w}" stroke-linecap="round" opacity=".88"/>` +
     `<polygon points="${x2},${y2} ${ex + px * 0.2},${ey + py * 0.2} ${ex - px * 0.2},${ey - py * 0.2}" style="fill:${color}" opacity=".9"/>`;
 }
 export const TC_LABEL = { bullet: 'Bullet', blitz: 'Blitz', rapid: 'Rapid', daily: 'Daily' };

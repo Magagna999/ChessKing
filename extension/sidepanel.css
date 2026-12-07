@@ -524,3 +524,50 @@ main{padding-bottom:104px}
   .tabbar .tab{color:var(--muted)}
   .btn,.icon-btn{background:rgba(255,255,255,.9);border-color:var(--border)}
 }
+
+/* ===== Restyling v2 (parte 2): font, tema salvia, gerarchia, movimento ===== */
+@font-face{font-family:"Space Grotesk";font-weight:500;font-display:swap;src:url(fonts/space-grotesk-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:"Space Grotesk";font-weight:600;font-display:swap;src:url(fonts/space-grotesk-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Space Grotesk";font-weight:700;font-display:swap;src:url(fonts/space-grotesk-latin-700-normal.woff2) format("woff2")}
+:root{--display:"Space Grotesk",ui-sans-serif,system-ui,sans-serif}
+.brand h1,.sec,.empty h2,.pl b,.best .san,#ply-label,.ring b,.rt .num,.tile b,.keytip p,.goalhead b,.card h4,.players b{font-family:var(--display)}
+:root[data-board=green]{--sq-l:#ebe8d6;--sq-d:#6f9275;--sq-hl:#f2cf5c}
+.themes [data-b=green]{background:linear-gradient(135deg,#ebe8d6 50%,#6f9275 50%)}
+/* Scacchiera: coordinate leggibili, evidenziazione morbida */
+.co{font-size:10px;opacity:1}
+#board .hl,#tboard .hl{background:var(--sq-hl)!important}
+/* Gerarchia: consiglio principale come card evidenziata */
+.keytip{padding:16px;border-radius:var(--r);background:linear-gradient(145deg,rgba(255,200,61,.18),rgba(255,159,28,.06));border:1px solid rgba(255,200,61,.4)}
+.keytip small{font:700 11px var(--display);letter-spacing:.1em}
+.keytip p{font-size:17px;line-height:1.35;margin-top:4px}
+/* Rating e statistiche più grandi */
+.rt .num{font-size:30px;line-height:1.1;letter-spacing:-.02em}
+.tile b{font-size:26px;letter-spacing:-.02em}
+.tile{border-radius:var(--r-sm);padding:14px 10px}
+/* Serie di allenamento in evidenza */
+.goal{padding:16px;border-radius:var(--r);background:linear-gradient(145deg,rgba(255,200,61,.18),rgba(139,123,255,.12));border:1px solid rgba(255,200,61,.35)}
+.goalhead b{font-size:18px;letter-spacing:-.01em}
+.goalhead b .ic{color:#ffb21f}
+.gbar{height:10px;background:rgba(255,255,255,.14)}
+.gbar i{background:linear-gradient(90deg,#ffd978,#ffb21f)}
+/* Ingresso scaglionato delle card */
+main>section:not([hidden]) .card,main>section:not([hidden]) .tile{animation:fade .4s var(--ease) both}
+main>section:not([hidden]) .card:nth-child(2){animation-delay:.05s}
+main>section:not([hidden]) .card:nth-child(3){animation-delay:.1s}
+main>section:not([hidden]) .card:nth-child(4){animation-delay:.15s}
+main>section:not([hidden]) .card:nth-child(n+5){animation-delay:.2s}
+.ring-fg{transition:stroke-dasharray .9s var(--ease)}
+/* Rifiniture: impostazioni, pannello stretto, contrasto tema chiaro */
+.gear{width:40px;height:40px;border-radius:14px}
+.sec{margin-top:24px}
+.card{margin-bottom:12px}
+@media (max-width:360px){
+  .tabbar{left:8px;right:8px}
+  .tabbar .tab{padding:0 2px;font-size:0;gap:0}
+  .tabbar .tab.active{font-size:12px;gap:6px}
+}
+@media (prefers-color-scheme:light){
+  .keytip,.goal{background:linear-gradient(145deg,rgba(255,200,61,.3),rgba(255,255,255,.6));border-color:rgba(201,133,0,.45)}
+  .gbar{background:rgba(40,30,120,.12)}
+  .co{opacity:.9}
+}

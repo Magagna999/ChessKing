@@ -362,8 +362,8 @@ function render() {
   const a = S.R.an[i];
   const cl = S.R.cl && i < S.R.hist.length ? S.R.cl[i] : null;
   if (a && a.length) {
-    a.slice().reverse().forEach((l, k) => { const idx = a.length - 1 - k; svg += arrow(l.pv[0].slice(0, 2), l.pv[0].slice(2, 4), ARROW_COLORS[idx], flip, idx === 0 ? 0.2 : 0.14); });
-    if (cl && (cl.cls === 'mistake' || cl.cls === 'blunder' || cl.cls === 'inacc')) { const m = S.R.hist[i]; svg += arrow(m.from, m.to, 'var(--c-blunder)', flip, 0.12); }
+    a.slice().reverse().forEach((l, k) => { const idx = a.length - 1 - k; svg += arrow(l.pv[0].slice(0, 2), l.pv[0].slice(2, 4), ARROW_COLORS[idx], flip, idx === 0 ? 0.24 : 0.18); });
+    if (cl && (cl.cls === 'mistake' || cl.cls === 'blunder' || cl.cls === 'inacc')) { const m = S.R.hist[i]; svg += arrow(m.from, m.to, 'var(--c-blunder)', flip, 0.15); }
   }
   $('arrows').innerHTML = svg;
   // barra valutazione
