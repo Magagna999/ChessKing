@@ -26,7 +26,7 @@ const setStatus = (el, msg, err = false) => { el.textContent = msg || ''; el.cla
 
 // ---------- Icone, logo, tab ----------
 document.querySelectorAll('[data-icon]').forEach((el) => { el.outerHTML = icon(el.dataset.icon, 18); });
-$('logo').innerHTML = LOGO;
+$('logo').innerHTML = '<img class="logo" src="icons/logo.png" alt="" width="34" height="34">';
 function showTab(name) {
   document.querySelectorAll('.tab').forEach((x) => { const on = x.dataset.tab === name; x.classList.toggle('active', on); x.setAttribute('aria-selected', on); });
   $('tab-game').hidden = name !== 'game';
