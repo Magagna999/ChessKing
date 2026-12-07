@@ -90,8 +90,18 @@ Partendo dalle schermate reali in tema scuro e chiaro (generate con Playwright),
 
 Restano idee di design non fatte: illustrazioni dedicate per ogni stato vuoto, animazione per le mosse brillanti.
 
+## Fase 8 – Preparazione alla pubblicazione del codice
+Controllo di cosa serve a un repository pubblico, anche per la sicurezza:
+
+1. **`SECURITY.md`** con segnalazione privata e principi di progetto; **`CONTRIBUTING.md`**, codice di condotta, modelli per issue e pull request.
+2. **Impronte SHA-256** del motore e di chess.js in `THIRD_PARTY_NOTICES.md`, con test (`tests/integrity.test.mjs`); i file del motore *lite* risultano identici al pacchetto npm `stockfish@19.0.1`. Lo script che scarica il motore completo ora **verifica le impronte** e si ferma se non corrispondono.
+3. **Dependabot** (npm e GitHub Actions), **CodeQL**, e **permessi minimi** (`contents: read`) nel workflow.
+4. Nessun segreto trovato nel codice e nella cronologia.
+
+Da fare dalle impostazioni di GitHub o con una decisione del titolare: protezione del ramo `main`, attivare la segnalazione privata delle vulnerabilità e la scansione dei segreti, controllare perché GitHub non riconosce la licenza, dichiarare la licenza di icona e mascotte, scegliere un nome senza «chess.com» nel titolo dello store, e decidere se cambiare l'email personale visibile nel primo commit.
+
 ## Come è verificato
-- **83 test veloci** (`npm test`): logica pura, chiavi di traduzione, contrasti AA, sicurezza dell'HTML, backup, errori, informativa.
+- **86 test veloci** (`npm test`): logica pura, chiavi di traduzione, contrasti AA, sicurezza dell'HTML, backup, errori, informativa.
 - **19 test end-to-end** (`npm run test:e2e`): Chromium con l'estensione caricata e API di chess.com simulate.
 - **CI su GitHub**: entrambi i gruppi su ogni push della pull request.
 

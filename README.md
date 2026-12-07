@@ -8,7 +8,7 @@ Tutto gira nel browser, senza server né account. Interfaccia in **italiano e in
 
 ![Analisi partita](store/screenshots/1-analisi.png)
 
-> **Stato del progetto.** Il codice è completo e coperto da 83 test automatici veloci e 19 test end-to-end (eseguiti anche in CI
+> **Stato del progetto.** Il codice è completo e coperto da 86 test automatici veloci e 19 test end-to-end (eseguiti anche in CI
 > su GitHub); l'interfaccia è stata verificata in Chromium con dati simulati. Non è ancora stato provato su chess.com reale (l'ambiente di sviluppo non ci può accedere): al primo uso
 > esegui la **Diagnostica** (vedi sotto) e segnala eventuali problemi.
 
@@ -96,7 +96,7 @@ conviene con velocità «Profonda».
 
 ## Sviluppo e test
 ```bash
-npm test                              # 83 test automatici veloci (logica pura, contrasti, sicurezza HTML, Node ≥ 20)
+npm test                              # 86 test automatici veloci (logica pura, contrasti, sicurezza HTML, Node ≥ 20)
 npm install && npx playwright install chromium
 npm run test:e2e                      # 19 test end-to-end in Chromium con l'estensione caricata e chess.com simulato
 npm run pack                          # dist/chessking-<versione>.zip per il Chrome Web Store
@@ -137,6 +137,9 @@ su GitHub apri *Settings → Pages*, scegli il branch `main` e la cartella `/doc
 
 ## Storia del progetto
 Il racconto passo passo di come è stato costruito, con le decisioni prese e i limiti noti, è in [`docs/SVILUPPO.md`](docs/SVILUPPO.md).
+
+## Sicurezza e contributi
+Come segnalare una vulnerabilità: [`SECURITY.md`](SECURITY.md). Per contribuire: [`CONTRIBUTING.md`](CONTRIBUTING.md) e [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md). Le impronte SHA-256 del motore e delle librerie sono in [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) e controllate da un test.
 
 ## Licenza
 GPL-3.0-or-later (include Stockfish, GPL). Licenze di terze parti in [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
