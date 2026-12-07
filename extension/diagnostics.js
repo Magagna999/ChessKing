@@ -1,6 +1,7 @@
 // Rapporto diagnostico copiabile: aiuta a capire cosa non funziona senza accesso al browser dell'utente.
 import { Engine } from './engine.js';
 import { ApiError, getArchives } from './chesscom.js';
+import { errLog } from './errlog.js';
 
 const t = async (name, fn, out) => {
   const t0 = performance.now();
@@ -48,5 +49,7 @@ export async function runDiagnostics({ pageInfo, me }) {
     return `${keys.filter((k) => k.startsWith('an:') && k !== 'an:index').length} analisi in cache, ${keys.filter((k) => k.startsWith('cc:')).length} mesi in cache, username ${all.me ? 'impostato' : 'non impostato'}`;
   }, out);
 
+  const errs = errLog();
+  out.push(errs.length ? `Errori ignorati (${errs.length}):\n  ` + errs.join('\n  ') : 'Errori ignorati: nessuno');
   return out.join('\n');
 }

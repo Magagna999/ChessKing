@@ -6,6 +6,7 @@ import { TACTIC_TXT, accuracy, annotatedPgn, classify as classifyImpl, evalWhite
 import { fmtSecs, sideStats, timeUsed, troubleLimit } from '../clock.js';
 import { gameIdOf, recentGames } from '../chesscom.js';
 import { getLang, t } from '../i18n.js';
+import { logErr } from '../errlog.js';
 import { recordProgress } from './progress.js';
 import { renderShareBlob, shareData } from '../share.js';
 
@@ -59,7 +60,7 @@ async function saveCache(key, an) {
     const drop = next.splice(15);
     if (drop.length) await chrome.storage.local.remove(drop);
     await chrome.storage.local.set({ [key]: an, 'an:index': next });
-  } catch { /* quota */ }
+  } catch (e) { logErr('cache analisi', e); }
 }
 
 const evalWhite = (i) => evalWhiteImpl(S.R, i);

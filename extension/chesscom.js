@@ -1,5 +1,6 @@
 // Client per le API pubbliche di chess.com + calcolo del profilo avversario.
 import { t } from './i18n.js';
+import { logErr } from './errlog.js';
 const API = 'https://api.chess.com/pub';
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 let lastCall = 0;
@@ -16,7 +17,7 @@ async function get(path, { cache = false } = {}) {
   if (r.status === 429) { await sleep(2000); lastCall = Date.now(); r = await fetch(API + path, { headers: { Accept: 'application/json' } }); }
   if (!r.ok) throw new ApiError(r.status, path);
   const j = await r.json();
-  if (cache) { try { await chrome.storage.local.set({ [key]: j }); } catch { /* quota */ } }
+  if (cache) { try { await chrome.storage.local.set({ [key]: j }); } catch (e) { logErr('cache API', e); } }
   return j;
 }
 const lc = (s) => String(s).toLowerCase();

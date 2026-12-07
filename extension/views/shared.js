@@ -1,6 +1,7 @@
 // Helper condivisi e stato comune delle schede.
 import { t, getLang } from '../i18n.js';
 import { esc } from '../ui.js';
+import { logErr } from '../errlog.js';
 
 export const S = { games: [], engine: null, run: 0, R: null, T: null };   // partita aperta (R), motore, elenco, sessione di allenamento (T)
 export const $ = (id) => document.getElementById(id);
@@ -15,7 +16,7 @@ export async function pageInfo() {
   const tid = +new URLSearchParams(location.search).get('tabId');
   const [tab] = tid ? [await chrome.tabs.get(tid)] : await chrome.tabs.query({ active: true, currentWindow: true });
   if (!tab || !/^https:\/\/www\.chess\.com\//.test(tab.url || '')) return null;
-  try { return await chrome.tabs.sendMessage(tab.id, { type: 'getPageInfo' }); } catch { return { url: tab.url, players: [] }; }
+  try { return await chrome.tabs.sendMessage(tab.id, { type: 'getPageInfo' }); } catch (e) { logErr('content script', e); return { url: tab.url, players: [] }; }
 }
 export const me = () => $('me').value.trim();
 // Motore completo: disponibile solo nella build "full" (i file pesanti non sono nel pacchetto dello store).

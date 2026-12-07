@@ -4,6 +4,7 @@ import { gameIdOf } from '../chesscom.js';
 import { gameRecord, summarizeProgress } from '../progress.js';
 import { makeItems, mergeItems } from '../training.js';
 import { t } from '../i18n.js';
+import { logErr } from '../errlog.js';
 
 // ---------- Progressi nel tempo ----------
 export async function recordProgress() {
@@ -20,7 +21,7 @@ export async function recordProgress() {
       const { 'tr:items': old = [] } = await chrome.storage.local.get('tr:items');
       await chrome.storage.local.set({ 'tr:items': mergeItems(old, items) });
     }
-  } catch { /* quota */ }
+  } catch (e) { logErr('progressi', e); }
 }
 
 export async function renderProgress() {
