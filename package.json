@@ -7,7 +7,7 @@
     "pack": "bash scripts/pack.sh",
     "fetch-engine": "bash scripts/fetch-full-engine.sh",
     "pack:full": "bash scripts/pack-full.sh",
-    "test:e2e": "node --test --test-concurrency=1 tests/e2e/*.test.mjs",
+    "test:e2e": "node --test tests/e2e/*.test.mjs",
     "lint": "eslint .",
     "typecheck": "tsc -p jsconfig.json"
   },

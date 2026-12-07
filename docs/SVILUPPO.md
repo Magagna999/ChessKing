@@ -114,9 +114,30 @@ Richiesto esplicitamente dall'utente, dopo che era stato tenuto fuori per motivi
 
 Limite noto: dall'ambiente di sviluppo `explorer.lichess.ovh` non era raggiungibile, quindi la funzione è provata solo con risposte simulate. Se Lichess richiede un accesso per questo servizio (risposta 401/403) l'estensione mostra un messaggio chiaro e non funziona finché non lo si gestisce.
 
+## Fase 10 – Giro di miglioramenti (codice e funzioni)
+Partendo da un elenco di cosa farebbe una persona nuova al progetto e un utente, è stato fatto tutto:
+
+**Codice**
+1. **`ARCHITECTURE.md`**: mappa delle cartelle, dei moduli puri, delle chiavi di storage e delle regole da non rompere.
+2. **Template HTML sicuro** (`html.js`, `h\`…\``): ogni valore interpolato è protetto di default; usato nelle viste nuove, con test dedicati. Le viste più vecchie usano ancora `esc()` (coperte dal test statico).
+3. **`views/game.js` diviso** in `game.js` (elenco, analisi, azioni), `review.js` (riquadri) e `board.js` (scacchiera e mosse migliori).
+4. **ESLint funzionante** (flat config) e **controllo dei tipi** con `tsc` sui moduli puri via JSDoc: entrambi nella CI. Sono emersi e corretti un array sparso e alcune forme dei dati.
+5. **Test e2e più veloci**: due alla volta (ognuno ha il suo profilo Chromium) e niente attese fisse (il content script si interroga finché risponde).
+
+**Funzioni**
+6. **Schemi ricorrenti** (`patterns.js`): dopo 12 partite, fino a 4 osservazioni (fase debole, colore, ritmo, effetto dopo una sconfitta, sviste ovunque, apertura debole) con un consiglio ciascuna.
+7. **Allenamento di oggi** (`pickDaily`): 5 esercizi, i più utili prima, mai più di 2 per partita.
+8. **Impara questa linea**: la linea del piano di preparazione diventa esercizi di ripasso.
+9. **PGN incollato** (`pgn.js`): solo partite terminate; se non sei uno dei giocatori la revisione non salva statistiche.
+10. **Partite da Lichess** (`lichess.js`, facoltativo, permesso richiesto solo al clic).
+11. **Segno sull'icona** a fine analisi se non guardi il pannello (nessun permesso in più).
+12. **Spagnolo, tedesco e francese**; la lingua del browser è riconosciuta; test su chiavi, segnaposto e traduzioni mancanti.
+
+Non verificato: Lichess reale (partite e confronto) e traduzioni da parte di madrelingua.
+
 ## Come è verificato
-- **90 test veloci** (`npm test`): logica pura, chiavi di traduzione, contrasti AA, sicurezza dell'HTML, backup, errori, informativa.
-- **20 test end-to-end** (`npm run test:e2e`): Chromium con l'estensione caricata e API di chess.com simulate.
+- **107 test veloci** (`npm test`): logica pura, chiavi di traduzione, contrasti AA, sicurezza dell'HTML, backup, errori, informativa.
+- **25 test end-to-end** (`npm run test:e2e`): Chromium con l'estensione caricata e API di chess.com simulate.
 - **CI su GitHub**: entrambi i gruppi su ogni push della pull request.
 
 ## Cosa non è stato verificato

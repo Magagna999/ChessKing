@@ -22,11 +22,13 @@ extension/
     review.js            riquadri della revisione: intestazione, tempo, riepilogo, mosse, errori
     board.js             scacchiera, mosse migliori, grafico, tastiera, barra compatta
     masters.js           confronto con i maestri (facoltativo)
+    sources.js           altre fonti di partite: PGN incollato e Lichess (facoltativo)
     scout.js, progress.js, train.js   avversario, progressi, allenamento
   analysis.js …        MODULI PURI (niente DOM, dipendenze passate per parametro): si testano con node:test
   engine.js            wrapper UCI del worker Stockfish
   lib/ engine/ pieces/ fonts/   codice e risorse di terzi (impronte SHA-256 in THIRD_PARTY_NOTICES.md)
-  locales/             it.js, en.js, … (+ index.js che le registra)
+  html.js              template h`…` che fa l'escape dei valori interpolati
+  locales/             it, en, es, de, fr (+ index.js che le registra)
 tests/                 test veloci (node:test) e tests/e2e (Chromium con l'estensione caricata)
 scripts/               pacchetto per lo store, scarico del motore completo, schermate, informativa
 ```
@@ -53,7 +55,7 @@ Le viste importano i moduli puri, mai il contrario.
 ## Dove stanno i dati (`chrome.storage.local`)
 | Chiave | Contenuto |
 |---|---|
-| `me`, `lang`, `board`, `speed`, `auto`, `engine`, `masters`, `notify` | impostazioni |
+| `me`, `lang`, `board`, `speed`, `auto`, `engine`, `masters`, `notify`, `lichessUser` | impostazioni |
 | `st:records` | una riga compatta per partita analizzata (progressi) |
 | `tr:items`, `tr:days` | esercizi con la scatola di ripasso; esercizi svolti per giorno |
 | `an:*` | analisi in cache (al massimo 15, le più vecchie escono) |
@@ -63,7 +65,7 @@ Le viste importano i moduli puri, mai il contrario.
 1. **Fair play**: il motore parte solo se la partita è nell'archivio delle partite finite.
 2. **Niente HTML dai dati esterni**: nomi, titoli e messaggi che arrivano da fuori passano da `esc()` (o dal template `h`
    di `html.js`, che fa l'escape da solo). Lo verifica `tests/html-safety.test.mjs`.
-3. **Niente rete oltre chess.com** senza una scelta esplicita dell'utente e un permesso facoltativo (vedi Lichess).
+3. **Niente rete oltre chess.com** senza una scelta esplicita dell'utente e un permesso facoltativo (confronto con i maestri e partite Lichess).
 4. **Ogni testo nuovo** ha una chiave in tutte le lingue con gli stessi segnaposto (lo verifica `tests/i18n.test.mjs`).
 5. **Il pannello espone `body[data-ready]`** quando i listener sono pronti: i test end-to-end lo aspettano.
 

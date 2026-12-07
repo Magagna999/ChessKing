@@ -22,6 +22,12 @@ Nelle Impostazioni puoi attivare «Confronto con i maestri». Solo se lo attivi,
 Nessuna raccolta di dati personali, nessuna analitica, nessun tracciamento, nessuna pubblicità, nessuna vendita o
 condivisione di dati con terzi, nessun server gestito da noi.
 
+## Partite da Lichess (facoltativo)
+Nella scheda Partita, «Altre fonti», puoi caricare le tue partite pubbliche da Lichess. Solo quando premi «Carica le mie partite da Lichess» Chrome ti chiede il permesso per `https://lichess.org` e l'estensione invia a Lichess **solo il nome utente Lichess che hai scritto** per scaricare le tue partite terminate. Le partite restano sul tuo dispositivo. Puoi revocare il permesso con il pulsante apposito o da Chrome. Anche **incollare un PGN** è facoltativo e resta tutto in locale: nulla viene inviato.
+
+## Segno sull'icona
+Se non stai guardando il pannello, a fine analisi l'icona della barra degli strumenti mostra un «✓». È solo un segno locale (nessuna notifica di sistema, nessun permesso in più) e si può disattivare nelle Impostazioni.
+
 ## Appunti e Lichess
 Il pulsante “Apri su Lichess” copia il PGN annotato negli appunti **solo quando lo premi** e apre la pagina `lichess.org/paste` in una nuova scheda: l'estensione non invia nulla a Lichess, sei tu a incollare il testo. L'immagine da condividere viene creata localmente e scaricata sul tuo dispositivo.
 

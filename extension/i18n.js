@@ -9,7 +9,8 @@ export function setLang(l) { lang = LANGS[l] ? l : 'it'; }
 export function getLang() { return lang; }
 export function detectLang(stored, navLang) {
   if (stored && LANGS[stored]) return stored;
-  return /^it\b/i.test(navLang || '') ? 'it' : 'en';
+  const l = String(navLang || '').slice(0, 2).toLowerCase();
+  return LANGS[l] ? l : 'en';
 }
 export function t(key, vars) {
   let s = LANGS[lang][key];

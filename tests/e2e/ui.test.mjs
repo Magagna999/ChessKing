@@ -1,4 +1,4 @@
-import test from 'node:test';
+import test, { describe } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
@@ -22,6 +22,8 @@ for (const scheme of ['dark', 'light']) for (const lang of ['it', 'en']) {
   }, { lang, scheme }));
 }
 
+// Test indipendenti (ognuno ha il suo profilo Chromium): ne girano 2 alla volta.
+describe('e2e', { concurrency: 2 }, () => {
 test('API che rifiuta (403): messaggio d’errore, nessuna eccezione', T, () => withPanel(async ({ page, errors }) => {
   await page.fill('#me', 'x'); await page.dispatchEvent('#me', 'change'); await page.click('#btn-refresh');
   await page.waitForFunction(() => document.getElementById('game-status').textContent.length > 0);
@@ -235,8 +237,9 @@ test('content script: legge giocatori, ID partita e profilo dalle pagine, anche 
   await ctx.route('https://www.chess.com/**', (r) => { const p = new URL(r.request().url()).pathname; r.fulfill({ status: 200, contentType: 'text/html', body: `<!doctype html><title>t</title>${FIX[p] || '<main></main>'}` }); });
   const info = async (path) => {
     const tab = await ctx.newPage(); await tab.goto('https://www.chess.com' + path);
-    await tab.waitForLoadState('load'); await tab.waitForTimeout(400);
-    const r = await page.evaluate(async () => { const [t] = await chrome.tabs.query({ url: 'https://www.chess.com/*' }); return chrome.tabs.sendMessage(t.id, { type: 'getPageInfo' }); });
+    await tab.waitForLoadState('load');
+    // il content script parte a document_idle: si ritenta finché risponde (nessuna attesa fissa)
+    const r = await page.waitForFunction(async () => { const [t] = await chrome.tabs.query({ url: 'https://www.chess.com/*' }); try { return await chrome.tabs.sendMessage(t.id, { type: 'getPageInfo' }); } catch { return false; } }, null, { timeout: 15000, polling: 250 }).then((h) => h.jsonValue());
     await tab.close(); return r;
   };
   const g = await info('/game/live/9999');
@@ -352,3 +355,5 @@ test('Lichess: partite caricate solo dopo il permesso e riconosciute come tue', 
   assert.ok(asked.length === 1 && /user\/Ann\?/.test(asked[0]) && !/giulia/i.test(asked[0]));
   assert.deepEqual(errors, []);
 }));
+
+});
