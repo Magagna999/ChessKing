@@ -149,12 +149,12 @@ details.card[open]>summary{margin-bottom:10px}
 #evalbar{position:relative;width:20px;flex:none;border-radius:6px;overflow:hidden;background:#222;border:1px solid var(--border-strong)}
 #evalfill{position:absolute;left:0;right:0;bottom:0;height:50%;background:#f0f0ea;transition:height .3s ease}
 #evaltxt{position:absolute;left:0;right:0;font-size:9px;font-weight:700;text-align:center;top:3px;color:#aaa;mix-blend-mode:difference}
-#boardbox{position:relative;flex:1;aspect-ratio:1;min-width:0}
-#board{display:grid;grid-template-columns:repeat(8,1fr);width:100%;height:100%;border-radius:8px;overflow:hidden}
-#board>div{position:relative;container-type:size}
-#board .l{background:var(--sq-l)}#board .d{background:var(--sq-d)}
-#board .hl{background:var(--sq-hl)!important}
-#board img{position:absolute;inset:0;width:100%;height:100%;z-index:1;filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.35))}
+#boardbox,#tboardbox{position:relative;flex:1;aspect-ratio:1;min-width:0}
+#board,#tboard{display:grid;grid-template-columns:repeat(8,1fr);width:100%;height:100%;border-radius:8px;overflow:hidden}
+#board>div,#tboard>div{position:relative;container-type:size}
+#board .l,#tboard .l{background:var(--sq-l)}#board .d,#tboard .d{background:var(--sq-d)}
+#board .hl,#tboard .hl{background:var(--sq-hl)!important}
+#board img,#tboard img{position:absolute;inset:0;width:100%;height:100%;z-index:1;filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.35))}
 .co{position:absolute;font-size:9px;font-weight:700;line-height:1;z-index:0;opacity:.85;pointer-events:none}
 .l .co{color:var(--sq-d)}.d .co{color:var(--sq-l)}
 .co.r{top:2px;left:2px}.co.f{bottom:2px;right:3px}
@@ -341,8 +341,8 @@ body{background:
 @keyframes ringin{from{opacity:.2}to{opacity:1}}
 .ring b{font-size:18px;letter-spacing:-.02em}
 /* Scacchiera */
-#boardbox{filter:drop-shadow(0 10px 18px rgba(0,0,0,.35))}
-#board{border-radius:10px;box-shadow:0 0 0 3px color-mix(in srgb,var(--text) 10%,transparent)}
+#boardbox,#tboardbox{filter:drop-shadow(0 10px 18px rgba(0,0,0,.35))}
+#board,#tboard{border-radius:10px;box-shadow:0 0 0 3px color-mix(in srgb,var(--text) 10%,transparent)}
 #evalbar{border-radius:8px;box-shadow:inset 0 0 8px rgba(0,0,0,.45)}
 #board .hl{box-shadow:inset 0 0 0 100px color-mix(in srgb,var(--sq-hl) 100%,transparent)}
 #board img{transition:transform .15s}
@@ -379,3 +379,22 @@ body{background:
 .trend.down{color:var(--c-mistake);background:color-mix(in srgb,var(--c-mistake) 12%,var(--surface))}
 .tab{font-size:12.5px}
 #btn-reset{margin:8px auto 0;display:flex}
+
+/* Allenamento */
+#tboard>div{cursor:pointer}
+#tboard .sel{box-shadow:inset 0 0 0 3px var(--accent-2)!important}
+#tboard .dot::after{content:"";position:absolute;left:35%;top:35%;width:30%;height:30%;border-radius:50%;background:rgba(20,20,60,.35);z-index:2}
+#tboard .okmv{background:color-mix(in srgb,var(--c-best) 60%,var(--sq-l))!important}
+#tboard .badmv{background:color-mix(in srgb,var(--c-blunder) 60%,var(--sq-l))!important}
+#tarrows{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:4}
+.tstats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 12px}
+.tprompt{display:flex;gap:10px;align-items:center;margin:0 0 10px}
+.tprompt .dotc{width:14px;height:14px;border-radius:50%;flex:none;border:2px solid var(--border-strong)}
+.tprompt .dotc.w{background:#f0f0ea}.tprompt .dotc.b{background:#222}
+.tprompt b{display:block}.tprompt span{color:var(--muted);font-size:12px}
+.tfeed{margin-top:10px;padding:10px 12px;border-radius:11px;font-weight:600;border:1px solid var(--border)}
+.tfeed.ok{background:color-mix(in srgb,var(--c-best) 16%,var(--surface));border-color:color-mix(in srgb,var(--c-best) 50%,transparent)}
+.tfeed.no{background:color-mix(in srgb,var(--c-blunder) 14%,var(--surface));border-color:color-mix(in srgb,var(--c-blunder) 50%,transparent)}
+.tfeed small{display:block;font-weight:400;color:var(--muted);margin-top:3px}
+.trow{display:flex;gap:8px;margin-top:10px}.trow .btn{flex:1}
+.tbar{height:6px;border-radius:9px;background:var(--surface-3);overflow:hidden;margin:0 0 12px}.tbar i{display:block;height:100%;background:var(--grad-accent);transition:width .3s}

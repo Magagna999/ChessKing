@@ -22,6 +22,7 @@
     <button class="tab active" data-tab="game" role="tab"><span data-icon="chart"></span><span data-i18n="h.tabGame">Analisi partita</span></button>
     <button class="tab" data-tab="scout" role="tab"><span data-icon="target"></span><span data-i18n="h.tabOpp">Avversario</span></button>
     <button class="tab" data-tab="progress" role="tab"><span data-icon="trend"></span><span data-i18n="h.tabProg">Progressi</span></button>
+    <button class="tab" data-tab="train" role="tab"><span data-icon="bulb"></span><span data-i18n="h.tabTrain">Allenati</span></button>
   </nav>
 </header>
 
@@ -112,6 +113,25 @@
       <p data-i18n="pr.emptyP"></p>
     </div>
     <div id="prog-out"></div>
+  </section>
+
+  <section id="tab-train" hidden>
+    <div id="train-empty" class="empty">
+      <svg viewBox="0 0 120 120" aria-hidden="true"><rect x="14" y="14" width="92" height="92" rx="14" fill="var(--surface-2)"/><path d="M60 28a22 22 0 0 0-12 40v8h24v-8a22 22 0 0 0-12-40zM50 86h20" fill="none" stroke="var(--accent)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <h2 data-i18n="tr.emptyT">Allenati sui tuoi errori</h2>
+      <p data-i18n="tr.emptyP"></p>
+    </div>
+    <div id="train-home"></div>
+    <div id="train-play" hidden>
+      <div class="tbar"><i id="tbar"></i></div>
+      <div class="tprompt"><span class="dotc" id="tdot"></span><div><b id="tfind"></b><span id="tctx"></span></div></div>
+      <div class="boardcard">
+        <div id="tboardbox"><div id="tboard"></div><svg id="tarrows" viewBox="0 0 8 8"></svg></div>
+        <div id="tfeed" class="tfeed" hidden></div>
+        <div class="trow"><button id="t-show" class="btn"><span data-i18n="tr.show">Mostra la soluzione</span></button><button id="t-next" class="btn primary" hidden><span data-i18n="tr.next">Prossimo</span></button></div>
+      </div>
+      <button id="t-quit" class="link"><span data-i18n="tr.quit">Esci</span></button>
+    </div>
   </section>
 
   <details class="diag"><summary><span data-icon="info"></span><span data-i18n="h.diag">Diagnostica</span></summary>

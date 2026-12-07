@@ -75,3 +75,7 @@ L'interfaccia è disponibile in **italiano** e **inglese**. All'avvio il pannell
 ## Progressi
 
 Ogni partita analizzata (con il tuo username impostato) viene salvata in locale come record compatto. La scheda **Progressi** mostra precisione media e andamento, la fase in cui perdi più punti (apertura/mediogioco/finale), errori ogni 100 mosse, risultati per colore e ritmo e le aperture da sistemare. Nessun dato lascia il browser; il pulsante "Azzera statistiche" cancella tutto.
+
+## Allenati sui tuoi errori
+
+Dopo ogni analisi, le tue sviste ed errori diventano esercizi (posizione prima della mossa sbagliata). Nella scheda **Allenati** devi trovare la mossa giusta cliccando sulla scacchiera: sono accettate la migliore e le alternative quasi equivalenti secondo Stockfish. Le risposte esatte tornano a intervalli crescenti (1, 3, 7, 14, 30 giorni), quelle sbagliate subito. Tutto resta in locale.

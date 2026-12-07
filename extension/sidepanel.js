@@ -5,6 +5,7 @@ import { runDiagnostics } from './diagnostics.js';
 import { createAutoAnalyzer } from './watcher.js';
 import { winPct, evalWhite as evalWhiteImpl, classify as classifyImpl, accuracy, annotatedPgn, TACTIC_TXT, refine } from './analysis.js';
 import { gameRecord, summarizeProgress } from './progress.js';
+import { makeItems, isCorrect, grade, pickDue, mergeItems, sanFor } from './training.js';
 import { timeUsed, sideStats, troubleLimit, fmtSecs } from './clock.js';
 import { t, setLang, getLang, detectLang, applyI18n } from './i18n.js';
 import { esc, icon, LOGO, timeChart, TC_ICON, avatar, ring, donut, wdlBar, scoreBar, evalChart, sparkArea, BADGE } from './ui.js';
@@ -33,7 +34,9 @@ function showTab(name) {
   $('tab-game').hidden = name !== 'game';
   $('tab-scout').hidden = name !== 'scout';
   $('tab-progress').hidden = name !== 'progress';
+  $('tab-train').hidden = name !== 'train';
   if (name === 'progress') renderProgress();
+  if (name === 'train') trainHome();
 }
 document.querySelectorAll('.tab').forEach((b) => b.addEventListener('click', () => showTab(b.dataset.tab)));
 const paintMe = () => { $('me-avatar').innerHTML = $('me').value.trim() ? avatar($('me').value.trim(), 28) : ''; };
@@ -538,6 +541,11 @@ async function recordProgress() {
     const { 'st:records': all = [] } = await chrome.storage.local.get('st:records');
     const next = [rec, ...all.filter((x) => !(x.id === rec.id && x.me === m))].sort((a, b) => b.t - a.t).slice(0, 400);
     await chrome.storage.local.set({ 'st:records': next });
+    const items = makeItems(R, R.cl, gameIdOf(R.g) || R.g.url, m);
+    if (items.length) {
+      const { 'tr:items': old = [] } = await chrome.storage.local.get('tr:items');
+      await chrome.storage.local.set({ 'tr:items': mergeItems(old, items) });
+    }
   } catch { /* quota */ }
 }
 
@@ -567,6 +575,94 @@ async function renderProgress() {
   out.innerHTML = hero + chart + phases + errs + split + opens + `<button id="btn-reset" class="link">${icon('refresh', 14)}<span>${t('pr.reset')}</span></button>`;
   $('btn-reset').addEventListener('click', async () => { if (confirm(t('pr.resetAsk'))) { await chrome.storage.local.remove('st:records'); renderProgress(); } });
 }
+
+// ---------- Allenamento ----------
+let T = null;   // sessione: { list, i, ok, item, sel, done, items }
+async function loadItems() { return ((await chrome.storage.local.get('tr:items'))['tr:items'] || []).filter((x) => x.me === me().toLowerCase()); }
+async function trainHome(msg = '') {
+  const all = await loadItems(), due = pickDue(all, me(), Date.now(), 10);
+  $('train-empty').hidden = all.length > 0; $('train-play').hidden = true;
+  const out = $('train-home');
+  if (!all.length) { out.innerHTML = ''; return; }
+  const learned = all.filter((x) => x.box >= 3).length;
+  out.innerHTML = (msg ? `<div class="callout">${icon('info', 18)}<p>${esc(msg)}</p></div>` : '') + `<div class="tstats"><div class="tile"><b>${due.length}</b><span>${t('tr.due')}</span></div><div class="tile"><b>${all.length}</b><span>${t('tr.total')}</span></div><div class="tile"><b>${learned}</b><span>${t('tr.mastered')}</span></div></div>`
+    + (due.length ? `<button id="t-start" class="btn primary block"><span>${t('tr.start')}</span></button>` : `<div class="callout">${icon('info', 18)}<p>${t('tr.none')}</p></div>`);
+  if (due.length) $('t-start').addEventListener('click', () => trainStart(due, all));
+}
+function trainStart(list, items) { T = { list, i: 0, ok: 0, items }; $('train-home').innerHTML = ''; $('train-play').hidden = false; trainShow(); }
+$('t-quit').addEventListener('click', () => { T = null; trainHome(); });
+const tFlip = () => !T.list[T.i].white;
+function trainShow() {
+  const it = T.list[T.i]; T.item = it; T.sel = null; T.done = false;
+  $('tbar').style.width = (T.i / T.list.length) * 100 + '%';
+  $('tdot').className = 'dotc ' + (it.white ? 'w' : 'b');
+  $('tfind').textContent = t(it.white ? 'tr.findW' : 'tr.findB');
+  $('tctx').textContent = t('tr.ctx', { opp: it.opp, m: Math.floor(it.ply / 2) + 1 });
+  $('tfeed').hidden = true; $('t-next').hidden = true; $('t-show').hidden = false; $('tarrows').innerHTML = '';
+  tDraw();
+}
+function tDraw(mark = {}) {
+  const it = T.item, c = new Chess(it.fen), flip = tFlip(), bd = $('tboard'); bd.innerHTML = '';
+  const rows = c.board();
+  const targets = T.sel ? c.moves({ square: T.sel, verbose: true }).map((m) => m.to) : [];
+  for (let r = 0; r < 8; r++) for (let f = 0; f < 8; f++) {
+    const rr = flip ? 7 - r : r, ff = flip ? 7 - f : f, p = rows[rr][ff], sq = 'abcdefgh'[ff] + (8 - rr);
+    const d = document.createElement('div'); d.className = (rr + ff) % 2 ? 'd' : 'l';
+    if (sq === T.sel) d.classList.add('sel');
+    if (targets.includes(sq)) d.classList.add('dot');
+    if (mark.ok === sq) d.classList.add('okmv'); if (mark.bad === sq) d.classList.add('badmv');
+    if (f === 0) d.insertAdjacentHTML('beforeend', `<span class="co r">${8 - rr}</span>`);
+    if (r === 7) d.insertAdjacentHTML('beforeend', `<span class="co f">${'abcdefgh'[ff]}</span>`);
+    if (p) { const im = document.createElement('img'); im.src = `pieces/${p.color}${p.type}.svg`; im.alt = ''; d.appendChild(im); }
+    d.addEventListener('click', () => tClick(sq));
+    bd.appendChild(d);
+  }
+}
+async function tClick(sq) {
+  if (!T || T.done) return;
+  const it = T.item, c = new Chess(it.fen), p = c.get(sq);
+  const mine = it.white ? 'w' : 'b';
+  if (T.sel && T.sel !== sq) {
+    const mv = c.moves({ square: T.sel, verbose: true }).find((m) => m.to === sq);
+    if (mv) { return tAnswer(mv.from + mv.to + (mv.promotion ? 'q' : '')); }
+  }
+  T.sel = p && p.color === mine ? sq : null;
+  tDraw();
+}
+async function tAnswer(uci) {
+  const it = T.item, ok = isCorrect(it, uci);
+  T.done = true; T.sel = null;
+  if (ok) T.ok++;
+  tDraw(ok ? { ok: uci.slice(2, 4) } : { bad: uci.slice(2, 4) });
+  const san = sanFor(it.fen, uci), flip = tFlip();
+  const f = $('tfeed'); f.hidden = false; f.className = 'tfeed ' + (ok ? 'ok' : 'no');
+  f.innerHTML = ok ? `${icon('check', 16)} ${t('tr.ok')}<small>${esc(t('tr.okSub', { san, ev: it.ev }))}</small>`
+    : `${icon('alert', 16)} ${t('tr.no')}<small>${esc(t('tr.noSub', { best: it.bestSan, ev: it.ev, played: it.playedSan, loss: Math.round(it.loss) }))}</small>`;
+  if (!ok) { const b = it.good[0]; $('tarrows').innerHTML = arrow(b.slice(0, 2), b.slice(2, 4), 'var(--arrow-1)', flip, 0.2); }
+  $('t-show').hidden = true; $('t-next').hidden = false;
+  $('t-next').firstElementChild.textContent = T.i + 1 >= T.list.length ? t('tr.again') : t('tr.next');
+  const upd = grade(it, ok);
+  const all = ((await chrome.storage.local.get('tr:items'))['tr:items'] || []).map((x) => (x.id === upd.id && x.me === upd.me ? upd : x));
+  await chrome.storage.local.set({ 'tr:items': all });
+}
+$('t-show').addEventListener('click', () => {
+  if (!T || T.done) return;
+  const it = T.item; T.done = true;
+  const b = it.good[0]; $('tarrows').innerHTML = arrow(b.slice(0, 2), b.slice(2, 4), 'var(--arrow-1)', tFlip(), 0.2);
+  const f = $('tfeed'); f.hidden = false; f.className = 'tfeed no';
+  f.innerHTML = `${icon('info', 16)} ${esc(it.bestSan)}<small>${esc(t('tr.noSub', { best: it.bestSan, ev: it.ev, played: it.playedSan, loss: Math.round(it.loss) }))}</small>`;
+  $('t-show').hidden = true; $('t-next').hidden = false;
+  $('t-next').firstElementChild.textContent = T.i + 1 >= T.list.length ? t('tr.again') : t('tr.next');
+  chrome.storage.local.get('tr:items').then(({ 'tr:items': a = [] }) => chrome.storage.local.set({ 'tr:items': a.map((x) => (x.id === it.id && x.me === it.me ? grade(it, false) : x)) }));
+});
+$('t-next').addEventListener('click', () => {
+  if (T.i + 1 >= T.list.length) {
+    $('train-play').hidden = true;
+    const msg = t('tr.done', { ok: T.ok, n: T.list.length }); T = null;
+    trainHome(msg); return;
+  }
+  T.i++; trainShow();
+});
 
 // ---------- Diagnostica ----------
 $('btn-diag').addEventListener('click', async () => {
