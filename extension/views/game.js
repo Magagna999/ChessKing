@@ -99,13 +99,16 @@ export async function analyzeGame(g) {
     return;
   }
   // Passaggio 1: tutta la partita a tempo ridotto
+  const t0 = performance.now();
   for (let i = 0; i < fens.length; i++) {
     if (my !== S.run) return;
     const isLast = i === fens.length - 1;
     if (isLast && finalOver) { S.R.an[i] = null; }
     else S.R.an[i] = await S.engine.analyze(fens[i], movetime);
     $('bar').style.width = Math.round(((i + 1) / fens.length) * 70) + '%';
-    $('prog-label').textContent = t('p.step', { i: i + 1, n: fens.length });
+    // stima: tempo medio per posizione × posizioni rimaste, +25% per l'approfondimento finale
+    const eta = ((performance.now() - t0) / (i + 1)) * (fens.length - i - 1) * 1.25 / 1000;
+    $('prog-label').textContent = t('p.step', { i: i + 1, n: fens.length }) + (i < fens.length - 1 ? t('p.eta', { s: fmtSecs(Math.max(1, Math.round(eta))) }) : '');
     if (i === S.R.cur || i % 4 === 0) { drawGraph(); showBest(); }
   }
   if (my !== S.run) return;
@@ -143,6 +146,7 @@ $('btn-lichess').addEventListener('click', async () => {
   chrome.tabs.create({ url: 'https://lichess.org/paste' });
 });
 $('btn-back').addEventListener('click', backToList);
+$('btn-cancel').addEventListener('click', backToList);   // annulla l'analisi in corso e torna all'elenco
 $('btn-pgn').addEventListener('click', () => {
   if (!S.R || !S.R.cl) return;
   const txt = annotatedPgn(S.R, S.R.cl, S.R.g.pgn, (i, u) => sanOf(i, u));

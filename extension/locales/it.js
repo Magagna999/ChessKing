@@ -111,7 +111,7 @@ export const IT = {
   'p.notFound': 'Partita non trovata tra quelle terminate (o ancora in corso). L\'analisi con motore è disattivata durante una partita in corso, per rispetto del fair play.',
   'p.badPgn': 'PGN non valido.',
   'p.running': 'Analisi in corso…',
-  'p.step': 'Analisi {i}/{n}',
+  'p.step': 'Analisi {i}/{n}', 'p.eta': ' · ~{s} rimanenti', 'p.cancel': 'Annulla',
   'p.refine': 'Approfondimento {k}/{n}',
   'p.fileGame': 'partita',
   'p.avgMove': 'Media per mossa',

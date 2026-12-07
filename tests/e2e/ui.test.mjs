@@ -182,3 +182,14 @@ test('tastiera: elenco partite raggiungibile con Tab e apribile con Invio', T, (
   assert.equal(await page.getAttribute('#mistakes li', 'tabindex'), '0');
   assert.deepEqual(errors, []);
 }));
+
+test('analisi: stima del tempo rimanente e annullamento', T, () => withPanel(async ({ page, errors }) => {
+  await page.fill('#me', 'Giulia'); await page.dispatchEvent('#me', 'change');
+  await page.click('#btn-refresh'); await page.waitForSelector('#game-list li');
+  await page.click('#game-list li:nth-child(1)');
+  await page.waitForFunction(() => /rimanenti/.test(document.getElementById('prog-label').textContent), null, { timeout: 60000 });
+  await page.click('#btn-cancel');
+  assert.equal(await page.isVisible('#game-list'), true);
+  assert.equal(await page.isVisible('#review'), false);
+  assert.deepEqual(errors, []);
+}));

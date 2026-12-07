@@ -107,7 +107,7 @@ export const EN = {
   'p.notFound': 'Game not found among finished games (or still in progress). Engine analysis is disabled during a live game, out of respect for fair play.',
   'p.badPgn': 'Invalid PGN.',
   'p.running': 'Analysis in progress…',
-  'p.step': 'Analysis {i}/{n}',
+  'p.step': 'Analysis {i}/{n}', 'p.eta': ' · ~{s} left', 'p.cancel': 'Cancel',
   'p.refine': 'Refining {k}/{n}',
   'p.fileGame': 'game',
   'p.avgMove': 'Average per move',
