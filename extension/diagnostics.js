@@ -46,7 +46,7 @@ export async function runDiagnostics({ pageInfo, me }) {
   await t('Archivio locale', async () => {
     const all = await chrome.storage.local.get(null);
     const keys = Object.keys(all);
-    return `${keys.filter((k) => k.startsWith('an:') && k !== 'an:index').length} analisi in cache, ${keys.filter((k) => k.startsWith('cc:')).length} mesi in cache, username ${all.me ? 'impostato' : 'non impostato'}`;
+    return `${keys.filter((k) => k.startsWith('an:') && k !== 'an:index').length} analisi in cache, ${keys.filter((k) => k.startsWith('cc:') && k !== 'cc:index').length} mesi in cache, username ${all.me ? 'impostato' : 'non impostato'}`;
   }, out);
 
   const errs = errLog();

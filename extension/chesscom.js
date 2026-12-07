@@ -4,6 +4,7 @@ import { logErr } from './errlog.js';
 const API = 'https://api.chess.com/pub';
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 let lastCall = 0;
+const MAX_CACHED = 24;
 export class ApiError extends Error { constructor(status, path) { super(`chess.com ${status} su ${path}`); this.status = status; } }
 
 // Richieste una alla volta e distanziate: l'API pubblica blocca i client troppo aggressivi.
@@ -17,7 +18,16 @@ async function get(path, { cache = false } = {}) {
   if (r.status === 429) { await sleep(2000); lastCall = Date.now(); r = await fetch(API + path, { headers: { Accept: 'application/json' } }); }
   if (!r.ok) throw new ApiError(r.status, path);
   const j = await r.json();
-  if (cache) { try { await chrome.storage.local.set({ [key]: j }); } catch (e) { logErr('cache API', e); } }
+  if (cache) {
+    try {
+      // LRU: al massimo MAX_CACHED mesi in cache, i più vecchi vengono scartati (la quota è 10 MB).
+      const { 'cc:index': idx = [] } = await chrome.storage.local.get('cc:index');
+      const next = [key, ...idx.filter((k) => k !== key)];
+      const drop = next.splice(MAX_CACHED);
+      if (drop.length) await chrome.storage.local.remove(drop);
+      await chrome.storage.local.set({ [key]: j, 'cc:index': next });
+    } catch (e) { logErr('cache API', e); }
+  }
   return j;
 }
 const lc = (s) => String(s).toLowerCase();
