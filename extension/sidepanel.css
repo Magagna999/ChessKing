@@ -479,3 +479,9 @@ body{background:
 .peek b.pos{color:var(--c-best)}.peek b.neg{color:var(--c-blunder)}
 @keyframes shine{0%{background-position:200% 0}100%{background-position:-200% 0}}
 .tag.t-brill{background-image:linear-gradient(110deg,transparent 35%,rgba(255,255,255,.55) 50%,transparent 65%);background-size:200% 100%;animation:shine 2.8s linear infinite}
+
+/* Ogni stato vuoto ha la mascotte con un distintivo che richiama la scheda */
+.mwrap{position:relative;display:inline-block}
+.mwrap .mascot{margin:0 auto 10px}
+.mbadge{position:absolute;right:-10px;bottom:6px;width:34px;height:34px;display:grid;place-items:center;border-radius:50%;background:var(--accent);color:var(--accent-ink);box-shadow:0 4px 12px rgba(0,0,0,.35),0 0 0 3px var(--bg)}
+.empty .mbadge svg{width:20px;height:20px;margin:0;filter:none;animation:none}
