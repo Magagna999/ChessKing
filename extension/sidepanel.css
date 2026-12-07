@@ -496,3 +496,89 @@ body{background:
 #masters .sub{margin:12px 0 4px;font-size:.85em;color:var(--muted)}
 #masters .mgames{margin:0;padding-left:1.1em;font-size:.88em}
 #masters .note{margin:8px 0 0}
+
+/* ===== Restyling v2: moderno, vetro, barra schede fluttuante ===== */
+:root{--r:20px;--r-sm:14px;--card-bg:rgba(255,255,255,.045);--card-line:rgba(255,255,255,.08);--sq-l:#ebe8d6;--sq-d:#6f9275;--sq-hl:#f2cf5c}
+:root[data-board=brown]{--sq-l:#f0d9b5;--sq-d:#b58863;--sq-hl:#d4c56a}
+:root[data-board=blue]{--sq-l:#dee3e6;--sq-d:#8ca2ad;--sq-hl:#b8cf7a}
+:root[data-board=slate]{--sq-l:#c9c9cf;--sq-d:#5b5f73;--sq-hl:#a9b87a}
+html{background:radial-gradient(520px 320px at 90% -4%,rgba(139,123,255,.26),transparent 70%),radial-gradient(420px 300px at -10% 30%,rgba(255,200,61,.07),transparent 70%),var(--bg);background-attachment:fixed}
+body{background:none}
+.app-header{background:color-mix(in srgb,var(--bg) 70%,transparent);border-bottom:0;padding:16px 16px 4px}
+.brand h1{font-size:19px;font-weight:700;letter-spacing:-.02em}
+.logo{width:40px;height:40px;border-radius:12px}
+.account{height:40px;border-radius:20px;background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.1)}
+.card,.players,.accbox,.boardcard,.glist li,.best li,.mlist li{background:var(--card-bg);border-color:var(--card-line);border-radius:var(--r)}
+.boardcard{padding:14px;border-radius:24px;background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.03));box-shadow:0 20px 50px rgba(0,0,0,.35)}
+#board,#tboard{border-radius:12px;box-shadow:0 0 0 1px rgba(255,255,255,.1),0 12px 30px rgba(0,0,0,.4)}
+#evalbar{width:10px;border-radius:6px;border:0;background:#1b1e40}
+#evalfill{background:linear-gradient(180deg,#fff,#d8dbf5)}
+#evaltxt{display:none}
+.btn,.icon-btn{border-radius:14px;background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.1)}
+.icon-btn{width:44px;height:44px}
+.btn.primary{background:linear-gradient(145deg,#ffd978,#ffb21f);box-shadow:0 6px 18px rgba(255,159,28,.28)}
+.sec{font-size:16px;letter-spacing:-.01em;text-transform:none;color:var(--text);margin:22px 4px 10px}
+.card h4{letter-spacing:.1em}
+.best .rk{border-radius:10px;width:30px;height:30px}
+.accbox .ring b,.ring b{font-weight:700;letter-spacing:-.02em}
+.res,.tag,.evpill{border-radius:999px}
+/* Barra schede fluttuante in basso */
+.tabbar{position:fixed;top:auto;left:12px;right:12px;bottom:12px;z-index:30;padding:6px;border:1px solid rgba(255,255,255,.12);border-radius:22px;background:rgba(22,25,58,.88);backdrop-filter:blur(16px);box-shadow:0 14px 40px rgba(0,0,0,.5)}
+.tabbar .tabs{background:none;border:0;padding:0;margin:0;gap:4px}
+.tabbar .tab{height:48px;border-radius:16px;padding:0 6px;color:#b9bdea;font-size:12.5px}
+.tabbar .tab.active{flex:1.35;background:linear-gradient(145deg,#ffd978,#ffb21f);color:var(--accent-ink);box-shadow:none}
+main{padding-bottom:104px}
+@media (prefers-color-scheme:light){
+  :root{--card-bg:rgba(255,255,255,.78);--card-line:rgba(40,30,120,.1)}
+  html{background:radial-gradient(520px 320px at 90% -4%,rgba(139,123,255,.16),transparent 70%),var(--bg)}
+  .tabbar{background:rgba(255,255,255,.9);border-color:rgba(40,30,120,.14)}
+  .tabbar .tab{color:var(--muted)}
+  .btn,.icon-btn{background:rgba(255,255,255,.9);border-color:var(--border)}
+}
+
+/* ===== Restyling v2 (parte 2): font, tema salvia, gerarchia, movimento ===== */
+@font-face{font-family:"Space Grotesk";font-weight:500;font-display:swap;src:url(fonts/space-grotesk-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:"Space Grotesk";font-weight:600;font-display:swap;src:url(fonts/space-grotesk-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Space Grotesk";font-weight:700;font-display:swap;src:url(fonts/space-grotesk-latin-700-normal.woff2) format("woff2")}
+:root{--display:"Space Grotesk",ui-sans-serif,system-ui,sans-serif}
+.brand h1,.sec,.empty h2,.pl b,.best .san,#ply-label,.ring b,.rt .num,.tile b,.keytip p,.goalhead b,.card h4,.players b{font-family:var(--display)}
+:root[data-board=green]{--sq-l:#ebe8d6;--sq-d:#6f9275;--sq-hl:#f2cf5c}
+.themes [data-b=green]{background:linear-gradient(135deg,#ebe8d6 50%,#6f9275 50%)}
+/* Scacchiera: coordinate leggibili, evidenziazione morbida */
+.co{font-size:10px;opacity:1}
+#board .hl,#tboard .hl{background:var(--sq-hl)!important}
+/* Gerarchia: consiglio principale come card evidenziata */
+.keytip{padding:16px;border-radius:var(--r);background:linear-gradient(145deg,rgba(255,200,61,.18),rgba(255,159,28,.06));border:1px solid rgba(255,200,61,.4)}
+.keytip small{font:700 11px var(--display);letter-spacing:.1em}
+.keytip p{font-size:17px;line-height:1.35;margin-top:4px}
+/* Rating e statistiche più grandi */
+.rt .num{font-size:30px;line-height:1.1;letter-spacing:-.02em}
+.tile b{font-size:26px;letter-spacing:-.02em}
+.tile{border-radius:var(--r-sm);padding:14px 10px}
+/* Serie di allenamento in evidenza */
+.goal{padding:16px;border-radius:var(--r);background:linear-gradient(145deg,rgba(255,200,61,.18),rgba(139,123,255,.12));border:1px solid rgba(255,200,61,.35)}
+.goalhead b{font-size:18px;letter-spacing:-.01em}
+.goalhead b .ic{color:#ffb21f}
+.gbar{height:10px;background:rgba(255,255,255,.14)}
+.gbar i{background:linear-gradient(90deg,#ffd978,#ffb21f)}
+/* Ingresso scaglionato delle card */
+main>section:not([hidden]) .card,main>section:not([hidden]) .tile{animation:fade .4s var(--ease) both}
+main>section:not([hidden]) .card:nth-child(2){animation-delay:.05s}
+main>section:not([hidden]) .card:nth-child(3){animation-delay:.1s}
+main>section:not([hidden]) .card:nth-child(4){animation-delay:.15s}
+main>section:not([hidden]) .card:nth-child(n+5){animation-delay:.2s}
+.ring-fg{transition:stroke-dasharray .9s var(--ease)}
+/* Rifiniture: impostazioni, pannello stretto, contrasto tema chiaro */
+.gear{width:40px;height:40px;border-radius:14px}
+.sec{margin-top:24px}
+.card{margin-bottom:12px}
+@media (max-width:360px){
+  .tabbar{left:8px;right:8px}
+  .tabbar .tab{padding:0 2px;font-size:0;gap:0}
+  .tabbar .tab.active{font-size:12px;gap:6px}
+}
+@media (prefers-color-scheme:light){
+  .keytip,.goal{background:linear-gradient(145deg,rgba(255,200,61,.3),rgba(255,255,255,.6));border-color:rgba(201,133,0,.45)}
+  .gbar{background:rgba(40,30,120,.12)}
+  .co{opacity:.9}
+}
