@@ -374,3 +374,8 @@ body{background:
 .watch.found{border-color:color-mix(in srgb,var(--c-best) 50%,transparent)}
 ::selection{background:color-mix(in srgb,var(--accent) 40%,transparent)}
 *{scrollbar-width:thin;scrollbar-color:var(--surface-3) transparent}
+.trend{margin-top:10px;padding:7px 10px;border-radius:9px;background:var(--surface-2);color:var(--muted);font-size:12px}
+.trend.up{color:var(--c-best);background:color-mix(in srgb,var(--c-best) 12%,var(--surface))}
+.trend.down{color:var(--c-mistake);background:color-mix(in srgb,var(--c-mistake) 12%,var(--surface))}
+.tab{font-size:12.5px}
+#btn-reset{margin:8px auto 0;display:flex}

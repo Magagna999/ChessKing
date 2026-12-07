@@ -7,7 +7,7 @@ const DRAW = ['agreed', 'repetition', 'stalemate', 'insufficient', '50move', 'ti
 const score = (r) => (WIN.includes(r) ? 1 : DRAW.includes(r) ? 0.5 : 0);
 const outcome = (r) => (WIN.includes(r) ? 'w' : DRAW.includes(r) ? 'd' : 'l');
 
-function openingName(g) {
+export function openingName(g) {
   const m = (g.pgn || '').match(/\[ECOUrl "[^"]*\/openings\/([^"]+)"\]/);
   if (!m) return tr('s.unknown');
   const parts = m[1].split('-');

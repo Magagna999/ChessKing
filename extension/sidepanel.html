@@ -21,6 +21,7 @@
   <nav class="tabs" role="tablist">
     <button class="tab active" data-tab="game" role="tab"><span data-icon="chart"></span><span data-i18n="h.tabGame">Analisi partita</span></button>
     <button class="tab" data-tab="scout" role="tab"><span data-icon="target"></span><span data-i18n="h.tabOpp">Avversario</span></button>
+    <button class="tab" data-tab="progress" role="tab"><span data-icon="trend"></span><span data-i18n="h.tabProg">Progressi</span></button>
   </nav>
 </header>
 
@@ -102,6 +103,15 @@
       <p data-i18n="h.scoutP">Profilo, rating, aperture preferite, punti deboli e consigli per prepararti, dai dati pubblici di chess.com.</p>
     </div>
     <div id="scout-out"></div>
+  </section>
+
+  <section id="tab-progress" hidden>
+    <div id="prog-empty" class="empty">
+      <svg viewBox="0 0 120 120" aria-hidden="true"><rect x="14" y="14" width="92" height="92" rx="14" fill="var(--surface-2)"/><path d="M26 86l22-24 18 12 28-40" fill="none" stroke="var(--accent)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="94" cy="34" r="6" fill="var(--accent)"/></svg>
+      <h2 data-i18n="pr.emptyT">I tuoi progressi nel tempo</h2>
+      <p data-i18n="pr.emptyP"></p>
+    </div>
+    <div id="prog-out"></div>
   </section>
 
   <details class="diag"><summary><span data-icon="info"></span><span data-i18n="h.diag">Diagnostica</span></summary>

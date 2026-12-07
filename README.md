@@ -71,3 +71,7 @@ chess.com e porta al ban. Lo scouting dell'avversario usa solo dati pubblici.
 ## Lingue
 
 L'interfaccia è disponibile in **italiano** e **inglese**. All'avvio il pannello usa la lingua del browser (italiano → IT, altrimenti EN); il selettore IT/EN in alto a destra permette di cambiarla e la scelta viene ricordata. I testi stanno in `extension/locales.js`; `tests/i18n.test.mjs` verifica che ogni chiave esista in entrambe le lingue con gli stessi segnaposto. La diagnostica resta in italiano.
+
+## Progressi
+
+Ogni partita analizzata (con il tuo username impostato) viene salvata in locale come record compatto. La scheda **Progressi** mostra precisione media e andamento, la fase in cui perdi più punti (apertura/mediogioco/finale), errori ogni 100 mosse, risultati per colore e ritmo e le aperture da sistemare. Nessun dato lascia il browser; il pulsante "Azzera statistiche" cancella tutto.
