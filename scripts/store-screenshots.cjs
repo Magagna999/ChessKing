@@ -27,7 +27,7 @@ const REVIEW = { ...mk(1, false), pgn: PGN, white: { username: 'Giulia', rating:
 games.unshift(REVIEW);
 
 const CAP = (t, s) => `<div style="position:fixed;left:60px;top:300px;width:560px;font:700 44px/1.15 system-ui;color:#fff">${t}<div style="font:400 22px/1.4 system-ui;color:#b8bcf0;margin-top:18px">${s}</div></div>`;
-const BG = 'html{background:radial-gradient(circle at 20% 30%,#3b2f8f,#0e1030 60%)!important}body{max-width:440px;margin:0 60px 0 auto!important;background:var(--bg);box-shadow:0 0 60px #000a;min-height:100vh}';
+const BG = 'html{background:radial-gradient(circle at 20% 30%,#3b2f8f,#0e1030 60%)!important}body{max-width:440px;margin:0 60px 0 auto!important;background:var(--bg);box-shadow:0 0 60px #000a;min-height:100vh}.tabbar{left:auto!important;right:72px!important;width:416px!important}';
 
 (async () => {
   const ctx = await chromium.launchPersistentContext('/tmp/cks-profile', { headless: false, viewport: { width: 1280, height: 800 }, locale: process.env.LOC || 'it-IT',
