@@ -99,7 +99,7 @@ Struttura di `extension/`:
 | `watcher.js` | avvio automatico a fine partita (timer iniettabili) |
 | `chesscom.js` | client delle API pubbliche (throttling, cache, errori) |
 | `engine.js`, `engine/`, `lib/`, `pieces/` | wrapper UCI, Stockfish WASM, chess.js, pezzi SVG |
-| `i18n.js`, `locales.js` | traduzioni it/en (test sulle chiavi) |
+| `i18n.js`, `locales/*.js` | traduzioni, un file per lingua (test sulle chiavi) |
 | `diagnostics.js`, `content.js`, `background.js` | diagnostica, script di pagina, pannello laterale |
 
 I test end-to-end (`tests/e2e/`) coprono: tutte le schede in italiano/inglese e tema chiaro/scuro, errore dell'API, analisi completa con export di PGN e immagine, scouting, allenamento da tastiera, progressi e protezione da HTML iniettato nei dati di chess.com.

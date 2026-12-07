@@ -1,8 +1,8 @@
 // Localizzazione minima: t(key, vars) con segnaposto {nome}. Lingua predefinita: italiano
 // (i moduli puri e i test lavorano in italiano finché il pannello non chiama setLang).
-import { IT, EN } from './locales.js';
+import { IT, LANGS } from './locales/index.js';
 
-export const LANGS = { it: IT, en: EN };
+export { LANGS };
 let lang = 'it';
 
 export function setLang(l) { lang = LANGS[l] ? l : 'it'; }
