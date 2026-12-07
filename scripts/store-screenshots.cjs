@@ -47,11 +47,13 @@ const BG = 'html{background:radial-gradient(circle at 20% 30%,#3b2f8f,#0e1030 60
   const shot = (n) => page.screenshot({ path: path.join(process.env.OUT || outDir, n) });
 
   await open();
+  if (process.env.FULL) { await page.waitForSelector('#engine-sel:not([hidden])'); await page.selectOption('#engine-kind', 'full'); }
   await page.fill('#me', 'Giulia'); await page.dispatchEvent('#me', 'change');
   await page.click('#btn-refresh'); await page.waitForSelector('#game-list li');
   await page.click('#game-list li:nth-child(1)');
   await page.waitForFunction(() => document.getElementById('bar').style.width === '100%', null, { timeout: 120000 });
   await page.locator('#moves .mv').nth(10).click();
+  if (process.env.DEBUG_DEPTH) console.log('DEPTH', (await page.innerText('#best')).replace(/\n+/g, ' | '));
   await page.evaluate(() => { document.getElementById('graph').scrollIntoView({ block: 'start' }); window.scrollBy(0, -150); });
   await cap('Le mosse migliori, in ordine', 'Analisi con Stockfish 19 sulle tue partite finite: frecce, valutazione e varianti.');
   await shot('1-analisi.png');

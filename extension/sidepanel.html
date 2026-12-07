@@ -35,6 +35,9 @@
         <select id="speed"><option value="250" data-i18n="h.fast">Veloce</option><option value="450" selected data-i18n="h.normal">Normale</option><option value="1000" data-i18n="h.deep">Profonda</option></select>
       </label>
     </div>
+    <label class="select" id="engine-sel" hidden title="Stockfish completo: analisi più forte ma più lenta e più memoria" data-i18n-title="h.engineT"><span data-i18n="h.engine">Motore</span>
+      <select id="engine-kind"><option value="lite" data-i18n="h.engLite">Lite (veloce)</option><option value="full" data-i18n="h.engFull">Completo (più forte)</option></select>
+    </label>
     <label class="switch" title="Quando la partita aperta termina, l'analisi parte da sola" data-i18n-title="h.autoT">
       <input type="checkbox" id="auto" checked><span class="sw"></span><span class="swl" data-i18n="h.auto">Analisi automatica a fine partita</span>
     </label>

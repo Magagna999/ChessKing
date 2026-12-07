@@ -3,6 +3,7 @@ export class Engine {
   constructor(full = false) {
     // Stockfish 19 (WASM, thread singolo, rete NNUE integrata). Di serie: versione "lite" (~2 MB).
     // Per la versione "full" (più forte, ~99 MB) copia stockfish-19-single.js/.wasm in engine/ e passa full=true.
+    this.full = !!full;
     this.w = new Worker(chrome.runtime.getURL(full ? 'engine/stockfish-19-single.js' : 'engine/stockfish-19-lite-single.js'));
     this.listeners = new Set();
     this.w.onmessage = (e) => this.listeners.forEach((l) => l(String(e.data)));
@@ -18,7 +19,7 @@ export class Engine {
   async _init() {
     this.send('uci');
     await this._wait((l) => (l === 'uciok' ? true : undefined));
-    this.send('setoption name Hash value 64');
+    this.send(`setoption name Hash value ${this.full ? 128 : 64}`);
     this.send('setoption name MultiPV value 3');
     this.send('isready');
     await this._wait((l) => (l === 'readyok' ? true : undefined));

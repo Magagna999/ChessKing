@@ -281,6 +281,10 @@ export const IT = {
   'li.btn': 'Apri su Lichess',
   'li.msg': 'PGN annotato copiato: nella pagina di Lichess incollalo e premi “Importa”.',
   'li.fail': 'Non riesco a copiare il PGN: usa “Esporta PGN annotato” e caricalo su Lichess.',
+  'h.engine': 'Motore',
+  'h.engLite': 'Lite (veloce)',
+  'h.engFull': 'Completo (più forte)',
+  'h.engineT': 'Stockfish completo: analisi più forte ma più lenta e più memoria',
 };
 
 export const EN = {
@@ -561,4 +565,8 @@ export const EN = {
   'li.btn': 'Open on Lichess',
   'li.msg': 'Annotated PGN copied: paste it on the Lichess page and press “Import”.',
   'li.fail': 'Couldn’t copy the PGN: use “Export annotated PGN” and upload it to Lichess.',
+  'h.engine': 'Engine',
+  'h.engLite': 'Lite (fast)',
+  'h.engFull': 'Full (stronger)',
+  'h.engineT': 'Full Stockfish: stronger but slower analysis and more memory',
 };

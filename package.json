@@ -4,7 +4,9 @@
   "type": "module",
   "scripts": {
     "test": "node --test tests/*.test.mjs",
-    "pack": "bash scripts/pack.sh"
+    "pack": "bash scripts/pack.sh",
+    "fetch-engine": "bash scripts/fetch-full-engine.sh",
+    "pack:full": "bash scripts/pack-full.sh"
   },
   "license": "GPL-3.0-or-later"
 }

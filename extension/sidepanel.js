@@ -59,6 +59,15 @@ async function pageInfo() {
   try { return await chrome.tabs.sendMessage(tab.id, { type: 'getPageInfo' }); } catch { return { url: tab.url, players: [] }; }
 }
 const me = () => $('me').value.trim();
+// Motore completo: disponibile solo nella build "full" (i file pesanti non sono nel pacchetto dello store).
+const useFull = () => !$('engine-sel').hidden && $('engine-kind').value === 'full';
+fetch(chrome.runtime.getURL('engine/stockfish-19-single.wasm'), { method: 'HEAD' }).then(async (r) => {
+  if (!r.ok) return;
+  $('engine-sel').hidden = false;
+  const { engine: k } = await chrome.storage.local.get('engine');
+  if (k === 'full') $('engine-kind').value = 'full';
+}).catch(() => {});
+$('engine-kind').addEventListener('change', () => chrome.storage.local.set({ engine: $('engine-kind').value }));
 
 // ---------- Elenco partite ----------
 let games = [], engine = null, run = 0, R = null;
@@ -122,7 +131,7 @@ const classify = (i) => classifyImpl(R, i);
 async function analyzeGame(g) {
   const my = ++run;
   if (engine) engine.destroy();
-  engine = new Engine();
+  engine = new Engine(useFull());
   const chess = new Chess();
   try { chess.loadPgn(g.pgn); } catch (e) { setStatus($('game-status'), t('p.badPgn'), true); return; }
   const hist = chess.history({ verbose: true });
@@ -141,7 +150,7 @@ async function analyzeGame(g) {
   render();
 
   const movetime = +$('speed').value;
-  const ckey = `an:${gameIdOf(g) || g.url}:${movetime}:v2`;
+  const ckey = `an:${gameIdOf(g) || g.url}:${movetime}:v2${useFull() ? 'f' : ''}`;
   const cached = (await chrome.storage.local.get(ckey))[ckey];
   R.finalMate = finalMate; R.finalTurn = rep.turn();
   if (cached && cached.length === fens.length) {

@@ -65,7 +65,7 @@ chess.com e porta al ban. Lo scouting dell'avversario usa solo dati pubblici.
 
 ## Note tecniche
 - Stockfish 19 (WASM, thread singolo, rete NNUE integrata, versione *lite* ~2 MB) e chess.js sono inclusi in `extension/engine` e `extension/lib` (licenze GPL / BSD nelle cartelle).
-- Per usare la versione *full* (più forte, ~99 MB): scarica `stockfish-19-single.js` e `.wasm` dal pacchetto npm `stockfish`, mettili in `extension/engine/` e crea `new Engine(true)` in `sidepanel.js`.
+- **Motore completo (opzionale)**: Stockfish 19 *full* (~95 MB) è più forte ma più lento e pesante. Non è incluso nel pacchetto dello store. Per usarlo: `npm run fetch-engine` (scarica i file dal pacchetto npm `stockfish` in `extension/engine/`, ignorati da git), poi carica la cartella `extension/` come estensione non pacchettizzata oppure crea lo zip con `npm run pack:full`. Nel pannello compare il menu **Motore** (Lite / Completo). A parità di tempo il completo raggiunge una profondità minore ma valuta meglio: conviene con velocità “Profonda”.
 - I dati dello scouting si basano sulle ultime ~300 partite degli ultimi 3 mesi: con campioni piccoli le tendenze sono indicative.
 
 ## Lingue
