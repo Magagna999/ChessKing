@@ -22,6 +22,9 @@
 <main>
   <section id="tab-game">
     <p class="note">Il motore Stockfish analizza solo partite <b>già terminate</b> (fair play: nessun aiuto durante una partita in corso).</p>
+    <label class="inline">Velocità analisi
+      <select id="speed"><option value="250">Veloce</option><option value="450" selected>Normale</option><option value="1000">Profonda</option></select>
+    </label>
     <div class="row">
       <button id="btn-current">Analizza partita aperta</button>
       <button id="btn-refresh">Le mie ultime partite</button>
@@ -44,6 +47,7 @@
         <button id="prev">◀</button><button id="next">▶</button>
         <span id="ply-label"></span>
       </div>
+      <div id="moves" class="moves"></div>
       <h3>Mosse migliori in questa posizione</h3>
       <ol id="best" class="best"></ol>
       <h3>Errori principali</h3>

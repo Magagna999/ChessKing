@@ -1,6 +1,7 @@
 import { Chess } from './lib/chess.js';
 import { Engine } from './engine.js';
 import { recentGames, gameIdOf, scout } from './chesscom.js';
+import { winPct, evalWhite as evalWhiteImpl, classify as classifyImpl, accuracy } from './analysis.js';
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -12,7 +13,8 @@ document.querySelectorAll('.tab').forEach((b) => b.addEventListener('click', () 
   $('tab-game').hidden = b.dataset.tab !== 'game';
   $('tab-scout').hidden = b.dataset.tab !== 'scout';
 }));
-chrome.storage.local.get('me').then(({ me }) => { if (me) $('me').value = me; });
+chrome.storage.local.get(['me', 'speed']).then(({ me, speed }) => { if (me) $('me').value = me; if (speed) $('speed').value = speed; });
+$('speed').addEventListener('change', () => chrome.storage.local.set({ speed: $('speed').value }));
 $('me').addEventListener('change', () => chrome.storage.local.set({ me: $('me').value.trim() }));
 
 async function pageInfo() {
@@ -57,7 +59,16 @@ $('btn-current').addEventListener('click', async () => {
   analyzeGame(g);
 });
 
-const winPct = (cp) => 50 + 50 * (2 / (1 + Math.exp(-0.00368208 * cp)) - 1);
+
+async function saveCache(key, an) {
+  try {
+    const { 'an:index': idx = [] } = await chrome.storage.local.get('an:index');
+    const next = [key, ...idx.filter((k) => k !== key)];
+    const drop = next.splice(15);
+    if (drop.length) await chrome.storage.local.remove(drop);
+    await chrome.storage.local.set({ [key]: an, 'an:index': next });
+  } catch { /* quota */ }
+}
 
 async function analyzeGame(g) {
   const my = ++run;
@@ -78,61 +89,59 @@ async function analyzeGame(g) {
   $('acc').textContent = ''; $('best').innerHTML = ''; $('mistakes').innerHTML = '';
   render();
 
-  for (let i = 0; i < fens.length; i++) {
+  const movetime = +$('speed').value;
+  const ckey = `an:${gameIdOf(g) || g.url}:${movetime}`;
+  const cached = (await chrome.storage.local.get(ckey))[ckey];
+  if (cached && cached.length === fens.length) {
+    R.an = cached;
+    $('bar').style.width = '100%'; $('game-status').textContent = 'Analisi salvata (cache).';
+  } else {
+    for (let i = 0; i < fens.length; i++) {
+      if (my !== run) return;
+      const isLast = i === fens.length - 1;
+      if (isLast && finalOver) { R.an[i] = null; }
+      else R.an[i] = await engine.analyze(fens[i], movetime);
+      $('bar').style.width = Math.round(((i + 1) / fens.length) * 100) + '%';
+      if (i === R.cur || i % 4 === 0) { drawGraph(); showBest(); }
+    }
     if (my !== run) return;
-    const isLast = i === fens.length - 1;
-    if (isLast && finalOver) { R.an[i] = null; }
-    else R.an[i] = await engine.analyze(fens[i], 450);
-    $('bar').style.width = Math.round(((i + 1) / fens.length) * 100) + '%';
-    if (i === R.cur || i % 4 === 0) { drawGraph(); showBest(); }
+    saveCache(ckey, R.an);
   }
   if (my !== run) return;
   R.finalMate = finalMate; R.finalTurn = rep.turn();
   summarize(); drawGraph(); showBest();
 }
 
-// cp dal punto di vista del bianco per la posizione i
-function evalWhite(i) {
-  const a = R.an[i];
-  const turn = R.fens[i].split(' ')[1];
-  if (!a) { // posizione terminale
-    if (i === R.fens.length - 1 && R.finalMate) return turn === 'w' ? -10000 : 10000;
-    return 0;
-  }
-  if (!a.length) return 0;
-  return turn === 'w' ? a[0].cp : -a[0].cp;
-}
-
-const CLS = [[2, 'best', 'Ottima'], [5, 'good', 'Buona'], [10, 'inacc', 'Imprecisione'], [20, 'mistake', 'Errore'], [101, 'blunder', 'Svista']];
-function classify(i) { // mossa i (da fens[i] a fens[i+1])
-  const a = R.an[i], b = R.an[i + 1];
-  if (!a || !a.length || b === undefined) return null;
-  const turn = R.fens[i].split(' ')[1];
-  const sign = turn === 'w' ? 1 : -1;
-  const before = winPct(a[0].cp);
-  const after = winPct(sign * evalWhite(i + 1));
-  const loss = Math.max(0, before - after);
-  const played = R.hist[i];
-  const uci = played.from + played.to + (played.promotion || '');
-  const isTop = a[0].pv[0] === uci;
-  const c = isTop ? CLS[0] : CLS.find((x) => loss <= x[0]);
-  return { loss, acc: Math.max(0, Math.min(100, 103.1668 * Math.exp(-0.04354 * loss) - 3.1669)), cls: c[1], label: isTop ? 'Migliore' : c[2], isTop };
-}
+const evalWhite = (i) => evalWhiteImpl(R, i);
+const classify = (i) => classifyImpl(R, i);
 
 function summarize() {
-  const mine = { w: [], b: [] };
   R.cl = R.hist.map((_, i) => classify(i));
-  R.cl.forEach((c, i) => { if (c) mine[i % 2 === 0 ? 'w' : 'b'].push(c.acc); });
-  const avg = (a) => (a.length ? Math.round(a.reduce((x, y) => x + y, 0) / a.length) : '–');
-  $('acc').innerHTML = `Precisione: ⬜ <b>${avg(mine.w)}%</b> · ⬛ <b>${avg(mine.b)}%</b>`;
+  const ac = accuracy(R, R.cl);
+  $('acc').innerHTML = `Precisione: ⬜ <b>${ac.w ?? '–'}%</b> · ⬛ <b>${ac.b ?? '–'}%</b>`;
+  renderMoves();
   const ul = $('mistakes'); ul.innerHTML = '';
-  R.cl.map((c, i) => ({ c, i })).filter((x) => x.c && (x.c.cls === 'blunder' || x.c.cls === 'mistake'))
+  R.cl.map((c, i) => ({ c, i })).filter((x) => x.c && (x.c.cls === 'blunder' || x.c.cls === 'mistake' || x.c.missedMate))
     .sort((a, b) => b.c.loss - a.c.loss).slice(0, 8).forEach(({ c, i }) => {
       const li = document.createElement('li');
-      li.innerHTML = `${Math.floor(i / 2) + 1}${i % 2 ? '...' : '.'} <b>${esc(R.sans[i])}</b> <span class="tag t-${c.cls}">${c.label}</span> −${c.loss.toFixed(0)}% · migliore: <b>${esc(sanOf(i, R.an[i][0].pv[0]))}</b>`;
+      li.innerHTML = `${Math.floor(i / 2) + 1}${i % 2 ? '...' : '.'} <b>${esc(R.sans[i])}</b> <span class="tag t-${c.cls}">${c.label}</span>${c.missedMate ? ' <span class="tag t-blunder">matto mancato</span>' : ''} −${c.loss.toFixed(0)}% · migliore: <b>${esc(sanOf(i, R.an[i][0].pv[0]))}</b>`;
       li.addEventListener('click', () => { R.cur = i; render(); });
       ul.appendChild(li);
     });
+}
+
+function renderMoves() {
+  const box = $('moves'); box.innerHTML = '';
+  R.sans.forEach((san, i) => {
+    if (i % 2 === 0) { const n = document.createElement('span'); n.className = 'mn'; n.textContent = `${i / 2 + 1}.`; box.appendChild(n); }
+    const c = R.cl ? R.cl[i] : null;
+    const b = document.createElement('button');
+    b.className = 'mv' + (c ? ' c-' + c.cls : '') + (R.cur === i + 1 ? ' on' : '');
+    b.textContent = san + (c && c.missedMate ? ' ⚠' : '');
+    b.title = c ? `${c.label}${c.missedMate ? ' – matto mancato' : ''}` : '';
+    b.addEventListener('click', () => { R.cur = i + 1; render(); });
+    box.appendChild(b);
+  });
 }
 
 function sanOf(i, uci, pvIdx = 0, pv) {
@@ -227,6 +236,7 @@ function render() {
   $('ply-label').textContent = i === 0 ? 'Posizione iniziale' : `${Math.ceil(i / 2)}${i % 2 ? '.' : '...'} ${R.sans[i - 1]}`;
   $('pos-info').innerHTML = (pcl ? `<span class="tag t-${pcl.cls}">${pcl.label}</span>${pcl.isTop ? '' : ` (−${pcl.loss.toFixed(0)}%)`} · ` : '') +
     `Valutazione: <b>${R.an[i] !== undefined ? (R.an[i] && R.an[i].length ? fmt(R.an[i][0], c.turn()) : '0.00') : '…'}</b>`;
+  if (R.cl) renderMoves();
   showBest();
 }
 $('prev').addEventListener('click', () => { if (R && R.cur > 0) { R.cur--; render(); } });
@@ -276,6 +286,13 @@ function renderScout(r) {
   const opens = (l) => l.length ? l.map((o) => `<div>${esc(o.name)} <span class="ev">· ${o.n} partite · ${pct(o.pct)}</span>${wdl(o)}</div>`).join('') : '<span class="ev">dati insufficienti</span>';
   const form = r.form.map((x) => ({ w: '🟢', d: '⚪', l: '🔴' }[x])).join('');
   const tcRows = r.timeClasses.map((t) => kv(t.k, `${t.n} partite · ${pct(t.pct)} · rating medio ${Math.round(t.avgMe)}`)).join('');
+  const rp = r.repertoire || { whiteFirst: [], linesWhite: [], linesBlack: [], blackVs: {} };
+  const row = (e, label) => `<div class="line"><span>${esc(label)}</span><span class="ev">${e.n}× · ${pct(e.share)} · punteggio ${pct(e.pct)}</span></div>`;
+  const repCard = (rp.whiteFirst.length || Object.keys(rp.blackVs).length) ? `
+  <div class="card"><h4>Repertorio – prima mossa col bianco</h4>${rp.whiteFirst.map((e) => row(e, '1.' + e.key)).join('')}</div>
+  ${Object.entries(rp.blackVs).map(([f, arr]) => `<div class="card"><h4>Col nero contro 1.${esc(f)}</h4>${arr.map((e) => row(e, '1...' + e.key)).join('')}</div>`).join('')}
+  <div class="card"><h4>Linee più giocate (bianco)</h4>${rp.linesWhite.map((e) => row(e, e.key)).join('') || '<span class="ev">dati insufficienti</span>'}</div>
+  <div class="card"><h4>Linee più giocate (nero)</h4>${rp.linesBlack.map((e) => row(e, e.key)).join('') || '<span class="ev">dati insufficienti</span>'}</div>` : '';
   const how = (o) => Object.entries(o).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${v}`).join(' · ') || '–';
   const o = r.overall, deg = (o.w / Math.max(1, o.n)) * 360, deg2 = deg + (o.d / Math.max(1, o.n)) * 360;
   const tiles = `<div class="tiles">
@@ -303,5 +320,6 @@ function renderScout(r) {
   <div class="card"><h4>Aperture – col bianco</h4>${opens(r.openingsWhite)}</div>
   <div class="card"><h4>Aperture – col nero</h4>${opens(r.openingsBlack)}</div>
   <div class="card"><h4>Come vince / perde</h4>${kv('Vince per', '')}<div class="ev">${esc(how(r.winHow))}</div>${kv('Perde per', '')}<div class="ev">${esc(how(r.lossHow))}</div></div>
+  ${repCard}
   <div class="card"><h4>Riepilogo e consigli</h4><ul class="tips">${r.tips.map((t) => `<li>${esc(t)}</li>`).join('') || '<li>Nessuna tendenza rilevante.</li>'}</ul></div>`;
 }

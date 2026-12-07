@@ -8,6 +8,16 @@ Estensione (Manifest V3, pannello laterale) con due funzioni:
 2. **Scouting avversario** dalle API pubbliche di chess.com: profilo, rating, forma recente, aperture preferite
    (e relativo punteggio) con bianco e nero, ritmi di gioco, come vince/perde e consigli automatici.
 
+Altre funzioni: lista mosse cliccabile e colorata, segnalazione dei **matti mancati**, cache delle analisi (le partite già
+analizzate si riaprono subito), velocità di analisi regolabile e **repertorio dell'avversario** (prima mossa, risposte a
+1.e4/1.d4 e linee più giocate, con frequenza e punteggio).
+
+## Sviluppo e test
+```bash
+npm test   # test automatici (Node ≥ 20) sulla logica di scouting e di valutazione delle mosse
+```
+La logica pura sta in `extension/scouting.js` e `extension/analysis.js`; l'interfaccia in `extension/sidepanel.*`.
+
 ## Fair play
 L'analisi con motore è volutamente limitata alle **partite già terminate** (vengono lette dall'archivio pubblico
 di chess.com): durante una partita in corso contro un umano l'aiuto di un engine è vietato dal regolamento
