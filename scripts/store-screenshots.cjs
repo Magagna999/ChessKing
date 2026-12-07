@@ -82,7 +82,7 @@ const BG = 'html{background:radial-gradient(circle at 20% 30%,#3b2f8f,#0e1030 60
   await page.evaluate(async () => {
     const ops = ['Italian Game', 'Sicilian Defense', 'French Defense', 'Queens Gambit'];
     const accs = [64, 61, 70, 66, 72, 69, 75, 71, 78, 74, 80];
-    const recs = accs.map((a, i) => ({ id: 'demo' + i, me: 'giulia', t: 1760000000 + i * 86400, white: i % 2 === 0, tc: i % 3 ? 'blitz' : 'rapid', opp: 'x', score: a > 68 ? 1 : i % 4 === 0 ? 0.5 : 0, result: 'win', acc: a, moves: 32, opening: ops[i % 4],
+    const recs = accs.map((a, i) => ({ id: 'demo' + i, me: 'giulia', t: 1760000000 + i * 86400, white: i % 2 === 0, tc: i % 3 ? 'blitz' : 'rapid', opp: 'x', score: a > 68 ? 1 : i % 4 === 0 ? 0.5 : 0, result: 'win', acc: a, moves: 32, opening: ops[i % 4], eg: i % 3 === 2 ? null : { type: i % 2 ? 'rook' : 'pawn', ply: 60, loss: 2.5 + (i % 4), n: 12 },
       ph: { opening: 1.2 + (i % 3) * 0.3, middle: 5.5 - i * 0.2, end: 3 + (i % 2) }, k: { blunder: i % 3 === 0 ? 1 : 0, mistake: 1 + (i % 2), inacc: 2, brill: i % 5 === 0 ? 1 : 0 } }));
     const { 'st:records': old = [] } = await chrome.storage.local.get('st:records');
     await chrome.storage.local.set({ 'st:records': [...old, ...recs] });
@@ -93,5 +93,6 @@ const BG = 'html{background:radial-gradient(circle at 20% 30%,#3b2f8f,#0e1030 60
   await cap('Misura i tuoi progressi', 'Precisione nel tempo, fase in cui perdi più punti e aperture da sistemare.');
   await page.waitForTimeout(1200);
   await shot('5-progressi.png');
+  if (process.env.DEBUG_TXT) console.log((await page.innerText('#prog-out')).replace(/\n+/g, ' | '));
   await ctx.close();
 })().catch((e) => { console.error(e); process.exit(1); });

@@ -134,7 +134,7 @@ async function analyzeGame(g) {
   const white = g.white.username.toLowerCase() === me().toLowerCase();
   R = { g, fens, sans, hist, an: [], cur: 0, white };
   $('game-empty').hidden = true; $('game-list').hidden = true;
-  $('review').hidden = false; setStatus($('game-status'), ''); $('btn-pgn').disabled = true; $('btn-share').disabled = true;
+  $('review').hidden = false; setStatus($('game-status'), ''); $('btn-pgn').disabled = true; $('btn-share').disabled = true; $('btn-lichess').disabled = true;
   $('progress').classList.remove('done'); $('bar').style.width = '0%'; $('prog-label').textContent = t('p.running');
   renderHead(); $('acc').innerHTML = ''; $('best').innerHTML = ''; $('mistakes').innerHTML = ''; $('brilliants').innerHTML = '';
   $('review').scrollIntoView({ block: 'start' });
@@ -206,6 +206,14 @@ $('btn-share').addEventListener('click', async () => {
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 5000);
 });
+$('btn-lichess').addEventListener('click', async () => {
+  if (!R || !R.cl) return;
+  try {
+    await navigator.clipboard.writeText(annotatedPgn(R, R.cl, R.g.pgn, (i, u) => sanOf(i, u)));
+    setStatus($('game-status'), t('li.msg'));
+  } catch { setStatus($('game-status'), t('li.fail'), true); }
+  chrome.tabs.create({ url: 'https://lichess.org/paste' });
+});
 $('btn-back').addEventListener('click', backToList);
 $('btn-pgn').addEventListener('click', () => {
   if (!R || !R.cl) return;
@@ -269,7 +277,7 @@ function summarize() {
   };
   const box = (name, c, v, par) => `<div class="accbox">${ring(v, { size: 60 })}<div><small><span class="dot ${c}"></span>${esc(name)}</small><div class="chips">${counts(par)}</div></div></div>`;
   $('acc').innerHTML = box(R.g.white.username, 'w', ac.w, 0) + box(R.g.black.username, 'b', ac.b, 1);
-  $('btn-pgn').disabled = false; $('btn-share').disabled = false;
+  $('btn-pgn').disabled = false; $('btn-share').disabled = false; $('btn-lichess').disabled = false;
   renderTime();
 
   const br = R.cl.map((c, i) => ({ c, i })).filter((x) => x.c && x.c.tactic && x.c.tactic.type === 'brilliant');
@@ -591,8 +599,10 @@ async function renderProgress() {
   const errs = `<div class="card"><h4>${icon('alert', 14)}${t('pr.errH')}</h4><div class="chips">${['blunder', 'mistake', 'inacc', 'brill'].map((x) => `<span class="chipc"><i style="background:var(--c-${x})"></i>${t('pr.e.' + x)} <b>${s.per100[x]}</b></span>`).join('')}</div></div>`;
   const line = (label, x) => `<div class="orow"><div class="t"><b>${esc(label)}</b><span class="ev">${t('pr.lineAcc', { n: x.n, a: Math.round(x.acc), p: pct(x.pct) })}</span></div>${scoreBar(x.pct)}</div>`;
   const split = `<div class="card"><h4>${icon('swords', 14)}${t('pr.splitH')}</h4>${s.byColor.map((x) => line(t(x.key === 'w' ? 'p.white' : 'p.black'), x)).join('')}${s.byTc.map((x) => line(TC_LABEL[x.key] || x.key, x)).join('')}</div>`;
+  const egW = s.endgames.filter((x) => x.n >= 2).sort((a, b) => b.loss - a.loss)[0];
+  const ends = s.endgames.length ? `<div class="card"><h4>${icon('crown', 14)}${t('pr.endH')}</h4>${s.endgames.map((x) => `<div class="orow"><div class="t"><b>${t('eg.' + x.type)}</b><span class="ev">${t('pr.endLine', { n: x.n, l: x.loss.toFixed(1), p: pct(x.pct) })}</span></div>${scoreBar(x.pct)}</div>`).join('')}${egW ? `<p class="trend down">${esc(t('pr.endTip', { e: t('eg.' + egW.type) }))}</p>` : ''}</div>` : '';
   const opens = `<div class="card"><h4>${icon('book', 14)}${t('pr.openH')}</h4>${s.weakOpenings.length ? s.weakOpenings.map((x) => line(x.key, x)).join('') : `<span class="ev">${t('pr.openNone')}</span>`}</div>`;
-  out.innerHTML = hero + chart + phases + errs + split + opens + `<button id="btn-reset" class="link">${icon('refresh', 14)}<span>${t('pr.reset')}</span></button>`;
+  out.innerHTML = hero + chart + phases + errs + split + ends + opens + `<button id="btn-reset" class="link">${icon('refresh', 14)}<span>${t('pr.reset')}</span></button>`;
   $('btn-reset').addEventListener('click', async () => { if (confirm(t('pr.resetAsk'))) { await chrome.storage.local.remove('st:records'); renderProgress(); } });
 }
 

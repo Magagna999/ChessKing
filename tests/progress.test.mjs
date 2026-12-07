@@ -35,3 +35,17 @@ test('summarizeProgress: vuoto, andamento, fase peggiore, aperture', () => {
   assert.equal(s.weakOpenings[0].key, 'Sicilian Defense');
   assert.equal(s.byColor.length, 2);
 });
+
+test('finali: tipo, perdita media e aggregazione', () => {
+  const mid = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w';
+  const fens = Array.from({ length: 50 }, (_, i) => (i < 30 ? mid : '3r4/5pk1/8/8/8/8/5PK1/3R4 w'));
+  const R = { ...mkR(true), fens };
+  const losses = Array.from({ length: 49 }, (_, i) => (i >= 30 && i % 2 === 0 ? 8 : 0));
+  const r = gameRecord(R, cl(losses), 'e1');
+  assert.equal(r.eg.type, 'rook');
+  assert.equal(r.eg.ply, 30);
+  assert.equal(r.eg.loss, 8);
+  const s = summarizeProgress([{ ...r, t: 1 }, { ...r, id: 'e2', t: 2 }]);
+  assert.equal(s.endgames[0].type, 'rook');
+  assert.equal(s.endgames[0].n, 2);
+});

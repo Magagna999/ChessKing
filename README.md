@@ -87,3 +87,8 @@ Nella scheda **Avversario**, dopo lo scouting, un card propone cosa giocare: con
 ## Immagine da condividere
 
 Nella revisione di una partita, il pulsante **Immagine da condividere** genera un PNG 1080×1080 (esito, precisione dei due giocatori, conteggio di sviste/errori/imprecisioni/mosse brillanti, grafico della valutazione) generato interamente in locale.
+
+## Lichess e finali
+
+- **Apri su Lichess**: copia il PGN annotato negli appunti e apre la pagina di importazione di Lichess; tu incolli e premi “Importa”. Nessun dato viene inviato in automatico.
+- **Finali**: nei Progressi, il tipo di finale raggiunto in ogni partita (pedoni, torri, donne, alfieri, cavalli…) con la perdita media per mossa e il punteggio, e un avviso sul tipo che ti costa di più.

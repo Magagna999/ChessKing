@@ -25,7 +25,7 @@ test('ogni chiave usata nel codice o in HTML esiste', () => {
 test('ogni chiave del dizionario è usata (nessuna orfana)', () => {
   const dir = new URL('../extension/', import.meta.url);
   const src = readdirSync(dir).filter((f) => /\.(js|html)$/.test(f) && f !== 'locales.js').map((f) => readFileSync(new URL(f, dir), 'utf8')).join('\n');
-  const dyn = ['res.', 'a.', 'p.w', 'p.d', 'p.l', 'pr.phase.', 'pr.e.', 'pp.'];  // chiavi costruite dinamicamente
+  const dyn = ['res.', 'a.', 'p.w', 'p.d', 'p.l', 'pr.phase.', 'pr.e.', 'pp.', 'eg.'];  // chiavi costruite dinamicamente
   for (const k of Object.keys(IT)) if (!dyn.some((d) => k.startsWith(d)) && !k.startsWith('p.t') && !src.includes(`'${k}'`) && !src.includes(`"${k}"`)) assert.fail('orfana ' + k);
 });
 test('t() sostituisce i segnaposto e torna all’italiano / chiave', () => {

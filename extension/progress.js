@@ -1,6 +1,7 @@
 // Statistiche nel tempo (logica pura): un record per partita analizzata + riepilogo aggregato.
 import { accuracy } from './analysis.js';
 import { openingName } from './scouting.js';
+import { endgameStart, endgameType } from './endgame.js';
 
 export const PHASES = [['opening', 0, 20], ['middle', 20, 60], ['end', 60, Infinity]];   // in semi-mosse (ply)
 const DRAW = ['agreed', 'repetition', 'stalemate', 'insufficient', '50move', 'timevsinsufficient'];
@@ -14,9 +15,12 @@ export function gameRecord(R, cl, id) {
   const ph = { opening: [0, 0], middle: [0, 0], end: [0, 0] };       // [somma perdite, n mosse]
   const k = { brill: 0, blunder: 0, mistake: 0, inacc: 0 };
   let n = 0;
+  const egAt = endgameStart(R.fens || []);
+  const eg = egAt >= 0 ? { type: endgameType(R.fens[egAt]), ply: egAt, loss: 0, n: 0 } : null;
   cl.forEach((c, i) => {
     if (!c || i % 2 !== par) return;
     n++;
+    if (eg && i >= egAt) { eg.loss += c.loss; eg.n++; }
     const p = PHASES.find(([, a, b]) => i >= a && i < b)[0];
     ph[p][0] += c.loss; ph[p][1]++;
     if (c.tactic && c.tactic.type === 'brilliant') k.brill++;
@@ -26,10 +30,16 @@ export function gameRecord(R, cl, id) {
     id: String(id), t: R.g.end_time || 0, white: !!R.white, tc: R.g.time_class || '?',
     opp: opp.username, oppRating: opp.rating, myRating: mine.rating, score: sc(mine.result), result: mine.result,
     acc: R.white ? ac.w : ac.b, oppAcc: R.white ? ac.b : ac.w, moves: n,
+    eg: eg && eg.n ? { type: eg.type, ply: eg.ply, loss: +(eg.loss / eg.n).toFixed(2), n: eg.n } : null,
     opening: openingName(R.g), ph: Object.fromEntries(Object.entries(ph).map(([x, [s, m]]) => [x, m ? +(s / m).toFixed(2) : null])), k,
   };
 }
 
+function endgames(rs) {
+  const m = new Map();
+  rs.forEach((r) => { if (!r.eg) return; const e = m.get(r.eg.type) || { type: r.eg.type, n: 0, moves: 0, loss: 0, sc: 0 }; e.n++; e.moves += r.eg.n; e.loss += r.eg.loss * r.eg.n; e.sc += r.score; m.set(r.eg.type, e); });
+  return [...m.values()].map((e) => ({ type: e.type, n: e.n, loss: e.loss / e.moves, pct: e.sc / e.n })).sort((a, b) => b.n - a.n);
+}
 const avg = (a) => (a.length ? a.reduce((x, y) => x + y, 0) / a.length : null);
 const nn = (a) => a.filter((x) => x !== null && x !== undefined);
 
@@ -56,6 +66,6 @@ export function summarizeProgress(records, { minOpen = 3, maxOpen = 6 } = {}) {
     n: rs.length, avgAcc: avg(accs), best: Math.max(...accs), worst: Math.min(...accs), series: rs.map((r) => ({ t: r.t, acc: r.acc, score: r.score })),
     trend, phases, worstPhase: worstPhase && worstPhase[0], per100,
     byColor: group((r) => (r.white ? 'w' : 'b')), byTc: group((r) => r.tc),
-    weakOpenings: ops, score: avg(rs.map((r) => r.score)),
+    endgames: endgames(rs), weakOpenings: ops, score: avg(rs.map((r) => r.score)),
   };
 }
