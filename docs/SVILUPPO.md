@@ -97,6 +97,8 @@ Controllo di cosa serve a un repository pubblico, anche per la sicurezza:
 2. **Impronte SHA-256** del motore e di chess.js in `THIRD_PARTY_NOTICES.md`, con test (`tests/integrity.test.mjs`); i file del motore *lite* risultano identici al pacchetto npm `stockfish@19.0.1`. Lo script che scarica il motore completo ora **verifica le impronte** e si ferma se non corrispondono.
 3. **Dependabot** (npm e GitHub Actions), **CodeQL**, e **permessi minimi** (`contents: read`) nel workflow.
 4. Nessun segreto trovato nel codice e nella cronologia.
+5. **Primo esito di CodeQL** (4 segnalazioni): una era reale ma innocua (un `.replace` che sostituiva una stringa con sé stessa in `analysis.js`, rimosso); le altre tre erano in `extension/lib/chess.js`, libreria di terzi non modificata (ha un'impronta verificata da un test) e non raggiunta dall'estensione. Le cartelle `extension/lib`, `extension/engine` e `extension/pieces` sono escluse dalla scansione (`.github/codeql/codeql-config.yml`). Un aggiornamento di chess.js va fatto dal progetto originale.
+6. **Verifica finale**: 86 test veloci, 19 end-to-end, pacchetto `npm run pack` di 1,5 MB senza file di test, `.env` o mappe, motore completo escluso.
 
 Da fare dalle impostazioni di GitHub o con una decisione del titolare: protezione del ramo `main`, attivare la segnalazione privata delle vulnerabilità e la scansione dei segreti, controllare perché GitHub non riconosce la licenza, dichiarare la licenza di icona e mascotte, scegliere un nome senza «chess.com» nel titolo dello store, e decidere se cambiare l'email personale visibile nel primo commit.
 
