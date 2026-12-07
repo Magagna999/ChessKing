@@ -1,94 +1,116 @@
-# ChessKing – estensione Chrome per chess.com
+<p align="center"><img src="store/icon-1024.png" width="140" alt="ChessKing"></p>
 
-Estensione (Manifest V3, pannello laterale) con due funzioni:
+# ChessKing – analisi e scouting per chess.com
 
-1. **Analisi partita con Stockfish** (WASM, locale): valutazione di ogni posizione, le 3 mosse migliori in ordine
-   (con linea e valutazione), classificazione delle mosse (ottima / imprecisione / errore / svista), precisione
-   per colore, grafico del vantaggio ed elenco degli errori principali.
-2. **Scouting avversario** dalle API pubbliche di chess.com: profilo, rating, forma recente, aperture preferite
-   (e relativo punteggio) con bianco e nero, ritmi di gioco, come vince/perde e consigli automatici.
+Estensione Chrome (Manifest V3, pannello laterale) per **migliorare agli scacchi su chess.com**: analizza le tue partite
+**già terminate** con Stockfish, studia l'avversario dai dati pubblici, misura i tuoi progressi e ti fa allenare sui tuoi errori.
+Tutto gira nel browser, senza server né account. Interfaccia in **italiano e inglese**.
 
-Interfaccia: design system con tema chiaro/scuro automatico, icone SVG, anelli di precisione, grafico del vantaggio
-cliccabile, scacchiera con coordinate e badge di valutazione, scheletri di caricamento e stati vuoti.
+![Analisi partita](store/screenshots/1-analisi.png)
 
-**Analisi automatica a fine partita:** con il pannello aperto su una pagina di partita (e il tuo username inserito)
-l'estensione controlla l'archivio pubblico di chess.com e, appena la partita risulta terminata, avvia da sola
-l'analisi. La pagina fornisce solo un indizio ("game over") per anticipare i controlli; in ogni caso il motore parte
-solo quando la partita è nell'archivio delle partite finite. Si disattiva dall'interruttore nel pannello.
+> **Stato del progetto.** Il codice è completo e coperto da 70 test automatici; l'interfaccia è stata verificata in Chromium
+> con dati simulati. Non è ancora stato provato su chess.com reale (l'ambiente di sviluppo non ci può accedere): al primo uso
+> esegui la **Diagnostica** (vedi sotto) e segnala eventuali problemi.
 
-**Gestione del tempo** (dai tempi dei PGN): nella revisione un grafico del tempo speso per mossa con le fasi di zeitnot,
-media per mossa, mossa più lunga ed errori commessi in zeitnot; nello scouting quanto spesso l'avversario va in zeitnot e
-quanto gioca in fretta.
+## Funzioni
 
-**Analisi a tempo adattivo:** un primo passaggio veloce su tutta la partita (i risultati sono subito consultabili),
-poi un approfondimento automatico delle sole posizioni decisive (errori, svista, matti mancati, tattiche) con più tempo.
+### Scheda «Partita» – analisi con Stockfish 19 (locale, WebAssembly)
+- Le **3 mosse migliori** in ordine, con valutazione e variante, frecce sulla scacchiera e barra della valutazione.
+- **Analisi a tempo adattivo**: passaggio veloce su tutta la partita (risultati subito consultabili), poi approfondimento
+  automatico delle sole posizioni decisive (errori, sviste, matti mancati, tattiche).
+- Mosse classificate (migliore, buona, imprecisione, errore, svista), **matti mancati**, **tattiche** (pezzo in presa,
+  occasione mancata, mossa brillante), precisione per colore, grafico del vantaggio cliccabile, notazione cliccabile.
+- **Gestione del tempo** (dai tempi nel PGN): tempo speso per mossa, zeitnot, mossa più lunga, errori sotto pressione.
+- **Analisi automatica a fine partita** (disattivabile): con il pannello aperto su una partita, appena compare
+  nell'archivio pubblico delle partite finite parte l'analisi.
+- **Esporta PGN annotato** (eval, ?!/?/??, mossa migliore), **Apri su Lichess** (copia il PGN e apre la pagina di
+  importazione; incolli tu) e **Immagine da condividere** (PNG 1080×1080 con esito, precisione, errori e grafico).
+- Cache delle analisi, velocità regolabile, 4 temi di scacchiera.
 
-Altre funzioni: lista mosse cliccabile e colorata, segnalazione dei **matti mancati**, cache delle analisi (le partite già
-analizzate si riaprono subito), velocità di analisi regolabile, **export del PGN annotato** (eval, ?!/?/??, mossa migliore),
-**tattiche** (pezzo lasciato in presa, occasione mancata, mossa brillante), **scontri diretti** con te, **andamento del rating** e **repertorio dell'avversario** (prima mossa, risposte a
-1.e4/1.d4 e linee più giocate, con frequenza e punteggio).
+![Errori e tattiche](store/screenshots/2-errori.png)
 
-## Diagnostica
-In fondo al pannello c'è «Diagnostica»: controlla scheda attiva, API di chess.com, motore e archivio locale e produce un
-rapporto da copiare, utile per segnalare problemi.
+### Scheda «Avversario» – scouting dai dati pubblici
+- Profilo, rating e andamento nel tempo, forma recente, come vince e come perde, scontri diretti con te.
+- Aperture e **repertorio** (prima mossa, risposte a 1.e4/1.d4, linee più giocate con frequenza e punteggio).
+- Gestione del tempo dell'avversario (quanto va in zeitnot, quanto gioca in fretta).
+- **Piano di preparazione**: cosa giocare con il bianco (la prima mossa contro cui rende meno), cosa aspettarti con il
+  nero e il suo punto debole, consigli sul ritmo; le linee tipiche si aprono su una piccola scacchiera.
+
+![Scouting](store/screenshots/3-scouting.png)
+![Piano di preparazione](store/screenshots/6-piano.png)
+
+### Scheda «Progressi»
+Ogni partita analizzata viene salvata in locale in forma compatta. Il riepilogo mostra precisione media e andamento,
+**dove perdi più punti** (apertura / mediogioco / finale), errori ogni 100 mosse, risultati per colore e ritmo,
+**aperture da sistemare** e statistiche per **tipo di finale** (pedoni, torri, donne, alfieri, cavalli…).
+
+![Progressi](store/screenshots/5-progressi.png)
+
+### Scheda «Allenati»
+Ogni tua svista o errore diventa un **esercizio**: stessa posizione, trova la mossa giusta cliccando sulla scacchiera
+(sono accettate la migliore e le alternative quasi equivalenti). Ripasso a intervalli crescenti (1, 3, 7, 14, 30 giorni;
+subito se sbagli).
+
+## Fair play
+L'analisi con motore è volutamente limitata alle **partite già terminate** (lette dall'archivio pubblico): durante una
+partita in corso l'aiuto di un engine è vietato dal regolamento di chess.com. Lo scouting usa solo dati pubblici.
+
+## Installazione (sviluppo / uso personale)
+1. `chrome://extensions` → attiva **Modalità sviluppatore**.
+2. **Carica estensione non pacchettizzata** → seleziona la cartella `extension/`.
+3. Apri chess.com, clicca l'icona per aprire il pannello laterale e inserisci il tuo username.
+
+Requisiti: Chrome ≥ 114. Per sviluppare/testare: Node ≥ 20.
+
+## Primo test su chess.com (consigliato)
+1. Apri una **tua partita già finita** (`…/game/live/ID`) e premi **Analizza partita aperta**.
+2. Se qualcosa non funziona, in fondo al pannello apri **Diagnostica** → «Esegui diagnostica» → «Copia» e allega il
+   rapporto alla segnalazione: controlla pagina attiva, API di chess.com, archivio, avvio automatico, motore e archivio locale.
+3. Punti non verificabili in sviluppo: risposta dell'archivio delle partite, ritardo tra fine partita e comparsa
+   nell'archivio, riconoscimento «game over» nella pagina (se non scatta, il controllo lento di riserva lo compensa).
+
+## Motore completo (opzionale)
+Di serie c'è Stockfish 19 *lite* (~2 MB). La versione *full* (~95 MB) è più forte ma più lenta e pesante e **non è nel
+pacchetto dello store** (niente codice remoto). Per usarla:
+```bash
+npm run fetch-engine   # scarica i file dal pacchetto npm `stockfish` in extension/engine/ (ignorati da git)
+npm run pack:full      # zip con il motore completo (oppure carica extension/ come estensione non pacchettizzata)
+```
+Nel pannello compare il menu **Motore**. A parità di tempo il completo raggiunge una profondità minore ma valuta meglio:
+conviene con velocità «Profonda».
 
 ## Sviluppo e test
 ```bash
-npm test   # test automatici (Node ≥ 20) sulla logica di scouting e di valutazione delle mosse
+npm test                              # 70 test automatici (logica pura, Node ≥ 20)
+npm run pack                          # dist/chessking-<versione>.zip per il Chrome Web Store
+node scripts/store-screenshots.cjs    # rigenera gli screenshot 1280×800 (Playwright, dati di esempio)
 ```
-La logica pura sta in `extension/scouting.js` e `extension/analysis.js`; l'interfaccia in `extension/sidepanel.*`.
+Struttura di `extension/`:
+
+| File | Ruolo |
+|---|---|
+| `sidepanel.html/.css/.js` | interfaccia del pannello (tab, rendering, eventi) |
+| `analysis.js`, `clock.js`, `endgame.js` | valutazione mosse, tempo, finali (puri) |
+| `scouting.js`, `prep.js` | profilo avversario e piano di preparazione (puri) |
+| `progress.js`, `training.js`, `share.js` | statistiche, esercizi, immagine (parte pura testata) |
+| `watcher.js` | avvio automatico a fine partita (timer iniettabili) |
+| `chesscom.js` | client delle API pubbliche (throttling, cache, errori) |
+| `engine.js`, `engine/`, `lib/`, `pieces/` | wrapper UCI, Stockfish WASM, chess.js, pezzi SVG |
+| `i18n.js`, `locales.js` | traduzioni it/en (test sulle chiavi) |
+| `diagnostics.js`, `content.js`, `background.js` | diagnostica, script di pagina, pannello laterale |
+
+Le funzioni pure ricevono le dipendenze per parametro, quindi si testano senza browser; `tests/i18n.test.mjs` verifica che
+ogni testo esista in entrambe le lingue con gli stessi segnaposto.
+
+## Privacy
+Nessun server, nessuna analitica. Username, preferenze, cache, statistiche ed esercizi stanno solo nel
+`chrome.storage.local`; la rete è usata solo per le API pubbliche di chess.com. Dettagli in [`PRIVACY.md`](PRIVACY.md).
 
 ## Pubblicazione sul Chrome Web Store
-```bash
-npm run pack   # crea dist/chessking-<versione>.zip
-```
-Nella cartella `store/` ci sono testi della scheda e giustificazione dei permessi, in `PRIVACY.md` l'informativa
-privacy, in `THIRD_PARTY_NOTICES.md` le licenze (il progetto è GPL-3.0-or-later perché include Stockfish).
-Gli screenshot 1280×800 sono in `store/screenshots/` (rigenerabili con `node scripts/store-screenshots.cjs`, dati di esempio).
-Mancano da preparare a mano: URL pubblico dell'informativa privacy e
+Testi della scheda e giustificazione dei permessi in [`store/LISTING.md`](store/LISTING.md), icona 1024 px in
+`store/icon-1024.png`, screenshot in `store/screenshots/`. Da preparare a mano: URL pubblico dell'informativa privacy e
 account sviluppatore Chrome (una tantum).
 
-## Fair play
-L'analisi con motore è volutamente limitata alle **partite già terminate** (vengono lette dall'archivio pubblico
-di chess.com): durante una partita in corso contro un umano l'aiuto di un engine è vietato dal regolamento
-chess.com e porta al ban. Lo scouting dell'avversario usa solo dati pubblici.
-
-## Installazione
-1. `chrome://extensions` → attiva **Modalità sviluppatore**
-2. **Carica estensione non pacchettizzata** → seleziona la cartella `extension/`
-3. Apri chess.com, clicca l'icona ♚ per aprire il pannello laterale, inserisci il tuo username.
-
-## Uso
-- **Analisi partita**: «Analizza partita aperta» (pagina `…/game/live/ID` di una partita finita) oppure scegli
-  dalle ultime partite. Frecce ◀ ▶ (o tastiera) per scorrere le mosse.
-- **Avversario**: scrivi l'username (o «Rileva avversario dalla pagina») e premi «Analizza profilo».
-
-## Note tecniche
-- Stockfish 19 (WASM, thread singolo, rete NNUE integrata, versione *lite* ~2 MB) e chess.js sono inclusi in `extension/engine` e `extension/lib` (licenze GPL / BSD nelle cartelle).
-- **Motore completo (opzionale)**: Stockfish 19 *full* (~95 MB) è più forte ma più lento e pesante. Non è incluso nel pacchetto dello store. Per usarlo: `npm run fetch-engine` (scarica i file dal pacchetto npm `stockfish` in `extension/engine/`, ignorati da git), poi carica la cartella `extension/` come estensione non pacchettizzata oppure crea lo zip con `npm run pack:full`. Nel pannello compare il menu **Motore** (Lite / Completo). A parità di tempo il completo raggiunge una profondità minore ma valuta meglio: conviene con velocità “Profonda”.
-- I dati dello scouting si basano sulle ultime ~300 partite degli ultimi 3 mesi: con campioni piccoli le tendenze sono indicative.
-
-## Lingue
-
-L'interfaccia è disponibile in **italiano** e **inglese**. All'avvio il pannello usa la lingua del browser (italiano → IT, altrimenti EN); il selettore IT/EN in alto a destra permette di cambiarla e la scelta viene ricordata. I testi stanno in `extension/locales.js`; `tests/i18n.test.mjs` verifica che ogni chiave esista in entrambe le lingue con gli stessi segnaposto. La diagnostica resta in italiano.
-
-## Progressi
-
-Ogni partita analizzata (con il tuo username impostato) viene salvata in locale come record compatto. La scheda **Progressi** mostra precisione media e andamento, la fase in cui perdi più punti (apertura/mediogioco/finale), errori ogni 100 mosse, risultati per colore e ritmo e le aperture da sistemare. Nessun dato lascia il browser; il pulsante "Azzera statistiche" cancella tutto.
-
-## Allenati sui tuoi errori
-
-Dopo ogni analisi, le tue sviste ed errori diventano esercizi (posizione prima della mossa sbagliata). Nella scheda **Allenati** devi trovare la mossa giusta cliccando sulla scacchiera: sono accettate la migliore e le alternative quasi equivalenti secondo Stockfish. Le risposte esatte tornano a intervalli crescenti (1, 3, 7, 14, 30 giorni), quelle sbagliate subito. Tutto resta in locale.
-
-## Piano di preparazione
-
-Nella scheda **Avversario**, dopo lo scouting, un card propone cosa giocare: con il bianco la prima mossa (1.e4 o 1.d4) contro cui lui rende meno e la risposta che si aspetta; con il nero cosa aspettarti e il suo punto debole col bianco; più indicazioni sul ritmo (zeitnot, gioco rapido). Le linee tipiche si aprono su una piccola scacchiera.
-
-## Immagine da condividere
-
-Nella revisione di una partita, il pulsante **Immagine da condividere** genera un PNG 1080×1080 (esito, precisione dei due giocatori, conteggio di sviste/errori/imprecisioni/mosse brillanti, grafico della valutazione) generato interamente in locale.
-
-## Lichess e finali
-
-- **Apri su Lichess**: copia il PGN annotato negli appunti e apre la pagina di importazione di Lichess; tu incolli e premi “Importa”. Nessun dato viene inviato in automatico.
-- **Finali**: nei Progressi, il tipo di finale raggiunto in ogni partita (pedoni, torri, donne, alfieri, cavalli…) con la perdita media per mossa e il punteggio, e un avviso sul tipo che ti costa di più.
+## Licenza
+GPL-3.0-or-later (include Stockfish, GPL). Licenze di terze parti in [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
+Progetto indipendente, non affiliato a Chess.com.
