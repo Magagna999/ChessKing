@@ -11,6 +11,7 @@ ChessKing aggiunge un pannello laterale a Chrome con due strumenti per migliorar
 
 **Analisi partita (Stockfish 19, locale)**
 • Le 3 mosse migliori in ordine, con valutazione e variante, e frecce sulla scacchiera
+• Analisi adattiva: veloce su tutta la partita, più profonda sulle posizioni decisive
 • Mosse classificate: migliore, buona, imprecisione, errore, svista
 • Matti mancati, pezzi lasciati in presa, occasioni mancate e mosse brillanti
 • Precisione per colore, grafico del vantaggio, lista mosse cliccabile

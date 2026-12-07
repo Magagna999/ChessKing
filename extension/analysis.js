@@ -146,3 +146,34 @@ export function annotatedPgn(R, cl, originalPgn, sanOf) {
   const res = (String(originalPgn).match(/\[Result "([^"]+)"\]/) || [, '*'])[1];
   return head.join('\n') + '\n\n' + out.join(' ') + ' ' + res + '\n';
 }
+
+// Posizioni da approfondire: quelle coinvolte nelle mosse con perdita alta, matto mancato o tattica negativa.
+// Ritorna indici di posizione (ordinati) – per la mossa i servono le posizioni i e i+1.
+export function criticalPositions(R, { threshold = 8, maxMoves = 10 } = {}) {
+  const cand = [];
+  for (let i = 0; i < R.hist.length; i++) {
+    const c = classify(R, i);
+    if (!c) continue;
+    const bad = c.loss >= threshold || c.missedMate || (c.tactic && c.tactic.type !== 'brilliant');
+    if (bad) cand.push({ i, w: c.loss + (c.missedMate ? 50 : 0) });
+  }
+  const pos = new Set();
+  cand.sort((a, b) => b.w - a.w).slice(0, maxMoves).forEach(({ i }) => { pos.add(i); pos.add(i + 1); });
+  return [...pos].sort((a, b) => a - b);
+}
+
+// Rianalizza le posizioni critiche con più tempo; sostituisce il risultato solo se più profondo.
+// analyze(fen, ms) → linee MultiPV. Ritorna quante posizioni sono state migliorate.
+export async function refine(R, analyze, { ms = 1200, ...opts } = {}, onProgress = () => {}, isCancelled = () => false) {
+  const list = criticalPositions(R, opts).filter((p) => R.an[p] && R.an[p].length);
+  let improved = 0;
+  for (let k = 0; k < list.length; k++) {
+    if (isCancelled()) return improved;
+    const p = list[k];
+    onProgress(k + 1, list.length);
+    const res = await analyze(R.fens[p], ms);
+    const oldD = R.an[p][0] ? R.an[p][0].depth : 0;
+    if (res && res.length && res[0].depth >= oldD) { R.an[p] = res; improved++; }
+  }
+  return improved;
+}

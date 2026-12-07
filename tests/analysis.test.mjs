@@ -108,3 +108,51 @@ test('nessuna brillante se già in vantaggio schiacciante', () => {
   const R = { fens: [before, after], hist: [{ from: 'd1', to: 'd8' }], an: [[{ cp: 1500, mate: null, depth: 20, pv: ['d1d8', 'a8d8', 'g1f1'] }], [line(-1500, 'a8d8')]] };
   assert.equal(classify(R, 0).tactic, null);
 });
+
+import { criticalPositions, refine } from '../extension/analysis.js';
+
+// Partita fittizia di 4 mosse: la mossa 2 (indice 1) è una svista.
+function fakeGame() {
+  const fens = [W, B, W, B, W];
+  const hist = [{ from: 'e2', to: 'e4' }, { from: 'a7', to: 'a6' }, { from: 'g1', to: 'f3' }, { from: 'b8', to: 'c6' }];
+  const an = [
+    [{ cp: 30, mate: null, depth: 10, pv: ['e2e4'] }],
+    [{ cp: -30, mate: null, depth: 10, pv: ['e7e5'] }],
+    [{ cp: 900, mate: null, depth: 10, pv: ['d1h5'] }],      // dopo ...a6? il bianco è nettamente meglio
+    [{ cp: -900, mate: null, depth: 10, pv: ['b8c6'] }],
+    [{ cp: 900, mate: null, depth: 10, pv: ['d1h5'] }],
+  ];
+  return { fens, hist, an, sans: ['e4', 'a6', 'Nf3', 'Nc6'], finalMate: false };
+}
+
+test('criticalPositions: solo le posizioni intorno agli errori', () => {
+  const R = fakeGame();
+  const pos = criticalPositions(R);
+  assert.ok(pos.includes(1) && pos.includes(2));
+  assert.ok(!pos.includes(4));
+});
+
+test('criticalPositions rispetta il limite di mosse', () => {
+  const R = fakeGame();
+  assert.ok(criticalPositions(R, { maxMoves: 1 }).length <= 2);
+});
+
+test('refine: rianalizza solo le critiche e sostituisce se più profondo', async () => {
+  const R = fakeGame(); const calls = [];
+  const analyze = async (fen, ms) => { calls.push([fen, ms]); return [{ cp: 880, mate: null, depth: 22, pv: ['d1h5'] }]; };
+  const progress = [];
+  const n = await refine(R, analyze, { ms: 1500 }, (k, t) => progress.push([k, t]));
+  assert.ok(n >= 1); assert.ok(calls.length < 5);                 // non tutte le posizioni
+  assert.ok(calls.every(([, ms]) => ms === 1500));
+  assert.equal(R.an[1][0].depth, 22);
+  assert.equal(progress.at(-1)[0], progress.at(-1)[1]);
+});
+
+test('refine: risultato meno profondo non sovrascrive; annullamento', async () => {
+  const R = fakeGame();
+  await refine(R, async () => [{ cp: 0, mate: null, depth: 5, pv: ['a2a3'] }], {});
+  assert.equal(R.an[1][0].depth, 10);
+  let k = 0; const R2 = fakeGame();
+  const n = await refine(R2, async () => [{ cp: 880, mate: null, depth: 30, pv: ['d1h5'] }], {}, () => {}, () => k++ >= 1);
+  assert.equal(n, 1);
+});

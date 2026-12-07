@@ -20,6 +20,9 @@ solo quando la partita è nell'archivio delle partite finite. Si disattiva dall'
 media per mossa, mossa più lunga ed errori commessi in zeitnot; nello scouting quanto spesso l'avversario va in zeitnot e
 quanto gioca in fretta.
 
+**Analisi a tempo adattivo:** un primo passaggio veloce su tutta la partita (i risultati sono subito consultabili),
+poi un approfondimento automatico delle sole posizioni decisive (errori, svista, matti mancati, tattiche) con più tempo.
+
 Altre funzioni: lista mosse cliccabile e colorata, segnalazione dei **matti mancati**, cache delle analisi (le partite già
 analizzate si riaprono subito), velocità di analisi regolabile, **export del PGN annotato** (eval, ?!/?/??, mossa migliore),
 **tattiche** (pezzo lasciato in presa, occasione mancata, mossa brillante), **scontri diretti** con te, **andamento del rating** e **repertorio dell'avversario** (prima mossa, risposte a

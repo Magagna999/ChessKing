@@ -3,7 +3,7 @@ import { Engine } from './engine.js';
 import { recentGames, gameIdOf, scout } from './chesscom.js';
 import { runDiagnostics } from './diagnostics.js';
 import { createAutoAnalyzer } from './watcher.js';
-import { winPct, evalWhite as evalWhiteImpl, classify as classifyImpl, accuracy, annotatedPgn, TACTIC_TXT } from './analysis.js';
+import { winPct, evalWhite as evalWhiteImpl, classify as classifyImpl, accuracy, annotatedPgn, TACTIC_TXT, refine } from './analysis.js';
 import { timeUsed, sideStats, troubleLimit, fmtSecs } from './clock.js';
 import { esc, icon, LOGO, timeChart, TC_ICON, avatar, ring, donut, wdlBar, scoreBar, evalChart, sparkArea, BADGE } from './ui.js';
 
@@ -124,26 +124,36 @@ async function analyzeGame(g) {
   render();
 
   const movetime = +$('speed').value;
-  const ckey = `an:${gameIdOf(g) || g.url}:${movetime}`;
+  const ckey = `an:${gameIdOf(g) || g.url}:${movetime}:v2`;
   const cached = (await chrome.storage.local.get(ckey))[ckey];
+  R.finalMate = finalMate; R.finalTurn = rep.turn();
   if (cached && cached.length === fens.length) {
     R.an = cached;
     $('bar').style.width = '100%';
-  } else {
-    for (let i = 0; i < fens.length; i++) {
-      if (my !== run) return;
-      const isLast = i === fens.length - 1;
-      if (isLast && finalOver) { R.an[i] = null; }
-      else R.an[i] = await engine.analyze(fens[i], movetime);
-      $('bar').style.width = Math.round(((i + 1) / fens.length) * 100) + '%';
-      $('prog-label').textContent = `Analisi ${i + 1}/${fens.length}`;
-      if (i === R.cur || i % 4 === 0) { drawGraph(); showBest(); }
-    }
+    $('progress').classList.add('done');
+    summarize(); drawGraph(); render();
+    return;
+  }
+  // Passaggio 1: tutta la partita a tempo ridotto
+  for (let i = 0; i < fens.length; i++) {
     if (my !== run) return;
-    saveCache(ckey, R.an);
+    const isLast = i === fens.length - 1;
+    if (isLast && finalOver) { R.an[i] = null; }
+    else R.an[i] = await engine.analyze(fens[i], movetime);
+    $('bar').style.width = Math.round(((i + 1) / fens.length) * 70) + '%';
+    $('prog-label').textContent = `Analisi ${i + 1}/${fens.length}`;
+    if (i === R.cur || i % 4 === 0) { drawGraph(); showBest(); }
   }
   if (my !== run) return;
-  R.finalMate = finalMate; R.finalTurn = rep.turn();
+  summarize(); drawGraph(); render();           // risultati già consultabili
+  // Passaggio 2: approfondimento delle sole posizioni critiche (errori, matti mancati, tattiche)
+  const ms = Math.min(3000, Math.max(1200, movetime * 4));
+  await refine(R, (fen, t) => engine.analyze(fen, t), { ms }, (k, t) => {
+    $('bar').style.width = 70 + Math.round((k / t) * 30) + '%';
+    $('prog-label').textContent = `Approfondimento ${k}/${t}`;
+  }, () => my !== run);
+  if (my !== run) return;
+  saveCache(ckey, R.an);
   $('progress').classList.add('done');
   summarize(); drawGraph(); render();
 }
