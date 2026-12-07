@@ -14,6 +14,7 @@ ChessKing aggiunge un pannello laterale a Chrome con due strumenti per migliorar
 • Mosse classificate: migliore, buona, imprecisione, errore, svista
 • Matti mancati, pezzi lasciati in presa, occasioni mancate e mosse brillanti
 • Precisione per colore, grafico del vantaggio, lista mosse cliccabile
+• Gestione del tempo: grafico per mossa, zeitnot ed errori sotto pressione
 • Esporta il PGN annotato
 • Analisi automatica a fine partita (disattivabile)
 

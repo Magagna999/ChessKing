@@ -4,7 +4,8 @@ import { recentGames, gameIdOf, scout } from './chesscom.js';
 import { runDiagnostics } from './diagnostics.js';
 import { createAutoAnalyzer } from './watcher.js';
 import { winPct, evalWhite as evalWhiteImpl, classify as classifyImpl, accuracy, annotatedPgn, TACTIC_TXT } from './analysis.js';
-import { esc, icon, LOGO, TC_ICON, avatar, ring, donut, wdlBar, scoreBar, evalChart, sparkArea, BADGE } from './ui.js';
+import { timeUsed, sideStats, troubleLimit, fmtSecs } from './clock.js';
+import { esc, icon, LOGO, timeChart, TC_ICON, avatar, ring, donut, wdlBar, scoreBar, evalChart, sparkArea, BADGE } from './ui.js';
 
 const $ = (id) => document.getElementById(id);
 const pct = (x) => Math.round(x * 100) + '%';
@@ -190,6 +191,34 @@ function renderHead() {
   $('strip-bot').innerHTML = R.white ? strip(w, 'w') : strip(b, 'b');
 }
 
+function timeClick(e) {
+  const t = R.time, r = e.currentTarget.getBoundingClientRect();
+  goto(Math.min(t.used.length, Math.max(1, Math.ceil(((e.clientX - r.left) / r.width) * t.used.length))));
+}
+
+function renderTime() {
+  const box = $('timecard');
+  const t = R.time = timeUsed(R.g.pgn);
+  if (!t) { box.innerHTML = ''; return; }
+  const lim = troubleLimit(t.base);
+  const flags = t.clocks.map((c) => c < lim);
+  const col = (par, name, c) => {
+    const s = sideStats(t, par, R.cl);
+    if (!s) return '';
+    const lp = s.longest.ply;
+    return `<div class="tcol"><small><span class="dot ${c}"></span>${esc(name)}</small>
+      ${kv('Media per mossa', fmtSecs(s.avgUsed))}
+      <div class="kv"><span>Più lunga</span><b><a href="#" data-goto="${lp + 1}">${Math.floor(lp / 2) + 1}${lp % 2 ? '...' : '.'} ${esc(R.sans[lp] || '')} · ${fmtSecs(s.longest.secs)}</a></b></div>
+      ${kv('Zeitnot', s.troubleMoves ? `${s.troubleMoves} mosse` : 'mai')}
+      ${s.errorsInTrouble ? kv('Errori in zeitnot', s.errorsInTrouble) : ''}</div>`;
+  };
+  box.innerHTML = `<h3 class="sec">Uso del tempo</h3><div class="card tcard">${timeChart(t.used, flags, R.cur)}
+    <div class="lgd"><span><i style="background:var(--text)"></i>Bianco</span><span><i style="background:var(--accent-2)"></i>Nero</span><span><i style="background:var(--c-blunder)"></i>Zeitnot (&lt; ${Math.round(lim)} s)</span></div>
+    <div class="tcols">${col(0, R.g.white.username, 'w')}${col(1, R.g.black.username, 'b')}</div></div>`;
+  box.querySelector('svg').addEventListener('click', timeClick);
+  box.querySelectorAll('[data-goto]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); goto(+a.dataset.goto); }));
+}
+
 const CL_CLASS = (c) => (c.tactic && c.tactic.type === 'brilliant' ? 'brill' : c.cls);
 
 function summarize() {
@@ -204,6 +233,7 @@ function summarize() {
   const box = (name, c, v, par) => `<div class="accbox">${ring(v, { size: 60 })}<div><small><span class="dot ${c}"></span>${esc(name)}</small><div class="chips">${counts(par)}</div></div></div>`;
   $('acc').innerHTML = box(R.g.white.username, 'w', ac.w, 0) + box(R.g.black.username, 'b', ac.b, 1);
   $('btn-pgn').disabled = false;
+  renderTime();
 
   const br = R.cl.map((c, i) => ({ c, i })).filter((x) => x.c && x.c.tactic && x.c.tactic.type === 'brilliant');
   $('brilliants').innerHTML = br.length ? '<h3 class="sec">Mosse brillanti</h3><div class="chips"></div>' : '';
@@ -360,6 +390,7 @@ function render() {
   if (R.cl) renderMoves();
   showBest();
   drawGraph();
+  if (R.time) { const old = $('timecard').querySelector('svg'); if (old) old.outerHTML = timeChart(R.time.used, R.time.clocks.map((c) => c < troubleLimit(R.time.base)), R.cur), $('timecard').querySelector('svg').addEventListener('click', timeClick); }
 }
 const goto = (n) => { if (R) { R.cur = Math.max(0, Math.min(R.fens.length - 1, n)); render(); } };
 $('prev').addEventListener('click', () => goto(R.cur - 1));
@@ -443,6 +474,8 @@ function renderScout(r) {
   const tcRows = r.timeClasses.map((t) => `<div class="tcrow"><div class="t">${icon(TC_ICON[t.k] || 'clock', 15)}<span>${esc(TC_LABEL[t.k] || t.k)}</span><span class="ev">${t.n} partite · rating ${Math.round(t.avgMe)}</span><b>${pct(t.pct)}</b></div>${scoreBar(t.pct)}</div>`).join('');
   const tcCard = `<div class="card"><h4>${icon('clock', 14)}Ritmi di gioco</h4>${tcRows}</div>`;
 
+  const ck = r.clock;
+  const clockCard = ck ? `<div class="card"><h4>${icon('clock', 14)}Gestione del tempo</h4>${kv('Partite con orologio', ck.games)}${kv('Tempo medio per mossa', fmtSecs(ck.avgUsed))}${kv('Mosse in meno di 2 s', pct(ck.quickShare))}${kv('Partite in zeitnot', pct(ck.troubleShare))}${kv('Orologio minimo (media)', pct(ck.avgMinClockPct) + ' del tempo')}</div>` : '';
   const tr = r.ratingTrend;
   const trend = tr ? `<div class="card"><h4>${icon('trend', 14)}Rating · ${esc(TC_LABEL[tr.tc] || tr.tc)}</h4>${sparkArea(tr.pts.map((x) => x[1]), { id: 'rt' })}
     ${kv('Inizio → fine', `${tr.first} → ${tr.last} (${tr.delta > 0 ? '+' : ''}${tr.delta})`)}${kv('Minimo / massimo', `${tr.min} / ${tr.max}`)}</div>` : '';
@@ -470,7 +503,7 @@ function renderScout(r) {
   };
   const how = `<div class="card"><h4>${icon('swords', 14)}Come vince e come perde</h4><div class="kv"><span>Vince per</span></div>${stackOf(r.winHow)}<div class="kv" style="margin-top:10px"><span>Perde per</span></div>${stackOf(r.lossHow)}</div>`;
 
-  return warn + hero + ratings + overview + tips + tcCard + trend + h2h + openCards + rep + how;
+  return warn + hero + ratings + overview + tips + tcCard + clockCard + trend + h2h + openCards + rep + how;
 }
 
 // ---------- Diagnostica ----------

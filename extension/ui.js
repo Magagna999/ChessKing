@@ -98,3 +98,16 @@ export function sparkArea(values, { W = 300, H = 70, color = 'var(--accent-2)', 
 
 // Simboli delle classificazioni (badge sulla scacchiera).
 export const BADGE = { best: ['★', 'best'], good: ['✓', 'good'], inacc: ['?!', 'inacc'], mistake: ['?', 'mistake'], blunder: ['??', 'blunder'], brill: ['!!', 'brill'] };
+
+// Grafico del tempo speso per mossa: barre verso l'alto (bianco) e verso il basso (nero), scala radice.
+export function timeChart(used, troubleFlags, cur, { W = 300, H = 90 } = {}) {
+  if (!used || !used.length) return '';
+  const n = used.length, bw = W / n, mid = H / 2, max = Math.max(1, ...used), sc = (v) => (Math.sqrt(v) / Math.sqrt(max)) * (mid - 3);
+  const bars = used.map((v, i) => {
+    const h = Math.max(0.8, sc(v)), x = i * bw, white = i % 2 === 0;
+    const y = white ? mid - h : mid, col = troubleFlags[i] ? 'var(--c-blunder)' : white ? 'var(--text)' : 'var(--accent-2)';
+    return `<rect data-ply="${i + 1}" x="${(x + bw * 0.12).toFixed(2)}" y="${y.toFixed(2)}" width="${Math.max(0.8, bw * 0.76).toFixed(2)}" height="${h.toFixed(2)}" rx="1" fill="${col}" fill-opacity="${white ? 0.8 : 0.9}"/>`;
+  }).join('');
+  const c = cur >= 1 && cur <= n ? `<rect x="${((cur - 1) * bw).toFixed(2)}" y="0" width="${bw.toFixed(2)}" height="${H}" fill="var(--accent-2)" fill-opacity=".14"/>` : '';
+  return `<svg viewBox="0 0 ${W} ${H}" class="chart" role="img" aria-label="Tempo speso per mossa"><rect width="${W}" height="${H}" fill="var(--chart-bg)"/>${c}<line x1="0" x2="${W}" y1="${mid}" y2="${mid}" stroke="var(--border-strong)"/>${bars}</svg>`;
+}

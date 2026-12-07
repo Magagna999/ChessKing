@@ -19,3 +19,11 @@ test('evalChart: vuoto e con cursore', () => {
 });
 test('sparkArea richiede almeno 2 punti', () => { assert.equal(sparkArea([1]), ''); assert.ok(sparkArea([1, 2, 3]).includes('polyline')); });
 test('esc e avatar sicuri', () => { assert.equal(esc('<a>&"\''), '&lt;a&gt;&amp;&quot;&#39;'); assert.ok(avatar('<x>').includes('&lt;')); assert.equal(icon('nonesiste').includes('<path'), false); });
+
+import { timeChart } from '../extension/ui.js';
+test('timeChart: barre per ply, zeitnot in rosso e cursore', () => {
+  assert.equal(timeChart([], [], 0), '');
+  const s = timeChart([2, 4, 9], [false, false, true], 2);
+  assert.equal((s.match(/data-ply/g) || []).length, 3);
+  assert.match(s, /var\(--c-blunder\)/); assert.match(s, /fill-opacity="\.14"/);
+});

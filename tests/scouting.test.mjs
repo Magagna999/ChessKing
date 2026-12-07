@@ -101,3 +101,20 @@ test('andamento rating sul ritmo principale', () => {
   assert.equal(t.tc, 'blitz'); assert.equal(t.first, 1500); assert.equal(t.last, 1595); assert.equal(t.delta, 95);
   assert.equal(computeScout('rival', [game('Rival', 'x', 'win', 'checkmated', pgn(ITA))], {}).ratingTrend, null);
 });
+
+test('gestione del tempo dell\'avversario: zeitnot e partite veloci', () => {
+  const clk = (n, t) => `{[%clk 0:00:${String(t).padStart(2, '0')}.0]}`;
+  const pgnT = (w, b) => `[TimeControl "60"]\n\n1. e4 ${clk(1, w[0])} 1... e5 ${clk(1, b[0])} 2. Nf3 ${clk(1, w[1])} 2... Nc6 ${clk(1, b[1])} 1-0`;
+  const g = [];
+  for (let i = 0; i < 12; i++) g.push(game('Rival', 'x', 'win', 'checkmated', pgnT([59, 58], [59, 5])));  // io (bianco): rapido; avversario in zeitnot non conta
+  const r = computeScout('rival', g, {});
+  assert.equal(r.clock.games, 12);
+  assert.ok(r.clock.quickShare >= 0.5);               // mosse in ~1 s
+  assert.equal(r.clock.troubleShare, 0);              // il bianco (Rival) non va in zeitnot
+  assert.ok(r.tips.some((t) => /molto in fretta/.test(t)));
+  const g2 = []; for (let i = 0; i < 12; i++) g2.push(game('x', 'Rival', 'checkmated', 'win', pgnT([59, 58], [50, 5]))); // Rival è nero: 5 s < 10 s
+  const r2 = computeScout('rival', g2, {});
+  assert.equal(r2.clock.troubleShare, 1);
+  assert.ok(r2.tips.some((t) => /zeitnot/.test(t)));
+  assert.equal(computeScout('rival', [game('Rival', 'x', 'win', 'checkmated', pgn(ITA))], {}).clock, null);
+});

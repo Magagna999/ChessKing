@@ -1,3 +1,4 @@
+import { timeUsed, sideStats } from './clock.js';
 const lc = (s) => String(s).toLowerCase();
 // ---------- Scouting ----------
 const WIN = ['win'];
@@ -39,6 +40,22 @@ function repertoire(rows) {
     if (sub.length) out.blackVs[f] = share(group(sub, (x) => x.m[1], 3), sub.length);
   });
   return out;
+}
+
+// Gestione del tempo dell'avversario dai [%clk] dei suoi PGN (solo partite con orologio e cadenza a tempo).
+export function clockProfile(rows) {
+  const per = rows.map((r) => { const t = timeUsed(r.g.pgn); if (!t) return null; const s = sideStats(t, r.white ? 0 : 1); return s ? { s, t, r } : null; }).filter(Boolean);
+  if (per.length < 5) return null;
+  const moves = per.reduce((a, p) => a + p.s.moves, 0);
+  const allUsed = per.flatMap((p) => p.t.used.filter((_, i) => i % 2 === (p.r.white ? 0 : 1)));
+  return {
+    games: per.length,
+    avgUsed: allUsed.reduce((a, b) => a + b, 0) / (allUsed.length || 1),
+    quickShare: allUsed.filter((u) => u < 2).length / (allUsed.length || 1),
+    troubleShare: per.filter((p) => p.s.troubleMoves > 0).length / per.length,
+    avgMinClockPct: per.reduce((a, p) => a + p.s.minClock / p.t.base, 0) / per.length,
+    moves,
+  };
 }
 
 // Scontri diretti (visti dal giocatore osservato) con `me` nel campione scaricato.
@@ -108,6 +125,7 @@ export function computeScout(user, games, profile, stats = {}, warning = null, m
   };
   result.repertoire = repertoire(rows);
   result.h2h = headToHead(rows, me);
+  result.clock = clockProfile(rows);
   result.ratingTrend = ratingTrend(rows);
   result.tips = tips(result);
   return result;
@@ -146,6 +164,12 @@ function tips(r) {
     const d = r.ratingTrend.delta;
     if (d >= 40) t.push(`Rating in crescita nel ritmo ${r.ratingTrend.tc}: +${d} nel periodo.`);
     if (d <= -40) t.push(`Rating in calo nel ritmo ${r.ratingTrend.tc}: ${d} nel periodo.`);
+  }
+  const ck = r.clock;
+  if (ck && ck.games >= 10) {
+    if (ck.troubleShare >= 0.4) t.push(`Finisce spesso in zeitnot (${pct(ck.troubleShare)} delle partite sotto i 10 s): complica la posizione e mantieni il tuo tempo.`);
+    else if (ck.troubleShare <= 0.1) t.push('Gestisce bene il tempo: raramente scende in zeitnot, il solo orologio non basterà.');
+    if (ck.quickShare >= 0.5) t.push(`Gioca molto in fretta (${pct(ck.quickShare)} delle mosse in meno di 2 s): mosse inattese e posizioni complesse lo mettono in difficoltà.`);
   }
   const rp = r.repertoire;
   if (rp && r.sample >= 20) {

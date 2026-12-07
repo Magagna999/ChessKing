@@ -16,6 +16,10 @@ l'estensione controlla l'archivio pubblico di chess.com e, appena la partita ris
 l'analisi. La pagina fornisce solo un indizio ("game over") per anticipare i controlli; in ogni caso il motore parte
 solo quando la partita è nell'archivio delle partite finite. Si disattiva dall'interruttore nel pannello.
 
+**Gestione del tempo** (dai tempi dei PGN): nella revisione un grafico del tempo speso per mossa con le fasi di zeitnot,
+media per mossa, mossa più lunga ed errori commessi in zeitnot; nello scouting quanto spesso l'avversario va in zeitnot e
+quanto gioca in fretta.
+
 Altre funzioni: lista mosse cliccabile e colorata, segnalazione dei **matti mancati**, cache delle analisi (le partite già
 analizzate si riaprono subito), velocità di analisi regolabile, **export del PGN annotato** (eval, ?!/?/??, mossa migliore),
 **tattiche** (pezzo lasciato in presa, occasione mancata, mossa brillante), **scontri diretti** con te, **andamento del rating** e **repertorio dell'avversario** (prima mossa, risposte a
