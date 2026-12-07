@@ -105,3 +105,40 @@ test('progressi: riepilogo con dati salvati e azzeramento', T, () => withPanel(a
   assert.equal(await getStore(page, 'st:records'), undefined);
   assert.deepEqual(errors, []);
 }));
+
+test('lingua: il cambio si salva e sopravvive al ricaricamento', T, () => withPanel(async ({ page, errors }) => {
+  const label = () => page.locator('[data-tab=scout]').innerText();
+  const it = await label();
+  await Promise.all([page.waitForEvent('load'), page.selectOption('#lang', 'en')]);
+  await page.waitForSelector('#lang');
+  assert.equal(await getStore(page, 'lang'), 'en');
+  assert.equal(await page.inputValue('#lang'), 'en');
+  assert.notEqual(await label(), it);
+  await page.reload();
+  assert.equal(await page.inputValue('#lang'), 'en');
+  assert.deepEqual(errors, []);
+}));
+
+test('tema scacchiera e pulsante Lichess dopo un’analisi', T, () => withPanel(async ({ ctx, page, errors, reload }) => {
+  await ctx.route('https://lichess.org/**', (r) => r.fulfill({ status: 200, contentType: 'text/html', body: '<title>lichess</title>' }));
+  await ctx.grantPermissions(['clipboard-read', 'clipboard-write']).catch(() => {});
+  await page.fill('#me', 'Giulia'); await page.dispatchEvent('#me', 'change');
+  await page.click('#btn-refresh'); await page.waitForSelector('#game-list li');
+  await page.click('#game-list li:nth-child(1)');
+  await page.waitForFunction(() => document.getElementById('progress').classList.contains('done'), null, { timeout: 120000 });
+
+  await page.click('#themes button[data-b=blue]');
+  assert.equal(await page.evaluate(() => document.documentElement.dataset.board), 'blue');
+  assert.equal(await getStore(page, 'board'), 'blue');
+  await reload();
+  assert.equal(await page.evaluate(() => document.documentElement.dataset.board), 'blue');
+
+  // il ricaricamento riporta alla lista: riapre la partita (analisi in cache) e prova Lichess
+  await page.click('#btn-refresh'); await page.waitForSelector('#game-list li'); await page.click('#game-list li:nth-child(1)');
+  await page.waitForFunction(() => document.getElementById('progress').classList.contains('done'), null, { timeout: 120000 });
+  const [tab] = await Promise.all([ctx.waitForEvent('page'), page.click('#btn-lichess')]);
+  await tab.waitForURL(/lichess\.org/, { timeout: 5000 }).catch(() => {});
+  assert.match(tab.url(), /lichess\.org|chrome-error/); // la rete è simulata: basta che la scheda si apra
+  assert.ok((await page.innerText('#game-status')).length > 0);
+  assert.deepEqual(errors, []);
+}));
