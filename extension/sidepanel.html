@@ -13,7 +13,7 @@
     <span id="logo"></span>
     <div><h1>ChessKing</h1><small data-i18n="h.tag">Analisi e scouting per chess.com</small></div>
   </div>
-  <select id="lang" class="langsel" aria-label="Language" title="Language / Lingua"><option value="it">IT</option><option value="en">EN</option></select>
+  <button id="btn-settings" class="icon-btn gear" aria-label="Settings" data-i18n-aria="st.title" aria-pressed="false"><span data-icon="gear"></span></button>
   <label class="account">
     <span id="me-avatar" class="avatar-slot"></span>
     <input id="me" placeholder="Il tuo username chess.com" data-i18n-ph="h.me" autocomplete="off" spellcheck="false" aria-label="Il tuo username chess.com" data-i18n-aria="h.me">
@@ -31,16 +31,7 @@
     <div class="toolbar">
       <button id="btn-current" class="btn primary"><span data-icon="chart"></span><span data-i18n="h.current">Analizza partita aperta</span></button>
       <button id="btn-refresh" class="btn"><span data-icon="refresh"></span><span data-i18n="h.mine">Le mie partite</span></button>
-      <label class="select" title="Tempo di analisi per posizione" data-i18n-title="h.speedT"><span data-i18n="h.speed">Velocità</span>
-        <select id="speed"><option value="250" data-i18n="h.fast">Veloce</option><option value="450" selected data-i18n="h.normal">Normale</option><option value="1000" data-i18n="h.deep">Profonda</option></select>
-      </label>
     </div>
-    <label class="select" id="engine-sel" hidden title="Stockfish completo: analisi più forte ma più lenta e più memoria" data-i18n-title="h.engineT"><span data-i18n="h.engine">Motore</span>
-      <select id="engine-kind"><option value="lite" data-i18n="h.engLite">Lite (veloce)</option><option value="full" data-i18n="h.engFull">Completo (più forte)</option></select>
-    </label>
-    <label class="switch" title="Quando la partita aperta termina, l'analisi parte da sola" data-i18n-title="h.autoT">
-      <input type="checkbox" id="auto" checked><span class="sw"></span><span class="swl" data-i18n="h.auto">Analisi automatica a fine partita</span>
-    </label>
     <div id="watch" class="watch" hidden><i></i><span id="watch-text"></span></div>
     <div class="callout"><span data-icon="info"></span><p data-i18n-html="h.callout">Il motore analizza solo partite <b>già terminate</b>: nessun aiuto durante le partite in corso.</p></div>
     <div id="game-status" class="status" role="status"></div>
@@ -72,7 +63,6 @@
           <button id="next" class="icon-btn" aria-label="Mossa successiva" data-i18n-aria="h.next"><span data-icon="next"></span></button>
           <button id="last" class="icon-btn" aria-label="Fine" data-i18n-aria="h.last"><span data-icon="last"></span></button>
         </div>
-        <div class="themes" id="themes" role="group" aria-label="Board theme"><button data-b="green" title="Green"></button><button data-b="brown" title="Brown"></button><button data-b="blue" title="Blue"></button><button data-b="slate" title="Slate"></button></div>
         <div class="legend"><i style="background:var(--arrow-1)"></i><span data-i18n="h.l1">1ª</span> <i style="background:var(--arrow-2)"></i><span data-i18n="h.l2">2ª</span> <i style="background:var(--arrow-3)"></i><span data-i18n="h.l3">3ª</span> <i style="background:var(--c-blunder)"></i><span data-i18n="h.lp">giocata (se errore)</span> <span class="kbd">← →</span></div>
       </div>
 
@@ -145,11 +135,27 @@
     </div>
   </section>
 
+  <section id="tab-settings" hidden>
+    <h2 class="sec" data-i18n="st.title">Impostazioni</h2>
+    <div class="card setcard">
+      <div class="setrow"><span data-i18n="st.lang">Lingua</span><select id="lang"  aria-label="Language" title="Language / Lingua"><option value="it">IT</option><option value="en">EN</option></select></div>
+      <div class="setrow"><span data-i18n="st.board">Scacchiera</span><div class="themes" id="themes" role="group" aria-label="Board theme"><button data-b="green" title="Green"></button><button data-b="brown" title="Brown"></button><button data-b="blue" title="Blue"></button><button data-b="slate" title="Slate"></button></div></div>
+      <div class="setrow"><label class="select" title="Tempo di analisi per posizione" data-i18n-title="h.speedT"><span data-i18n="h.speed">Velocità</span>
+        <select id="speed"><option value="250" data-i18n="h.fast">Veloce</option><option value="450" selected data-i18n="h.normal">Normale</option><option value="1000" data-i18n="h.deep">Profonda</option></select>
+      </label></div>
+      <div class="setrow"><label class="select" id="engine-sel" hidden title="Stockfish completo: analisi più forte ma più lenta e più memoria" data-i18n-title="h.engineT"><span data-i18n="h.engine">Motore</span>
+      <select id="engine-kind"><option value="lite" data-i18n="h.engLite">Lite (veloce)</option><option value="full" data-i18n="h.engFull">Completo (più forte)</option></select>
+    </label></div>
+      <div class="setrow"><label class="switch" title="Quando la partita aperta termina, l'analisi parte da sola" data-i18n-title="h.autoT">
+      <input type="checkbox" id="auto" checked><span class="sw"></span><span class="swl" data-i18n="h.auto">Analisi automatica a fine partita</span>
+    </label></div>
+    </div>
   <details class="diag"><summary><span data-icon="info"></span><span data-i18n="h.diag">Diagnostica</span></summary>
     <p class="muted" data-i18n="h.diagP">Se qualcosa non funziona, esegui la diagnostica e copia il rapporto.</p>
     <div class="row"><button id="btn-diag" class="btn" data-i18n="h.diagRun">Esegui diagnostica</button><button id="btn-copy" class="btn" disabled><span data-icon="copy"></span><span data-i18n="h.copy">Copia</span></button></div>
     <pre id="diag-out"></pre>
   </details>
+  </section>
 </main>
 <script type="module" src="app.js"></script>
 </body>

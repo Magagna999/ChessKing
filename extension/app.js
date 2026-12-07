@@ -30,10 +30,14 @@ function showTab(name) {
   $('tab-scout').hidden = name !== 'scout';
   $('tab-progress').hidden = name !== 'progress';
   $('tab-train').hidden = name !== 'train';
+  $('tab-settings').hidden = name !== 'settings';
+  $('btn-settings').setAttribute('aria-pressed', name === 'settings');
   if (name === 'progress') renderProgress();
   if (name === 'train') trainHome();
 }
-document.querySelectorAll('.tab').forEach((b) => b.addEventListener('click', () => showTab(b.dataset.tab)));
+let lastTab = 'game';
+document.querySelectorAll('.tab').forEach((b) => b.addEventListener('click', () => { lastTab = b.dataset.tab; showTab(lastTab); }));
+$('btn-settings').addEventListener('click', () => showTab($('tab-settings').hidden ? 'settings' : lastTab));
 const paintMe = () => { $('me-avatar').innerHTML = $('me').value.trim() ? avatar($('me').value.trim(), 28) : ''; };
 chrome.storage.local.get(['me', 'speed', 'auto']).then(({ me, speed, auto: a }) => {
   if (me) $('me').value = me; if (speed) $('speed').value = speed; if (a === false) $('auto').checked = false;

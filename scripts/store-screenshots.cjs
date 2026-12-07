@@ -47,7 +47,7 @@ const BG = 'html{background:radial-gradient(circle at 20% 30%,#3b2f8f,#0e1030 60
   const shot = (n) => page.screenshot({ path: path.join(process.env.OUT || outDir, n) });
 
   await open();
-  if (process.env.FULL) { await page.waitForSelector('#engine-sel:not([hidden])'); await page.selectOption('#engine-kind', 'full'); }
+  if (process.env.FULL) { await page.click('#btn-settings'); await page.waitForSelector('#engine-sel:not([hidden])'); await page.selectOption('#engine-kind', 'full'); await page.click('#btn-settings'); }
   await page.fill('#me', 'Giulia'); await page.dispatchEvent('#me', 'change');
   await page.click('#btn-refresh'); await page.waitForSelector('#game-list li');
   await page.click('#game-list li:nth-child(1)');
