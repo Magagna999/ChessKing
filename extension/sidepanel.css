@@ -485,3 +485,42 @@ body{background:
 .mwrap .mascot{margin:0 auto 10px}
 .mbadge{position:absolute;right:-10px;bottom:6px;width:34px;height:34px;display:grid;place-items:center;border-radius:50%;background:var(--accent);color:var(--accent-ink);box-shadow:0 4px 12px rgba(0,0,0,.35),0 0 0 3px var(--bg)}
 .empty .mbadge svg{width:20px;height:20px;margin:0;filter:none;animation:none}
+
+/* ===== Restyling v2: moderno, vetro, barra schede fluttuante ===== */
+:root{--r:20px;--r-sm:14px;--card-bg:rgba(255,255,255,.045);--card-line:rgba(255,255,255,.08);--sq-l:#ebe8d6;--sq-d:#6f9275;--sq-hl:#f2cf5c}
+:root[data-board=brown]{--sq-l:#f0d9b5;--sq-d:#b58863;--sq-hl:#d4c56a}
+:root[data-board=blue]{--sq-l:#dee3e6;--sq-d:#8ca2ad;--sq-hl:#b8cf7a}
+:root[data-board=slate]{--sq-l:#c9c9cf;--sq-d:#5b5f73;--sq-hl:#a9b87a}
+html{background:radial-gradient(520px 320px at 90% -4%,rgba(139,123,255,.26),transparent 70%),radial-gradient(420px 300px at -10% 30%,rgba(255,200,61,.07),transparent 70%),var(--bg);background-attachment:fixed}
+body{background:none}
+.app-header{background:color-mix(in srgb,var(--bg) 70%,transparent);border-bottom:0;padding:16px 16px 4px}
+.brand h1{font-size:19px;font-weight:700;letter-spacing:-.02em}
+.logo{width:40px;height:40px;border-radius:12px}
+.account{height:40px;border-radius:20px;background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.1)}
+.card,.players,.accbox,.boardcard,.glist li,.best li,.mlist li{background:var(--card-bg);border-color:var(--card-line);border-radius:var(--r)}
+.boardcard{padding:14px;border-radius:24px;background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.03));box-shadow:0 20px 50px rgba(0,0,0,.35)}
+#board,#tboard{border-radius:12px;box-shadow:0 0 0 1px rgba(255,255,255,.1),0 12px 30px rgba(0,0,0,.4)}
+#evalbar{width:10px;border-radius:6px;border:0;background:#1b1e40}
+#evalfill{background:linear-gradient(180deg,#fff,#d8dbf5)}
+#evaltxt{display:none}
+.btn,.icon-btn{border-radius:14px;background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.1)}
+.icon-btn{width:44px;height:44px}
+.btn.primary{background:linear-gradient(145deg,#ffd978,#ffb21f);box-shadow:0 6px 18px rgba(255,159,28,.28)}
+.sec{font-size:16px;letter-spacing:-.01em;text-transform:none;color:var(--text);margin:22px 4px 10px}
+.card h4{letter-spacing:.1em}
+.best .rk{border-radius:10px;width:30px;height:30px}
+.accbox .ring b,.ring b{font-weight:700;letter-spacing:-.02em}
+.res,.tag,.evpill{border-radius:999px}
+/* Barra schede fluttuante in basso */
+.tabbar{position:fixed;top:auto;left:12px;right:12px;bottom:12px;z-index:30;padding:6px;border:1px solid rgba(255,255,255,.12);border-radius:22px;background:rgba(22,25,58,.88);backdrop-filter:blur(16px);box-shadow:0 14px 40px rgba(0,0,0,.5)}
+.tabbar .tabs{background:none;border:0;padding:0;margin:0;gap:4px}
+.tabbar .tab{height:48px;border-radius:16px;padding:0 6px;color:#b9bdea;font-size:12.5px}
+.tabbar .tab.active{flex:1.35;background:linear-gradient(145deg,#ffd978,#ffb21f);color:var(--accent-ink);box-shadow:none}
+main{padding-bottom:104px}
+@media (prefers-color-scheme:light){
+  :root{--card-bg:rgba(255,255,255,.78);--card-line:rgba(40,30,120,.1)}
+  html{background:radial-gradient(520px 320px at 90% -4%,rgba(139,123,255,.16),transparent 70%),var(--bg)}
+  .tabbar{background:rgba(255,255,255,.9);border-color:rgba(40,30,120,.14)}
+  .tabbar .tab{color:var(--muted)}
+  .btn,.icon-btn{background:rgba(255,255,255,.9);border-color:var(--border)}
+}
