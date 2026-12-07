@@ -1,8 +1,9 @@
 // Wrapper UCI per Stockfish (WASM) eseguito in un Web Worker.
 export class Engine {
-  constructor() {
-    // Stockfish 16 (WASM single-thread). La rete NNUE (nn-*.nnue) sta accanto al worker e viene letta da lui.
-    this.w = new Worker(chrome.runtime.getURL('engine/stockfish-nnue-16-single.js'));
+  constructor(full = false) {
+    // Stockfish 19 (WASM, thread singolo, rete NNUE integrata). Di serie: versione "lite" (~2 MB).
+    // Per la versione "full" (più forte, ~99 MB) copia stockfish-19-single.js/.wasm in engine/ e passa full=true.
+    this.w = new Worker(chrome.runtime.getURL(full ? 'engine/stockfish-19-single.js' : 'engine/stockfish-19-lite-single.js'));
     this.listeners = new Set();
     this.w.onmessage = (e) => this.listeners.forEach((l) => l(String(e.data)));
     this.ready = this._init();
@@ -17,8 +18,6 @@ export class Engine {
   async _init() {
     this.send('uci');
     await this._wait((l) => (l === 'uciok' ? true : undefined));
-    this.send('setoption name Use NNUE value true');
-    this.send('setoption name EvalFile value nn-5af11540bbfe.nnue');
     this.send('setoption name Hash value 64');
     this.send('setoption name MultiPV value 3');
     this.send('isready');
