@@ -2,73 +2,104 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
 <title>ChessKing</title>
 <link rel="stylesheet" href="sidepanel.css">
 </head>
 <body>
-<header>
-  <h1>♚ ChessKing</h1>
-  <div class="user">
-    <label>Il tuo username chess.com
-      <input id="me" placeholder="es. magnuscarlsen" autocomplete="off">
-    </label>
+<header class="app-header">
+  <div class="brand">
+    <span id="logo"></span>
+    <div><h1>ChessKing</h1><small>Analisi e scouting per chess.com</small></div>
   </div>
-  <nav>
-    <button class="tab active" data-tab="game">Analisi partita</button>
-    <button class="tab" data-tab="scout">Avversario</button>
+  <label class="account">
+    <span id="me-avatar" class="avatar-slot"></span>
+    <input id="me" placeholder="Il tuo username chess.com" autocomplete="off" spellcheck="false" aria-label="Il tuo username chess.com">
+  </label>
+  <nav class="tabs" role="tablist">
+    <button class="tab active" data-tab="game" role="tab"><span data-icon="chart"></span>Analisi partita</button>
+    <button class="tab" data-tab="scout" role="tab"><span data-icon="target"></span>Avversario</button>
   </nav>
 </header>
 
 <main>
   <section id="tab-game">
-    <p class="note">Il motore Stockfish analizza solo partite <b>già terminate</b> (fair play: nessun aiuto durante una partita in corso).</p>
-    <label class="inline">Velocità analisi
-      <select id="speed"><option value="250">Veloce</option><option value="450" selected>Normale</option><option value="1000">Profonda</option></select>
-    </label>
-    <div class="row">
-      <button id="btn-current">Analizza partita aperta</button>
-      <button id="btn-refresh">Le mie ultime partite</button>
+    <div class="toolbar">
+      <button id="btn-current" class="btn primary"><span data-icon="chart"></span>Analizza partita aperta</button>
+      <button id="btn-refresh" class="btn"><span data-icon="refresh"></span>Le mie partite</button>
+      <label class="select" title="Tempo di analisi per posizione"><span>Velocità</span>
+        <select id="speed"><option value="250">Veloce</option><option value="450" selected>Normale</option><option value="1000">Profonda</option></select>
+      </label>
     </div>
-    <div id="game-status" class="status"></div>
-    <ul id="game-list" class="list"></ul>
+    <div class="callout"><span data-icon="info"></span><p>Il motore analizza solo partite <b>già terminate</b>: nessun aiuto durante le partite in corso.</p></div>
+    <div id="game-status" class="status" role="status"></div>
+    <ul id="game-list" class="glist"></ul>
+    <div id="game-empty" class="empty">
+      <svg viewBox="0 0 120 120" aria-hidden="true"><rect x="14" y="14" width="92" height="92" rx="14" fill="var(--surface-2)"/><g fill="var(--surface-3)"><rect x="14" y="14" width="23" height="23"/><rect x="60" y="14" width="23" height="23"/><rect x="37" y="37" width="23" height="23"/><rect x="83" y="37" width="23" height="23"/><rect x="14" y="60" width="23" height="23"/><rect x="60" y="60" width="23" height="23"/><rect x="37" y="83" width="23" height="23"/><rect x="83" y="83" width="23" height="23"/></g><path d="M60 30v10m-5-5h10M47 80h26l2-7H45zM49 73c-3-10 0-18 11-18s14 8 11 18" fill="var(--accent)" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round"/></svg>
+      <h2>Rivedi le tue partite</h2>
+      <p>Inserisci il tuo username e scegli una partita terminata: otterrai le mosse migliori, gli errori e le tattiche.</p>
+    </div>
 
     <div id="review" hidden>
-      <div id="review-head"></div>
-      <div class="progress"><div id="bar"></div></div>
-      <div id="acc"></div>
-      <button id="btn-pgn" disabled>⬇ Esporta PGN annotato</button>
-      <svg id="graph" viewBox="0 0 300 70" preserveAspectRatio="none"></svg>
-      <div class="boardwrap">
-        <div id="evalbar"><div id="evalfill"></div><span id="evaltxt"></span></div>
-        <div id="boardbox"><div id="board"></div><svg id="arrows" viewBox="0 0 8 8"></svg></div>
+      <button id="btn-back" class="link"><span data-icon="prev"></span>Tutte le partite</button>
+      <div id="review-head" class="players"></div>
+      <div class="progress" id="progress"><div class="track"><div id="bar"></div></div><span id="prog-label"></span></div>
+      <div id="acc" class="acc"></div>
+      <div id="graph" class="graph card" role="button" tabindex="0" aria-label="Clicca sul grafico per saltare a una posizione"></div>
+
+      <div class="boardcard">
+        <div id="strip-top" class="strip"></div>
+        <div class="boardwrap">
+          <div id="evalbar"><div id="evalfill"></div><span id="evaltxt"></span></div>
+          <div id="boardbox"><div id="board"></div><svg id="arrows" viewBox="0 0 8 8"></svg></div>
+        </div>
+        <div id="strip-bot" class="strip"></div>
+        <div class="controls">
+          <button id="first" class="icon-btn" aria-label="Inizio"><span data-icon="first"></span></button>
+          <button id="prev" class="icon-btn" aria-label="Mossa precedente"><span data-icon="prev"></span></button>
+          <span id="ply-label"></span>
+          <button id="next" class="icon-btn" aria-label="Mossa successiva"><span data-icon="next"></span></button>
+          <button id="last" class="icon-btn" aria-label="Fine"><span data-icon="last"></span></button>
+        </div>
+        <div class="legend"><i style="background:var(--arrow-1)"></i>1ª <i style="background:var(--arrow-2)"></i>2ª <i style="background:var(--arrow-3)"></i>3ª <i style="background:var(--c-blunder)"></i>giocata (se errore) <span class="kbd">← →</span></div>
       </div>
-      <div id="pos-info"></div>
-      <div class="legend"><i style="background:#5fd35f"></i>1ª <i style="background:#5aa0e6"></i>2ª <i style="background:#e6a23c"></i>3ª <i style="background:#e05b4b"></i>giocata (se errore)</div>
-      <div class="row">
-        <button id="prev">◀</button><button id="next">▶</button>
-        <span id="ply-label"></span>
-      </div>
-      <div id="moves" class="moves"></div>
-      <h3>Mosse migliori in questa posizione</h3>
+
+      <div id="pos-info" class="posinfo"></div>
+
+      <h3 class="sec">Mosse migliori</h3>
       <ol id="best" class="best"></ol>
+
+      <h3 class="sec">Notazione</h3>
+      <div id="moves" class="moves card"></div>
+
       <div id="brilliants"></div>
-      <h3>Errori principali</h3>
-      <ul id="mistakes" class="list"></ul>
+      <h3 class="sec">Errori principali</h3>
+      <ul id="mistakes" class="mlist"></ul>
+
+      <button id="btn-pgn" class="btn block" disabled><span data-icon="download"></span>Esporta PGN annotato</button>
     </div>
   </section>
 
   <section id="tab-scout" hidden>
-    <div class="row">
-      <input id="opp" placeholder="username avversario" autocomplete="off">
-      <button id="btn-scout">Analizza profilo</button>
+    <div class="searchbar">
+      <span data-icon="user"></span>
+      <input id="opp" placeholder="Username avversario" autocomplete="off" spellcheck="false" aria-label="Username avversario">
+      <button id="btn-scout" class="btn primary">Analizza</button>
     </div>
-    <button id="btn-detect" class="link">Rileva avversario dalla pagina</button>
-    <div id="scout-status" class="status"></div>
+    <button id="btn-detect" class="link"><span data-icon="target"></span>Rileva l'avversario dalla pagina aperta</button>
+    <div id="scout-status" class="status" role="status"></div>
+    <div id="scout-empty" class="empty">
+      <svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="44" fill="var(--surface-2)"/><circle cx="60" cy="60" r="30" fill="none" stroke="var(--surface-3)" stroke-width="6"/><circle cx="60" cy="60" r="16" fill="none" stroke="var(--surface-3)" stroke-width="6"/><circle cx="60" cy="60" r="5" fill="var(--accent)"/><path d="M60 60l30-30M82 28h10v10" fill="none" stroke="var(--accent)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <h2>Studia chi hai di fronte</h2>
+      <p>Profilo, rating, aperture preferite, punti deboli e consigli per prepararti, dai dati pubblici di chess.com.</p>
+    </div>
     <div id="scout-out"></div>
   </section>
-<details class="diag"><summary>Diagnostica</summary>
-    <p class="note">Se qualcosa non funziona, premi il pulsante e copia il rapporto.</p>
-    <div class="row"><button id="btn-diag">Esegui diagnostica</button><button id="btn-copy" disabled>Copia</button></div>
+
+  <details class="diag"><summary><span data-icon="info"></span>Diagnostica</summary>
+    <p class="muted">Se qualcosa non funziona, esegui la diagnostica e copia il rapporto.</p>
+    <div class="row"><button id="btn-diag" class="btn">Esegui diagnostica</button><button id="btn-copy" class="btn" disabled><span data-icon="copy"></span>Copia</button></div>
     <pre id="diag-out"></pre>
   </details>
 </main>

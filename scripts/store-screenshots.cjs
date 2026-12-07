@@ -27,7 +27,7 @@ const REVIEW = { ...mk(1, false), pgn: PGN, white: { username: 'Giulia', rating:
 games.unshift(REVIEW);
 
 const CAP = (t, s) => `<div style="position:fixed;left:60px;top:300px;width:560px;font:700 44px/1.15 system-ui;color:#fff">${t}<div style="font:400 22px/1.4 system-ui;color:#b9c2a8;margin-top:18px">${s}</div></div>`;
-const BG = 'html{background:radial-gradient(circle at 20% 30%,#3d5a24,#1b1d18 60%)!important}body{max-width:440px;margin:0 60px 0 auto!important;background:#1e1e1c;box-shadow:0 0 60px #000a;min-height:100vh}';
+const BG = 'html{background:radial-gradient(circle at 20% 30%,#3d5a24,#1b1d18 60%)!important}body{max-width:440px;margin:0 60px 0 auto!important;background:var(--bg);box-shadow:0 0 60px #000a;min-height:100vh}';
 
 (async () => {
   const ctx = await chromium.launchPersistentContext('/tmp/cks-profile', { headless: false, viewport: { width: 1280, height: 800 },
@@ -41,32 +41,32 @@ const BG = 'html{background:radial-gradient(circle at 20% 30%,#3d5a24,#1b1d18 60
     return j({ username: 'Marco', title: null, joined: 1500000000, last_online: 1765000000, status: 'basic', country: 'https://api.chess.com/pub/country/IT', followers: 12 });
   });
   const page = await ctx.newPage();
+  await page.emulateMedia({ colorScheme: process.env.SCHEME || 'dark' });
   const open = async () => { await page.goto(`chrome-extension://${id}/sidepanel.html`); await page.addStyleTag({ content: BG }); };
   const cap = (t, s) => page.evaluate((h) => document.body.insertAdjacentHTML('beforeend', h), CAP(t, s));
-  const shot = (n) => page.screenshot({ path: path.join(outDir, n) });
+  const shot = (n) => page.screenshot({ path: path.join(process.env.OUT || outDir, n) });
 
   await open();
   await page.fill('#me', 'Giulia'); await page.dispatchEvent('#me', 'change');
   await page.click('#btn-refresh'); await page.waitForSelector('#game-list li');
   await page.click('#game-list li:nth-child(1)');
-  await page.addStyleTag({ content: '#game-list{display:none}' });
   await page.waitForFunction(() => document.getElementById('bar').style.width === '100%', null, { timeout: 120000 });
-  await page.click('#moves .mv:nth-of-type(11)');
-  await page.evaluate(() => document.getElementById('review-head').scrollIntoView());
+  await page.locator('#moves .mv').nth(10).click();
+  await page.evaluate(() => { document.getElementById('graph').scrollIntoView({ block: 'start' }); window.scrollBy(0, -150); });
   await cap('Le mosse migliori, in ordine', 'Analisi con Stockfish 19 sulle tue partite finite: frecce, valutazione e varianti.');
   await shot('1-analisi.png');
 
-  await page.evaluate(() => { document.querySelectorAll('div[style*="position:fixed"]').forEach((e) => e.remove()); document.getElementById('moves').scrollIntoView(); });
+  await page.evaluate(() => { document.querySelectorAll('div[style*="position:fixed"]').forEach((e) => e.remove()); document.getElementById('best').scrollIntoView({ block: 'start' }); window.scrollBy(0, -150); });
   await cap('Errori, tattiche e matti mancati', 'Svista, pezzi in presa, occasioni mancate e mosse brillanti. Esporta il PGN annotato.');
   await shot('2-errori.png');
 
   await open();
   await page.click('[data-tab=scout]'); await page.fill('#opp', 'Marco'); await page.click('#btn-scout');
-  await page.waitForSelector('.tips');
+  await page.waitForSelector('.tips'); await page.evaluate(() => window.scrollTo(0, 0));
   await cap('Studia il tuo avversario', 'Profilo, rating, forma recente e consigli automatici dai dati pubblici.');
   await shot('3-scouting.png');
 
-  await page.evaluate(() => { document.querySelectorAll('div[style*="position:fixed"]').forEach((e) => e.remove()); [...document.querySelectorAll('h4')].find((h) => /Repertorio/.test(h.textContent)).scrollIntoView(); });
+  await page.evaluate(() => { document.querySelectorAll('div[style*="position:fixed"]').forEach((e) => e.remove()); const d=[...document.querySelectorAll('details.card')].find((h) => /Repertorio/.test(h.textContent)); d.open = true; d.scrollIntoView({ block: 'start' }); window.scrollBy(0, -150); });
   await cap('Il suo repertorio di aperture', 'Prima mossa, risposte a 1.e4 e 1.d4, linee più giocate e punteggio.');
   await shot('4-repertorio.png');
   await ctx.close();

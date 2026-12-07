@@ -8,6 +8,9 @@ Estensione (Manifest V3, pannello laterale) con due funzioni:
 2. **Scouting avversario** dalle API pubbliche di chess.com: profilo, rating, forma recente, aperture preferite
    (e relativo punteggio) con bianco e nero, ritmi di gioco, come vince/perde e consigli automatici.
 
+Interfaccia: design system con tema chiaro/scuro automatico, icone SVG, anelli di precisione, grafico del vantaggio
+cliccabile, scacchiera con coordinate e badge di valutazione, scheletri di caricamento e stati vuoti.
+
 Altre funzioni: lista mosse cliccabile e colorata, segnalazione dei **matti mancati**, cache delle analisi (le partite già
 analizzate si riaprono subito), velocità di analisi regolabile, **export del PGN annotato** (eval, ?!/?/??, mossa migliore),
 **tattiche** (pezzo lasciato in presa, occasione mancata, mossa brillante), **scontri diretti** con te, **andamento del rating** e **repertorio dell'avversario** (prima mossa, risposte a
