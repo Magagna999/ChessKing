@@ -24,5 +24,5 @@ chess.com e porta al ban. Lo scouting dell'avversario usa solo dati pubblici.
 - **Avversario**: scrivi l'username (o «Rileva avversario dalla pagina») e premi «Analizza profilo».
 
 ## Note tecniche
-- Stockfish 10 (WASM) e chess.js sono inclusi in `extension/engine` e `extension/lib` (licenze GPL / BSD nelle cartelle).
+- Stockfish 16 (WASM, valutazione NNUE; la rete `nn-5af11540bbfe.nnue`, ~40 MB, è in `extension/engine`) e chess.js sono inclusi in `extension/engine` e `extension/lib` (licenze GPL / BSD nelle cartelle).
 - I dati dello scouting si basano sulle ultime ~300 partite degli ultimi 3 mesi: con campioni piccoli le tendenze sono indicative.
