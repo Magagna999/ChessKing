@@ -1,7 +1,7 @@
 import { $, S, arrow, me, pieceImg } from './shared.js';
 import { Chess } from '../lib/chess.js';
 import { esc, icon } from '../ui.js';
-import { DAILY_GOAL, addPractice, dayKey, grade, isCorrect, pickDue, sanFor, streak } from '../training.js';
+import { DAILY_GOAL, addPractice, dayKey, grade, isCorrect, pickDaily, pickDue, sanFor, streak } from '../training.js';
 import { t } from '../i18n.js';
 
 // ---------- Allenamento ----------
@@ -12,7 +12,7 @@ async function markPractice() {
 }
 async function loadItems() { return ((await chrome.storage.local.get('tr:items'))['tr:items'] || []).filter((x) => x.me === me().toLowerCase()); }
 export async function trainHome(msg = '') {
-  const all = await loadItems(), due = pickDue(all, me(), Date.now(), 10);
+  const all = await loadItems(), due = pickDue(all, me(), Date.now(), 1000), today5 = pickDaily(all, me(), Date.now(), DAILY_GOAL);
   $('train-empty').hidden = all.length > 0; $('train-play').hidden = true;
   const out = $('train-home');
   if (!all.length) { out.innerHTML = ''; return; }
@@ -21,7 +21,7 @@ export async function trainHome(msg = '') {
   const goal = `<div class="goal"><div class="goalhead"><b>${icon('flame', 16)} ${t(st === 0 ? 'tr.streak0' : st === 1 ? 'tr.streak1' : 'tr.streak', { n: st })}</b><span>${t('tr.today', { n: Math.min(today, DAILY_GOAL), g: DAILY_GOAL })}</span></div><div class="gbar"><i style="width:${Math.min(100, Math.round((today / DAILY_GOAL) * 100))}%"></i></div></div>`;
   out.innerHTML = (msg ? `<div class="callout">${icon('info', 18)}<p>${esc(msg)}</p></div>` : '') + goal + `<div class="tstats"><div class="tile"><b>${due.length}</b><span>${t('tr.due')}</span></div><div class="tile"><b>${all.length}</b><span>${t('tr.total')}</span></div><div class="tile"><b>${learned}</b><span>${t('tr.mastered')}</span></div></div>`
     + (due.length ? `<button id="t-start" class="btn primary block"><span>${t('tr.start')}</span></button>` : `<div class="callout">${icon('info', 18)}<p>${t('tr.none')}</p></div>`);
-  if (due.length) $('t-start').addEventListener('click', () => trainStart(due, all));
+  if (due.length) $('t-start').addEventListener('click', () => trainStart(today5, all));
 }
 function trainStart(list, items) { S.T = { list, i: 0, ok: 0, items }; $('train-home').innerHTML = ''; $('train-play').hidden = false; trainShow(); }
 $('t-quit').addEventListener('click', () => { S.T = null; trainHome(); });
@@ -76,8 +76,8 @@ async function tAnswer(uci) {
   tDraw(ok ? { ok: uci.slice(2, 4) } : { bad: uci.slice(2, 4) });
   const san = sanFor(it.fen, uci), flip = tFlip();
   const f = $('tfeed'); f.hidden = false; f.className = 'tfeed ' + (ok ? 'ok' : 'no'); f.setAttribute('role', 'status');
-  f.innerHTML = ok ? `${icon('check', 16)} ${t('tr.ok')}<small>${esc(t('tr.okSub', { san, ev: it.ev }))}</small>`
-    : `${icon('alert', 16)} ${t('tr.no')}<small>${esc(t('tr.noSub', { best: it.bestSan, ev: it.ev, played: it.playedSan, loss: Math.round(it.loss) }))}</small>`;
+  const sub = (it.kind === 'line') ? (ok ? t('tr.lineOk') : t('tr.lineNo', { best: it.bestSan })) : (ok ? t('tr.okSub', { san, ev: it.ev }) : t('tr.noSub', { best: it.bestSan, ev: it.ev, played: it.playedSan, loss: Math.round(it.loss) }));
+  f.innerHTML = `${icon(ok ? 'check' : 'alert', 16)} ${t(ok ? 'tr.ok' : 'tr.no')}<small>${esc(sub)}</small>`;
   if (!ok) { const b = it.good[0]; $('tarrows').innerHTML = arrow(b.slice(0, 2), b.slice(2, 4), 'var(--arrow-1)', flip, 0.2); }
   $('t-show').hidden = true; $('t-next').hidden = false;
   $('t-next').firstElementChild.textContent = S.T.i + 1 >= S.T.list.length ? t('tr.again') : t('tr.next');
@@ -91,7 +91,7 @@ $('t-show').addEventListener('click', () => {
   const it = S.T.item; S.T.done = true;
   const b = it.good[0]; $('tarrows').innerHTML = arrow(b.slice(0, 2), b.slice(2, 4), 'var(--arrow-1)', tFlip(), 0.2);
   const f = $('tfeed'); f.hidden = false; f.className = 'tfeed no';
-  f.innerHTML = `${icon('info', 16)} ${esc(it.bestSan)}<small>${esc(t('tr.noSub', { best: it.bestSan, ev: it.ev, played: it.playedSan, loss: Math.round(it.loss) }))}</small>`;
+  f.innerHTML = `${icon('info', 16)} ${esc(it.bestSan)}<small>${esc(it.kind === 'line' ? t('tr.lineNo', { best: it.bestSan }) : t('tr.noSub', { best: it.bestSan, ev: it.ev, played: it.playedSan, loss: Math.round(it.loss) }))}</small>`;
   $('t-show').hidden = true; $('t-next').hidden = false;
   $('t-next').firstElementChild.textContent = S.T.i + 1 >= S.T.list.length ? t('tr.again') : t('tr.next');
   chrome.storage.local.get('tr:items').then(({ 'tr:items': a = [] }) => chrome.storage.local.set({ 'tr:items': a.map((x) => (x.id === it.id && x.me === it.me ? grade(it, false) : x)) })).then(markPractice);

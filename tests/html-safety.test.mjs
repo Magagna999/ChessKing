@@ -23,6 +23,7 @@ test('i campi esterni nei template HTML sono sempre protetti da esc()', () => {
   for (const f of files) {
     readFileSync('extension/' + f, 'utf8').split('\n').forEach((line, n) => {
       if (!/<[a-z/]/i.test(line) || !line.includes('${')) return; // solo righe che producono HTML
+      if (/\bh`/.test(line)) return; // template h`…`: l'escape è automatico (testato in html.test.mjs)
       if (/\ba\.download\b/.test(line) || /^\s*(const ckey|\/\/)/.test(line)) return;
       for (const e of exprs(line)) {
         // espressioni annidate (template dentro template) sono analizzate a parte quando contengono HTML

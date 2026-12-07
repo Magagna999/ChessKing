@@ -1,4 +1,4 @@
-import { $, S, errText, clickable, date, me, outcomeOf, pageInfo, resName, setStatus, useFull } from './shared.js';
+import { $, S, isWhite, errText, clickable, date, me, outcomeOf, pageInfo, resName, setStatus, useFull } from './shared.js';
 import { TC_ICON, esc, icon } from '../ui.js';
 import { Chess } from '../lib/chess.js';
 import { Engine } from '../engine.js';
@@ -23,11 +23,16 @@ export async function loadList() {
     setStatus($('game-status'), errText(e), true);
     return null;
   }
+  paintList();
+  return S.games;
+}
+export function paintList() {
   setStatus($('game-status'), S.games.length ? '' : t('p.noGames'));
+  $('game-list').hidden = false;
   const ul = $('game-list'); ul.innerHTML = '';
   $('game-empty').hidden = S.games.length > 0;
   S.games.slice(0, 15).forEach((g, i) => {
-    const white = g.white.username.toLowerCase() === me().toLowerCase();
+    const white = isWhite(g);
     const opp = white ? g.black : g.white, mine = white ? g.white : g.black;
     const o = outcomeOf(mine.result);
     const li = document.createElement('li');
@@ -38,7 +43,6 @@ export async function loadList() {
     clickable(li, () => analyzeGame(g));
     ul.appendChild(li);
   });
-  return S.games;
 }
 $('btn-refresh').addEventListener('click', loadList);
 
@@ -65,6 +69,15 @@ async function saveCache(key, an) {
   } catch (e) { logErr('cache analisi', e); }
 }
 
+// Segnale discreto a fine analisi se non stai guardando il pannello: un «✓» sull'icona (nessun permesso in più).
+export function notifyDone() {
+  if (!document.hidden || !$('notify').checked) return;
+  chrome.action.setBadgeBackgroundColor({ color: '#2e9d57' }); chrome.action.setBadgeText({ text: '✓' });
+}
+const clearBadge = () => chrome.action.setBadgeText({ text: '' });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) clearBadge(); });
+clearBadge();
+
 export const evalWhite = (i) => evalWhiteImpl(S.R, i);
 export const classify = (i) => classifyImpl(S.R, i);
 
@@ -80,7 +93,7 @@ export async function analyzeGame(g) {
   for (const m of hist) { rep.move(m.san); fens.push(rep.fen()); sans.push(m.san); }
   const finalOver = rep.isGameOver(), finalMate = rep.isCheckmate();
 
-  const white = g.white.username.toLowerCase() === me().toLowerCase();
+  const white = isWhite(g);
   S.R = { g, fens, sans, hist, an: [], cur: 0, white };
   $('game-empty').hidden = true; $('game-list').hidden = true;
   $('review').hidden = false; setStatus($('game-status'), ''); $('btn-pgn').disabled = true; $('btn-share').disabled = true; $('btn-lichess').disabled = true;
@@ -124,6 +137,7 @@ export async function analyzeGame(g) {
   if (my !== S.run) return;
   saveCache(ckey, S.R.an);
   $('progress').classList.add('done');
+  notifyDone();
   $('acc').classList.remove('pop'); void $('acc').offsetWidth; $('acc').classList.add('pop');   // piccolo segnale visivo di analisi completata
   summarize(); drawGraph(); render(); recordProgress();
 }

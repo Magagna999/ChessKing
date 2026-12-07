@@ -36,6 +36,17 @@
     </div>
     <div id="watch" class="watch" hidden><i></i><span id="watch-text"></span></div>
     <div class="callout"><span data-icon="info"></span><p data-i18n-html="h.callout">Il motore analizza solo partite <b>già terminate</b>: nessun aiuto durante le partite in corso.</p></div>
+    <details class="diag" id="more-src"><summary><span data-icon="download"></span><span data-i18n="src.h">Altre fonti</span></summary>
+      <label class="fld"><span data-i18n="src.pgnLabel">Incolla un PGN (solo partite terminate)</span>
+        <textarea id="pgn-in" rows="5" spellcheck="false" placeholder="[White &quot;…&quot;] 1. e4 e5 …" aria-label="PGN"></textarea></label>
+      <div class="row"><button id="btn-pgn-go" class="btn"><span data-i18n="src.pgnGo">Analizza PGN</span></button></div>
+      <hr>
+      <label class="fld"><span data-i18n="src.liUser">Utente Lichess</span>
+        <input id="lichess-user" autocomplete="off" spellcheck="false" maxlength="30" aria-label="Lichess"></label>
+      <div class="row"><button id="btn-lichess-games" class="btn"><span data-i18n="src.liLoad">Carica le mie partite da Lichess</span></button>
+        <button id="btn-lichess-revoke" class="link" hidden><span data-i18n="src.liRevoke">Revoca il permesso per Lichess</span></button></div>
+      <p class="muted" data-i18n="src.liNote">Facoltativo. Chrome chiede il permesso per lichess.org e a Lichess viene inviato solo il nome utente scritto qui. Le partite restano sul tuo dispositivo.</p>
+    </details>
     <div id="game-status" class="status" role="status"></div>
     <ul id="game-list" class="glist"></ul>
     <div id="game-empty" class="empty">
@@ -155,6 +166,9 @@
     </label></div>
       <div class="setrow"><label class="switch" title="Quando la partita aperta termina, l'analisi parte da sola" data-i18n-title="h.autoT">
       <input type="checkbox" id="auto" checked><span class="sw"></span><span class="swl" data-i18n="h.auto">Analisi automatica a fine partita</span>
+    </label></div>
+      <div class="setrow"><label class="switch" title="Se non stai guardando il pannello, mostra un segno sull'icona quando l'analisi è finita" data-i18n-title="h.notifyT">
+      <input type="checkbox" id="notify" checked><span class="sw"></span><span class="swl" data-i18n="h.notify">Segnala sull'icona a fine analisi</span>
     </label></div>
       <div class="setrow"><label class="switch" title="Facoltativo. Se attivo, la posizione consultata viene inviata a lichess.org per mostrare cosa giocano i maestri. Nient'altro." data-i18n-title="ms.onT">
       <input type="checkbox" id="masters-on"><span class="sw"></span><span class="swl" data-i18n="ms.on">Confronto con i maestri (invia le posizioni a Lichess)</span>

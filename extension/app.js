@@ -10,6 +10,7 @@ import { $, me, pageInfo } from './views/shared.js';
 import { renderProgress } from './views/progress.js';
 import { trainHome } from './views/train.js';
 import './views/scout.js';
+import './views/sources.js';
 import { setMastersEnabled } from './views/masters.js';
 import { MASTERS_ORIGIN } from './masters.js';
 
@@ -41,7 +42,8 @@ let lastTab = 'game';
 document.querySelectorAll('.tab').forEach((b) => b.addEventListener('click', () => { lastTab = b.dataset.tab; showTab(lastTab); }));
 $('btn-settings').addEventListener('click', () => showTab($('tab-settings').hidden ? 'settings' : lastTab));
 const paintMe = () => { $('me-avatar').innerHTML = $('me').value.trim() ? avatar($('me').value.trim(), 28) : ''; };
-chrome.storage.local.get(['me', 'speed', 'auto', 'masters']).then(async ({ me, speed, auto: a, masters }) => {
+chrome.storage.local.get(['me', 'speed', 'auto', 'masters', 'notify']).then(async ({ me, speed, auto: a, masters, notify }) => {
+  if (notify === false) $('notify').checked = false;
   if (me) $('me').value = me; if (speed) $('speed').value = speed; if (a === false) $('auto').checked = false;
   paintMe(); auto.reset();
   // confronto con i maestri: resta attivo solo se l'utente l'ha acceso E il permesso è ancora concesso
@@ -60,6 +62,7 @@ $('masters-on').addEventListener('change', async () => {
   } else await chrome.permissions.remove({ origins: [MASTERS_ORIGIN] }).catch(() => {});
   chrome.storage.local.set({ masters: on }); setMastersEnabled(on);
 });
+$('notify').addEventListener('change', () => chrome.storage.local.set({ notify: $('notify').checked }));
 $('auto').addEventListener('change', () => { chrome.storage.local.set({ auto: $('auto').checked }); auto.reset(); });
 
 if (HAS_FULL) {

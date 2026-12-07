@@ -32,6 +32,6 @@ test('client: cache, richieste in coda e distanziate, errori con stato', async (
 });
 test('manifest: il permesso per Lichess è facoltativo, non obbligatorio', () => {
   const m = JSON.parse(readFileSync('extension/manifest.json', 'utf8'));
-  assert.deepEqual(m.optional_host_permissions, ['https://explorer.lichess.ovh/*']);
+  assert.deepEqual(m.optional_host_permissions, ['https://explorer.lichess.ovh/*', 'https://lichess.org/*']);   // facoltativi: chiesti solo quando l'utente attiva la funzione
   assert.ok(!m.host_permissions.some((h) => /lichess/.test(h)));
 });

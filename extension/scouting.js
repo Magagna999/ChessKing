@@ -8,7 +8,7 @@ const outcome = (r) => (WIN.includes(r) ? 'w' : DRAW.includes(r) ? 'd' : 'l');
 
 export function openingName(g) {
   const m = (g.pgn || '').match(/\[ECOUrl "[^"]*\/openings\/([^"]+)"\]/);
-  if (!m) return tr('s.unknown');
+  if (!m) { const o = (g.pgn || '').match(/\[Opening "([^"]+)"\]/); return o ? o[1].split(':')[0].trim() : tr('s.unknown'); }
   const parts = m[1].split('-');
   const cut = parts.findIndex((p) => /\d/.test(p));
   return (cut > 0 ? parts.slice(0, cut) : parts).slice(0, 4).join(' ');
