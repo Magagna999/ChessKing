@@ -260,3 +260,30 @@ test('analisi automatica: la partita aperta su chess.com, appena presente nell�
   assert.equal(await page.locator('#acc .accbox').count(), 2);
   assert.deepEqual(errors, []);
 }));
+
+test('confronto con i maestri: spento di default, nessuna richiesta; acceso mostra le mosse dei maestri', T, () => withPanel(async ({ ctx, page, errors }) => {
+  const asked = [];
+  await ctx.route('https://explorer.lichess.ovh/**', (r) => {
+    asked.push(r.request().url());
+    r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ white: 60, draws: 30, black: 10,
+      moves: [{ uci: 'e2e4', san: 'e4', white: 40, draws: 20, black: 10 }, { uci: 'd2d4', san: 'd4', white: 20, draws: 10, black: 0 }],
+      topGames: [{ id: 'AbCd1234', white: { name: '<b>Kasparov</b>', rating: 2851 }, black: { name: 'Topalov', rating: 2700 }, year: 1999 }] }) });
+  });
+  await page.fill('#me', 'Giulia'); await page.dispatchEvent('#me', 'change');
+  await page.click('#btn-refresh'); await page.waitForSelector('#game-list li');
+  await page.click('#game-list li:nth-child(1)');
+  await page.waitForFunction(() => document.getElementById('progress').classList.contains('done'), null, { timeout: 120000 });
+  assert.equal(await page.isHidden('#masters-sec'), true);
+  assert.equal(asked.length, 0); // spento: nessuna posizione esce dal pannello
+  // il permesso vero richiede una finestra di Chrome: qui lo simuliamo come «concesso»
+  await page.evaluate(() => { chrome.permissions.request = async () => true; });
+  await page.click('#btn-settings'); await page.click('#masters-on + .sw'); await page.click('#btn-settings');
+  await page.waitForSelector('#masters .mlines li', { timeout: 15000 });
+  assert.match(await page.textContent('#masters'), /e4/);
+  assert.match(await page.textContent('#masters .mgames'), /<b>Kasparov<\/b>/); // il testo esterno è mostrato come testo, non come HTML
+  assert.equal(await page.locator('#masters .mgames b').count(), 0);
+  assert.ok(asked.length >= 1 && asked.every((u) => !/marco|giulia/i.test(u) && !/%200%20\d/.test(u))); // niente username né contatori
+  await page.click('#btn-settings'); await page.click('#masters-on + .sw');
+  assert.equal(await page.isHidden('#masters-sec'), true);
+  assert.deepEqual(errors, []);
+}));

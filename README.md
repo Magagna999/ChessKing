@@ -8,7 +8,7 @@ Tutto gira nel browser, senza server né account. Interfaccia in **italiano e in
 
 ![Analisi partita](store/screenshots/1-analisi.png)
 
-> **Stato del progetto.** Il codice è completo e coperto da 86 test automatici veloci e 19 test end-to-end (eseguiti anche in CI
+> **Stato del progetto.** Il codice è completo e coperto da 90 test automatici veloci e 20 test end-to-end (eseguiti anche in CI
 > su GitHub); l'interfaccia è stata verificata in Chromium con dati simulati. Non è ancora stato provato su chess.com reale (l'ambiente di sviluppo non ci può accedere): al primo uso
 > esegui la **Diagnostica** (vedi sotto) e segnala eventuali problemi.
 
@@ -25,6 +25,7 @@ Tutto gira nel browser, senza server né account. Interfaccia in **italiano e in
   nell'archivio pubblico delle partite finite parte l'analisi.
 - **Esporta PGN annotato** (eval, ?!/?/??, mossa migliore), **Apri su Lichess** (copia il PGN e apre la pagina di
   importazione; incolli tu) e **Immagine da condividere** (PNG 1080×1080 con esito, precisione, errori e grafico).
+- **Confronto con i maestri** (*facoltativo, spento di default*): cosa giocano i maestri nella posizione, con la tua mossa evidenziata. Attivandolo (Impostazioni) Chrome chiede un permesso e viene inviata a Lichess **solo la posizione** (FEN), mai username o partite.
 - **Stima del tempo rimanente** durante l'analisi e pulsante **Annulla**.
 - **Approfondisci questa posizione**: rianalizza a fondo la posizione corrente (solo a revisione completata, non altera il riepilogo).
 - Cache delle analisi, velocità regolabile, 4 temi di scacchiera.
@@ -96,9 +97,9 @@ conviene con velocità «Profonda».
 
 ## Sviluppo e test
 ```bash
-npm test                              # 86 test automatici veloci (logica pura, contrasti, sicurezza HTML, Node ≥ 20)
+npm test                              # 90 test automatici veloci (logica pura, contrasti, sicurezza HTML, Node ≥ 20)
 npm install && npx playwright install chromium
-npm run test:e2e                      # 19 test end-to-end in Chromium con l'estensione caricata e chess.com simulato
+npm run test:e2e                      # 20 test end-to-end in Chromium con l'estensione caricata e chess.com simulato
 npm run pack                          # dist/chessking-<versione>.zip per il Chrome Web Store
 node scripts/store-screenshots.cjs    # rigenera gli screenshot 1280×800 (Playwright, dati di esempio)
 ```
@@ -119,14 +120,14 @@ Struttura di `extension/`:
 | `errlog.js`, `errtext.js` | registro degli errori ignorati e messaggi d'errore comprensibili |
 | `diagnostics.js`, `content.js`, `background.js` | diagnostica, script di pagina, pannello laterale |
 
-I test end-to-end (`tests/e2e/`) coprono: tutte le schede in italiano/inglese e tema chiaro/scuro, errore dell'API, analisi completa con export di PGN e immagine, stima del tempo e annullamento, analisi approfondita, scouting, allenamento da tastiera, progressi, esportazione/importazione dei dati, lingua e tema, Lichess, accesso da tastiera, analisi automatica a fine partita e content script su pagine chess.com simulate e protezione da HTML iniettato nei dati di chess.com. Due test statici controllano anche che i campi esterni nell'HTML passino sempre da `esc()` e che i contrasti rispettino il livello AA.
+I test end-to-end (`tests/e2e/`) coprono: il confronto con i maestri (spento di default, nessuna richiesta finché non lo attivi), tutte le schede in italiano/inglese e tema chiaro/scuro, errore dell'API, analisi completa con export di PGN e immagine, stima del tempo e annullamento, analisi approfondita, scouting, allenamento da tastiera, progressi, esportazione/importazione dei dati, lingua e tema, Lichess, accesso da tastiera, analisi automatica a fine partita e content script su pagine chess.com simulate e protezione da HTML iniettato nei dati di chess.com. Due test statici controllano anche che i campi esterni nell'HTML passino sempre da `esc()` e che i contrasti rispettino il livello AA.
 
 Le funzioni pure ricevono le dipendenze per parametro, quindi si testano senza browser; `tests/i18n.test.mjs` verifica che
 ogni testo esista in entrambe le lingue con gli stessi segnaposto.
 
 ## Privacy
 Nessun server, nessuna analitica. Username, preferenze, cache, statistiche ed esercizi stanno solo nel
-`chrome.storage.local`; la rete è usata solo per le API pubbliche di chess.com. Dettagli in [`PRIVACY.md`](PRIVACY.md).
+`chrome.storage.local`; la rete è usata solo per le API pubbliche di chess.com (e, solo se attivi il confronto con i maestri, per inviare la posizione a Lichess). Dettagli in [`PRIVACY.md`](PRIVACY.md).
 
 ## Pubblicazione sul Chrome Web Store
 Testi della scheda e giustificazione dei permessi in [`store/LISTING.md`](store/LISTING.md), icona 1024 px in

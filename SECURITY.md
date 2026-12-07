@@ -13,7 +13,7 @@ reso pubblico dopo la correzione.
 - file del motore o librerie alterati rispetto a quelli dichiarati in `THIRD_PARTY_NOTICES.md`.
 
 ## Principi di progetto
-- Permessi minimi: `sidePanel`, `storage` e solo `https://www.chess.com/*` e `https://api.chess.com/*`.
+- Permessi minimi: `sidePanel`, `storage` e solo `https://www.chess.com/*` e `https://api.chess.com/*`. In più un solo permesso **facoltativo** (`https://explorer.lichess.ovh/*`), chiesto solo se l'utente attiva il confronto con i maestri; vedi `PRIVACY.md`.
 - Nessun codice remoto: motore (WebAssembly) e librerie sono nel pacchetto; la politica di sicurezza dei contenuti
   consente solo `'self'` e `'wasm-unsafe-eval'`.
 - Dati solo in locale (`chrome.storage.local`); nessun server, nessuna analitica.

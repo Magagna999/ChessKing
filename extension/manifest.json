@@ -11,6 +11,9 @@
     "https://www.chess.com/*",
     "https://api.chess.com/*"
   ],
+  "optional_host_permissions": [
+    "https://explorer.lichess.ovh/*"
+  ],
   "background": {
     "service_worker": "background.js"
   },

@@ -102,18 +102,29 @@ Controllo di cosa serve a un repository pubblico, anche per la sicurezza:
 
 Da fare dalle impostazioni di GitHub o con una decisione del titolare: protezione del ramo `main`, attivare la segnalazione privata delle vulnerabilità e la scansione dei segreti, controllare perché GitHub non riconosce la licenza, dichiarare la licenza di icona e mascotte, scegliere un nome senza «chess.com» nel titolo dello store, e decidere se cambiare l'email personale visibile nel primo commit.
 
+## Fase 9 – Confronto con i maestri (opzionale)
+Richiesto esplicitamente dall'utente, dopo che era stato tenuto fuori per motivi di privacy. Scelte fatte per non tradire il principio «tutto in locale»:
+
+1. **Spento di default**. Nelle Impostazioni c'è un interruttore che dichiara a chiare lettere che le posizioni vengono inviate a Lichess.
+2. **Permesso facoltativo**: `optional_host_permissions` per `https://explorer.lichess.ovh/*`. Chrome lo chiede solo quando si attiva l'interruttore e viene rimosso quando si spegne; se l'utente rifiuta, l'opzione resta spenta. All'avvio l'opzione resta attiva solo se anche il permesso è ancora concesso.
+3. **Dati minimi**: va fuori solo la posizione (FEN senza numero di mossa), niente username né partita. Un test controlla l'indirizzo delle richieste.
+4. **Gentile col servizio**: richieste una alla volta, distanziate di 700 ms, attesa di 350 ms mentre si scorrono le mosse, cache in memoria.
+5. **Cosa mostra**: sotto le mosse migliori, le mosse più giocate dai maestri nella posizione con percentuali bianco/patta/nero, l'evidenza della mossa che hai giocato («giocata da N maestri» oppure «nessun maestro l'ha giocata») e le partite di riferimento con link a Lichess. I nomi arrivano da fuori e passano da `esc()`.
+6. Informativa privacy, scheda dello store e `SECURITY.md` aggiornate.
+
+Limite noto: dall'ambiente di sviluppo `explorer.lichess.ovh` non era raggiungibile, quindi la funzione è provata solo con risposte simulate. Se Lichess richiede un accesso per questo servizio (risposta 401/403) l'estensione mostra un messaggio chiaro e non funziona finché non lo si gestisce.
+
 ## Come è verificato
-- **86 test veloci** (`npm test`): logica pura, chiavi di traduzione, contrasti AA, sicurezza dell'HTML, backup, errori, informativa.
-- **19 test end-to-end** (`npm run test:e2e`): Chromium con l'estensione caricata e API di chess.com simulate.
+- **90 test veloci** (`npm test`): logica pura, chiavi di traduzione, contrasti AA, sicurezza dell'HTML, backup, errori, informativa.
+- **20 test end-to-end** (`npm run test:e2e`): Chromium con l'estensione caricata e API di chess.com simulate.
 - **CI su GitHub**: entrambi i gruppi su ogni push della pull request.
 
 ## Cosa non è stato verificato
 - **Il sito reale di chess.com.** Selettori della pagina, riconoscimento della fine partita e ritardo di comparsa nell'archivio
   pubblico sono stati provati solo su pagine simulate. È il primo test da fare: aprire una partita finita, premere **Analizza partita
   aperta** e, se serve, usare **Diagnostica** (Impostazioni) per ottenere un rapporto da condividere.
-- **Il confronto con le partite dei maestri** non è stato fatto: richiederebbe l'API di Lichess, quindi un permesso in più nel
-  manifest e l'invio delle posizioni a un servizio esterno. Se lo si vuole, va introdotto come opzione da attivare e dichiarata
-  nell'informativa privacy.
+- **Il confronto con i maestri** (fase 9) è provato solo con risposte simulate di Lichess: il servizio reale non era raggiungibile
+  e potrebbe richiedere un accesso.
 - Il **watcher dell'analisi automatica** è coperto da un test end-to-end su una pagina chess.com simulata (rileva la partita aperta e avvia l'analisi), ma non è provato sul sito reale.
 
 ## Da fare a mano
