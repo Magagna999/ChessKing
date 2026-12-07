@@ -29,6 +29,11 @@ export async function runDiagnostics({ pageInfo, me }) {
     return `${a.length} mesi, ultimo ${a[a.length - 1] ? a[a.length - 1].split('/').slice(-2).join('/') : '–'}`;
   }, out);
 
+  await t('Analisi automatica', async () => {
+    const s = await chrome.storage.local.get(['auto']);
+    return s.auto === false ? 'disattivata' : 'attiva';
+  }, out);
+
   await t('Motore Stockfish', async () => {
     const e = new Engine();
     try {

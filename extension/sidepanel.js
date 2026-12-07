@@ -2,6 +2,7 @@ import { Chess } from './lib/chess.js';
 import { Engine } from './engine.js';
 import { recentGames, gameIdOf, scout } from './chesscom.js';
 import { runDiagnostics } from './diagnostics.js';
+import { createAutoAnalyzer } from './watcher.js';
 import { winPct, evalWhite as evalWhiteImpl, classify as classifyImpl, accuracy, annotatedPgn, TACTIC_TXT } from './analysis.js';
 import { esc, icon, LOGO, TC_ICON, avatar, ring, donut, wdlBar, scoreBar, evalChart, sparkArea, BADGE } from './ui.js';
 
@@ -16,19 +17,26 @@ const setStatus = (el, msg, err = false) => { el.textContent = msg || ''; el.cla
 // ---------- Icone, logo, tab ----------
 document.querySelectorAll('[data-icon]').forEach((el) => { el.outerHTML = icon(el.dataset.icon, 18); });
 $('logo').innerHTML = LOGO;
-document.querySelectorAll('.tab').forEach((b) => b.addEventListener('click', () => {
-  document.querySelectorAll('.tab').forEach((x) => { x.classList.toggle('active', x === b); x.setAttribute('aria-selected', x === b); });
-  $('tab-game').hidden = b.dataset.tab !== 'game';
-  $('tab-scout').hidden = b.dataset.tab !== 'scout';
-}));
+function showTab(name) {
+  document.querySelectorAll('.tab').forEach((x) => { const on = x.dataset.tab === name; x.classList.toggle('active', on); x.setAttribute('aria-selected', on); });
+  $('tab-game').hidden = name !== 'game';
+  $('tab-scout').hidden = name !== 'scout';
+}
+document.querySelectorAll('.tab').forEach((b) => b.addEventListener('click', () => showTab(b.dataset.tab)));
 const paintMe = () => { $('me-avatar').innerHTML = $('me').value.trim() ? avatar($('me').value.trim(), 28) : ''; };
-chrome.storage.local.get(['me', 'speed']).then(({ me, speed }) => { if (me) $('me').value = me; if (speed) $('speed').value = speed; paintMe(); });
+chrome.storage.local.get(['me', 'speed', 'auto']).then(({ me, speed, auto: a }) => {
+  if (me) $('me').value = me; if (speed) $('speed').value = speed; if (a === false) $('auto').checked = false;
+  paintMe(); auto.reset();
+});
 $('speed').addEventListener('change', () => chrome.storage.local.set({ speed: $('speed').value }));
 $('me').addEventListener('input', paintMe);
-$('me').addEventListener('change', () => chrome.storage.local.set({ me: $('me').value.trim() }));
+$('me').addEventListener('change', () => { chrome.storage.local.set({ me: $('me').value.trim() }); auto.reset(); });
+$('auto').addEventListener('change', () => { chrome.storage.local.set({ auto: $('auto').checked }); auto.reset(); });
 
 async function pageInfo() {
-  const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+  // `?tabId=N` (solo per i test automatici) indica la scheda da osservare al posto di quella attiva.
+  const tid = +new URLSearchParams(location.search).get('tabId');
+  const [tab] = tid ? [await chrome.tabs.get(tid)] : await chrome.tabs.query({ active: true, currentWindow: true });
   if (!tab || !/^https:\/\/www\.chess\.com\//.test(tab.url || '')) return null;
   try { return await chrome.tabs.sendMessage(tab.id, { type: 'getPageInfo' }); } catch { return { url: tab.url, players: [] }; }
 }
@@ -138,6 +146,24 @@ async function analyzeGame(g) {
   $('progress').classList.add('done');
   summarize(); drawGraph(); render();
 }
+
+// ---------- Analisi automatica a fine partita ----------
+function setWatch(s) {
+  const el = $('watch');
+  el.hidden = !s.text;
+  el.className = 'watch ' + s.state;
+  $('watch-text').textContent = s.text;
+}
+const auto = createAutoAnalyzer({
+  getInfo: pageInfo, getMe: me, isEnabled: () => $('auto').checked,
+  fetchGames: (u) => recentGames(u, { months: new Date().getUTCDate() <= 1 ? 2 : 1, max: 60 }),
+  gameIdOf,
+  onFound: async (g) => { showTab('game'); await analyzeGame(g); },
+  onStatus: setWatch,
+});
+chrome.runtime.onMessage.addListener((msg) => { if (msg && msg.type === 'gameOverHint') auto.hint(msg.gameId); });
+chrome.tabs.onActivated.addListener(() => auto.pageChanged());
+chrome.tabs.onUpdated.addListener((_id, ch, tab) => { if (tab.active && (ch.url || ch.status === 'complete')) auto.pageChanged(); });
 
 // Torna all'elenco partite.
 function backToList() { $('review').hidden = true; $('game-list').hidden = false; $('game-empty').hidden = games.length > 0; if (engine) { engine.destroy(); engine = null; } run++; }

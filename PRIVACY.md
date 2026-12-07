@@ -8,7 +8,7 @@ ChessKing è un'estensione per browser che gira interamente sul tuo dispositivo.
 - **Username chess.com** che inserisci, **velocità di analisi** scelta e **analisi già calcolate** (cache): salvati
   solo nel `chrome.storage.local` del tuo browser. Non vengono inviati a nessun server nostro.
 - **Pagina chess.com aperta:** lo script di contenuto legge solo l'ID della partita e i nomi dei giocatori dall'URL e
-  dalla pagina, per precompilare i campi. Non legge né trasmette mosse, messaggi o altri contenuti.
+  dalla pagina, per precompilare i campi. Cerca inoltre nella pagina la comparsa di un elemento “game over” (solo i nomi di classe) per sapere che la partita è finita. Non legge né trasmette mosse, messaggi o altri contenuti.
 
 ## Comunicazioni di rete
 L'estensione contatta **solo** le API pubbliche di chess.com (`https://api.chess.com/pub/…`) per scaricare profilo,

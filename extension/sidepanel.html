@@ -32,6 +32,10 @@
         <select id="speed"><option value="250">Veloce</option><option value="450" selected>Normale</option><option value="1000">Profonda</option></select>
       </label>
     </div>
+    <label class="switch" title="Quando la partita aperta termina, l'analisi parte da sola">
+      <input type="checkbox" id="auto" checked><span class="sw"></span><span class="swl">Analisi automatica a fine partita</span>
+    </label>
+    <div id="watch" class="watch" hidden><i></i><span id="watch-text"></span></div>
     <div class="callout"><span data-icon="info"></span><p>Il motore analizza solo partite <b>già terminate</b>: nessun aiuto durante le partite in corso.</p></div>
     <div id="game-status" class="status" role="status"></div>
     <ul id="game-list" class="glist"></ul>

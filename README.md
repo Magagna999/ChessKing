@@ -11,6 +11,11 @@ Estensione (Manifest V3, pannello laterale) con due funzioni:
 Interfaccia: design system con tema chiaro/scuro automatico, icone SVG, anelli di precisione, grafico del vantaggio
 cliccabile, scacchiera con coordinate e badge di valutazione, scheletri di caricamento e stati vuoti.
 
+**Analisi automatica a fine partita:** con il pannello aperto su una pagina di partita (e il tuo username inserito)
+l'estensione controlla l'archivio pubblico di chess.com e, appena la partita risulta terminata, avvia da sola
+l'analisi. La pagina fornisce solo un indizio ("game over") per anticipare i controlli; in ogni caso il motore parte
+solo quando la partita è nell'archivio delle partite finite. Si disattiva dall'interruttore nel pannello.
+
 Altre funzioni: lista mosse cliccabile e colorata, segnalazione dei **matti mancati**, cache delle analisi (le partite già
 analizzate si riaprono subito), velocità di analisi regolabile, **export del PGN annotato** (eval, ?!/?/??, mossa migliore),
 **tattiche** (pezzo lasciato in presa, occasione mancata, mossa brillante), **scontri diretti** con te, **andamento del rating** e **repertorio dell'avversario** (prima mossa, risposte a

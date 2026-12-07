@@ -27,3 +27,21 @@ function pageInfo() {
 chrome.runtime.onMessage.addListener((msg, _s, send) => {
   if (msg && msg.type === 'getPageInfo') send(pageInfo());
 });
+
+// Indizio di "partita finita": compare un pannello/elemento "game over". È solo un suggerimento per anticipare il
+// controllo dell'archivio; la partita viene comunque analizzata solo quando risulta terminata su chess.com.
+(function watchGameOver() {
+  const idOf = () => (location.pathname.match(/\/(?:game\/)?(?:live|daily)\/(?:game\/)?(\d+)/) || [])[1] || null;
+  let hinted = null, lastPath = location.pathname, timer = null;
+  const check = () => {
+    if (location.pathname !== lastPath) { lastPath = location.pathname; hinted = null; }
+    const id = idOf();
+    if (!id || hinted === id) return;
+    if (document.querySelector('[class*="game-over"], [data-cy*="game-over"], [class*="gameOver"]')) {
+      hinted = id;
+      try { chrome.runtime.sendMessage({ type: 'gameOverHint', gameId: id }).catch(() => {}); } catch { /* estensione ricaricata */ }
+    }
+  };
+  new MutationObserver(() => { clearTimeout(timer); timer = setTimeout(check, 800); })
+    .observe(document.body, { childList: true, subtree: true });
+})();
