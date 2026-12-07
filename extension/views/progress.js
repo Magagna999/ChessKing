@@ -69,7 +69,7 @@ $('file-import').addEventListener('change', async (e) => {
   if (!f) return;
   try {
     const b = parseBackup(await f.text());
-    const cur = await chrome.storage.local.get(['st:records', 'tr:items']);
+    const cur = await chrome.storage.local.get(['st:records', 'tr:items', 'tr:days']);
     await chrome.storage.local.set(mergeBackup(cur, b));
     setStatus($('data-status'), t('pr.importOk', { r: b.records.length, i: b.items.length }));
     renderProgress();

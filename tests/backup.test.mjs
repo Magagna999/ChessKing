@@ -10,7 +10,7 @@ test('esporta e rilegge gli stessi dati', () => {
   const b = buildBackup(store, '1.0.0', 123);
   assert.equal(b.exportedAt, 123);
   assert.equal(b.settings.cc, undefined);
-  assert.deepEqual(parseBackup(JSON.stringify(b)), { records: store['st:records'], items: store['tr:items'], settings: { me: 'Giulia', lang: 'en', board: 'blue' } });
+  assert.deepEqual(parseBackup(JSON.stringify(b)), { records: store['st:records'], items: store['tr:items'], days: {}, settings: { me: 'Giulia', lang: 'en', board: 'blue' } });
 });
 
 test('file non valido o non ChessKing viene rifiutato', () => {
@@ -32,4 +32,13 @@ test('unione: nessun duplicato, i progressi di ripasso esistenti prevalgono, tet
   assert.equal(m['tr:items'].find((i) => i.id === 'x').box, 3);
   assert.equal(m['tr:items'].length, 2);
   assert.equal(mergeBackup({}, { records: Array.from({ length: 10 }, (_, i) => rec('r' + i, i)), items: [] }, 4)['st:records'].length, 4);
+});
+
+test('i giorni di allenamento viaggiano nel backup e si uniscono prendendo il valore maggiore', () => {
+  const store = { 'tr:days': { giulia: { '2026-06-10': 2, '2026-06-09': 1 } } };
+  const p = parseBackup(JSON.stringify(buildBackup(store, '1')));
+  assert.deepEqual(p.days, store['tr:days']);
+  const m = mergeBackup({ 'tr:days': { giulia: { '2026-06-10': 5 } } }, { records: [], items: [], days: { giulia: { '2026-06-10': 2, '2026-06-08': 3 }, marco: { '2026-06-01': 1 } } });
+  assert.deepEqual(m['tr:days'], { giulia: { '2026-06-10': 5, '2026-06-08': 3 }, marco: { '2026-06-01': 1 } });
+  assert.deepEqual(parseBackup('{"format":"chessking-backup","records":[],"items":[],"days":{"x":{"bad":1,"2026-01-01":"a"}}}').days, { x: {} });
 });

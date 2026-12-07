@@ -1,10 +1,15 @@
 import { $, S, arrow, me, pieceImg } from './shared.js';
 import { Chess } from '../lib/chess.js';
 import { esc, icon } from '../ui.js';
-import { grade, isCorrect, pickDue, sanFor } from '../training.js';
+import { DAILY_GOAL, addPractice, dayKey, grade, isCorrect, pickDue, sanFor, streak } from '../training.js';
 import { t } from '../i18n.js';
 
 // ---------- Allenamento ----------
+const loadDays = async () => ((await chrome.storage.local.get('tr:days'))['tr:days'] || {})[me().toLowerCase()] || {};
+async function markPractice() {
+  const { 'tr:days': all = {} } = await chrome.storage.local.get('tr:days'), m = me().toLowerCase();
+  await chrome.storage.local.set({ 'tr:days': { ...all, [m]: addPractice(all[m] || {}, Date.now()) } });
+}
 async function loadItems() { return ((await chrome.storage.local.get('tr:items'))['tr:items'] || []).filter((x) => x.me === me().toLowerCase()); }
 export async function trainHome(msg = '') {
   const all = await loadItems(), due = pickDue(all, me(), Date.now(), 10);
@@ -12,7 +17,9 @@ export async function trainHome(msg = '') {
   const out = $('train-home');
   if (!all.length) { out.innerHTML = ''; return; }
   const learned = all.filter((x) => x.box >= 3).length;
-  out.innerHTML = (msg ? `<div class="callout">${icon('info', 18)}<p>${esc(msg)}</p></div>` : '') + `<div class="tstats"><div class="tile"><b>${due.length}</b><span>${t('tr.due')}</span></div><div class="tile"><b>${all.length}</b><span>${t('tr.total')}</span></div><div class="tile"><b>${learned}</b><span>${t('tr.mastered')}</span></div></div>`
+  const days = await loadDays(), st = streak(days), today = days[dayKey(Date.now())] || 0;
+  const goal = `<div class="goal"><div class="goalhead"><b>${icon('flame', 16)} ${t(st === 0 ? 'tr.streak0' : st === 1 ? 'tr.streak1' : 'tr.streak', { n: st })}</b><span>${t('tr.today', { n: Math.min(today, DAILY_GOAL), g: DAILY_GOAL })}</span></div><div class="gbar"><i style="width:${Math.min(100, Math.round((today / DAILY_GOAL) * 100))}%"></i></div></div>`;
+  out.innerHTML = (msg ? `<div class="callout">${icon('info', 18)}<p>${esc(msg)}</p></div>` : '') + goal + `<div class="tstats"><div class="tile"><b>${due.length}</b><span>${t('tr.due')}</span></div><div class="tile"><b>${all.length}</b><span>${t('tr.total')}</span></div><div class="tile"><b>${learned}</b><span>${t('tr.mastered')}</span></div></div>`
     + (due.length ? `<button id="t-start" class="btn primary block"><span>${t('tr.start')}</span></button>` : `<div class="callout">${icon('info', 18)}<p>${t('tr.none')}</p></div>`);
   if (due.length) $('t-start').addEventListener('click', () => trainStart(due, all));
 }
@@ -77,6 +84,7 @@ async function tAnswer(uci) {
   const upd = grade(it, ok);
   const all = ((await chrome.storage.local.get('tr:items'))['tr:items'] || []).map((x) => (x.id === upd.id && x.me === upd.me ? upd : x));
   await chrome.storage.local.set({ 'tr:items': all });
+  await markPractice();
 }
 $('t-show').addEventListener('click', () => {
   if (!S.T || S.T.done) return;
@@ -86,7 +94,7 @@ $('t-show').addEventListener('click', () => {
   f.innerHTML = `${icon('info', 16)} ${esc(it.bestSan)}<small>${esc(t('tr.noSub', { best: it.bestSan, ev: it.ev, played: it.playedSan, loss: Math.round(it.loss) }))}</small>`;
   $('t-show').hidden = true; $('t-next').hidden = false;
   $('t-next').firstElementChild.textContent = S.T.i + 1 >= S.T.list.length ? t('tr.again') : t('tr.next');
-  chrome.storage.local.get('tr:items').then(({ 'tr:items': a = [] }) => chrome.storage.local.set({ 'tr:items': a.map((x) => (x.id === it.id && x.me === it.me ? grade(it, false) : x)) }));
+  chrome.storage.local.get('tr:items').then(({ 'tr:items': a = [] }) => chrome.storage.local.set({ 'tr:items': a.map((x) => (x.id === it.id && x.me === it.me ? grade(it, false) : x)) })).then(markPractice);
 });
 $('t-next').addEventListener('click', () => {
   if (S.T.i + 1 >= S.T.list.length) {

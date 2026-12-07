@@ -8,7 +8,7 @@ Tutto gira nel browser, senza server né account. Interfaccia in **italiano e in
 
 ![Analisi partita](store/screenshots/1-analisi.png)
 
-> **Stato del progetto.** Il codice è completo e coperto da 80 test automatici veloci e 18 test end-to-end (eseguiti anche in CI
+> **Stato del progetto.** Il codice è completo e coperto da 83 test automatici veloci e 18 test end-to-end (eseguiti anche in CI
 > su GitHub); l'interfaccia è stata verificata in Chromium con dati simulati. Non è ancora stato provato su chess.com reale (l'ambiente di sviluppo non ci può accedere): al primo uso
 > esegui la **Diagnostica** (vedi sotto) e segnala eventuali problemi.
 
@@ -35,6 +35,7 @@ Tutto gira nel browser, senza server né account. Interfaccia in **italiano e in
 - Profilo, rating e andamento nel tempo, forma recente, come vince e come perde, scontri diretti con te.
 - Aperture e **repertorio** (prima mossa, risposte a 1.e4/1.d4, linee più giocate con frequenza e punteggio).
 - Gestione del tempo dell'avversario (quanto va in zeitnot, quanto gioca in fretta).
+- **Consiglio principale** in evidenza (il punto più sfruttabile) e gli altri consigli raggruppati in modo più sobrio.
 - **Piano di preparazione**: cosa giocare con il bianco (la prima mossa contro cui rende meno), cosa aspettarti con il
   nero e il suo punto debole, consigli sul ritmo; le linee tipiche si aprono su una piccola scacchiera.
 
@@ -51,12 +52,15 @@ Ogni partita analizzata viene salvata in locale in forma compatta. Il riepilogo 
 ### Scheda «Allenati»
 Ogni tua svista o errore diventa un **esercizio**: stessa posizione, trova la mossa giusta cliccando sulla scacchiera
 (sono accettate la migliore e le alternative quasi equivalenti). Ripasso a intervalli crescenti (1, 3, 7, 14, 30 giorni;
-subito se sbagli).
+subito se sbagli). In cima alla scheda trovi la **serie di giorni di allenamento** e l'obiettivo giornaliero (5 esercizi).
 
 ### Impostazioni (icona a ingranaggio) e dati
 Lingua, tema della scacchiera, velocità, motore, analisi automatica e **Diagnostica** sono raccolti in un unico pannello.
 Nella scheda Progressi, **Esporta dati / Importa dati** salvano e ripristinano statistiche, esercizi e impostazioni in un file JSON
 sul tuo dispositivo (utile se cambi computer o reinstalli).
+
+### Grafica e usabilità
+Intestazione che scorre via con la pagina (resta fissa solo la barra delle schede, per avere più spazio), mascotte negli stati vuoti, esito della mossa corrente dentro il riquadro della scacchiera, azioni finali in una riga, segnale visivo a fine analisi, aree cliccabili di almeno 36–38 px e movimento ridotto rispettato.
 
 ### Robustezza e accessibilità
 Messaggi d'errore chiari (utente inesistente, troppe richieste, server o rete non raggiungibili), campo username evidenziato alla prima
@@ -92,7 +96,7 @@ conviene con velocità «Profonda».
 
 ## Sviluppo e test
 ```bash
-npm test                              # 80 test automatici veloci (logica pura, contrasti, sicurezza HTML, Node ≥ 20)
+npm test                              # 83 test automatici veloci (logica pura, contrasti, sicurezza HTML, Node ≥ 20)
 npm install && npx playwright install chromium
 npm run test:e2e                      # 18 test end-to-end in Chromium con l'estensione caricata e chess.com simulato
 npm run pack                          # dist/chessking-<versione>.zip per il Chrome Web Store

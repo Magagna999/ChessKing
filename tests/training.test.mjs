@@ -35,3 +35,24 @@ test('pickDue / mergeItems', () => {
   assert.equal(m.find((x) => x.id === 'a').box, 3);
   assert.equal(m[0].id, 'n');
 });
+
+import { addPractice, dayKey, streak, DAILY_GOAL } from '../extension/training.js';
+const NOON = new Date(2026, 5, 10, 12).getTime();   // mezzogiorno locale: immune ai cambi d'ora
+
+test('addPractice conta gli esercizi per giorno e limita la storia', () => {
+  let d = {};
+  d = addPractice(d, NOON); d = addPractice(d, NOON + 1000); d = addPractice(d, NOON - DAY);
+  assert.equal(d[dayKey(NOON)], 2); assert.equal(d[dayKey(NOON - DAY)], 1);
+  let big = {}; for (let i = 0; i < 130; i++) big = addPractice(big, NOON - i * DAY);
+  assert.equal(Object.keys(big).length, 120);
+});
+
+test('streak: giorni consecutivi, regge se oggi non ci si è ancora allenati, si spezza con un buco', () => {
+  const d = (...offs) => Object.fromEntries(offs.map((o) => [dayKey(NOON - o * DAY), 1]));
+  assert.equal(streak({}, NOON), 0);
+  assert.equal(streak(d(0, 1, 2), NOON), 3);
+  assert.equal(streak(d(1, 2), NOON), 2);        // oggi non ancora: la serie di ieri vale
+  assert.equal(streak(d(2, 3), NOON), 0);        // ieri saltato: serie interrotta
+  assert.equal(streak(d(0, 1, 3, 4), NOON), 2);  // buco al terzo giorno
+  assert.ok(DAILY_GOAL > 0);
+});

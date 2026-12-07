@@ -122,6 +122,7 @@ export async function analyzeGame(g) {
   if (my !== S.run) return;
   saveCache(ckey, S.R.an);
   $('progress').classList.add('done');
+  $('acc').classList.remove('pop'); void $('acc').offsetWidth; $('acc').classList.add('pop');   // piccolo segnale visivo di analisi completata
   summarize(); drawGraph(); render(); recordProgress();
 }
 

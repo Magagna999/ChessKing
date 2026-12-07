@@ -88,6 +88,8 @@ test('allenamento: risposta giusta da tastiera, sbagliata con il mouse, riepilog
   assert.match(await page.textContent('#tfeed'), /Non è questa/);
   await page.click('#t-next');
   assert.match(await page.textContent('#train-home'), /1 su 2/);
+  assert.match(await page.textContent('#train-home'), /1 giorno di fila/);   // serie di allenamento
+  assert.match(await page.textContent('#train-home'), /Oggi 2\/5/);
   const items = await getStore(page, 'tr:items');
   assert.equal(items.find((x) => x.id === 'b:1').box, 1);
   assert.equal(items.find((x) => x.id === 'a:0').box, 0);

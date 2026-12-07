@@ -57,7 +57,12 @@ function renderScout(r) {
     ${kv(t('p.oppDiff'), (r.avgOppDiff > 0 ? '+' : '') + Math.round(r.avgOppDiff))}</div>`;
 
   const POS = /debole|punto debole|tempo|trappole|matto|nervos|tilt|abbandona|calo|weak|time|trap|mate|nervous|resign|falling/i;
-  const tips = `<div class="card"><h4>${icon('bulb', 14)}${t('p.tipsH')}</h4><ul class="tips">${r.tips.map((tp) => `<li class="${POS.test(tp) ? 'pos' : ''}">${icon(POS.test(tp) ? 'target' : 'info', 16)}<span>${esc(tp)}</span></li>`).join('') || '<li>' + icon('info', 16) + '<span>' + t('p.noTrend') + '</span></li>'}</ul></div>`;
+  // Gerarchia: il primo consiglio "sfruttabile" (punto debole, trappole, tempo…) diventa il consiglio principale; gli altri restano più sobri.
+  const keyIdx = Math.max(0, r.tips.findIndex((tp) => POS.test(tp)));
+  const key = r.tips[keyIdx], others = r.tips.filter((_, i) => i !== keyIdx);
+  const tips = `<div class="card"><h4>${icon('bulb', 14)}${t('p.tipsH')}</h4>
+    ${key ? `<div class="keytip">${icon('target', 20)}<div><small>${t('p.keyTip')}</small><p>${esc(key)}</p></div></div>` : ''}
+    <ul class="tips">${others.map((tp) => `<li class="${POS.test(tp) ? 'pos' : ''}">${icon(POS.test(tp) ? 'target' : 'info', 16)}<span>${esc(tp)}</span></li>`).join('') || (key ? '' : '<li>' + icon('info', 16) + '<span>' + t('p.noTrend') + '</span></li>')}</ul></div>`;
 
   const lineView = (line, flip) => line ? `<details class="lineprev" data-line="${esc(line.key)}" data-flip="${flip ? 1 : 0}"><summary><code>${esc(line.key)}</code><span class="ev">${t('pp.show')}</span></summary><div class="mini"></div></details>` : '';
   const pp = prepPlan(r);

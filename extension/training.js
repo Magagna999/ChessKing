@@ -51,3 +51,21 @@ export function mergeItems(old, fresh, cap = 300) {
   fresh.forEach((x) => { if (!byId.has(x.id)) byId.set(x.id, x); });     // non sovrascrive i progressi di ripasso
   return [...byId.values()].sort((a, b) => b.t - a.t).slice(0, cap);
 }
+
+// ---------- Costanza: giorni di allenamento ----------
+export const DAILY_GOAL = 5;
+export const dayKey = (ts) => { const d = new Date(ts); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+
+// days: { 'YYYY-MM-DD': esercizi svolti }. Aggiunge un esercizio al giorno di `ts` e tiene solo gli ultimi `keep` giorni.
+export function addPractice(days, ts, keep = 120) {
+  const k = dayKey(ts), next = { ...days, [k]: (days[k] || 0) + 1 };
+  return Object.fromEntries(Object.entries(next).sort().slice(-keep));
+}
+
+// Giorni consecutivi con almeno un esercizio, fino a oggi; se oggi non ci si è ancora allenati la serie resta valida fino a ieri.
+export function streak(days, now = Date.now()) {
+  let n = 0, t = now;
+  if (!days[dayKey(t)]) t -= DAY;
+  while (days[dayKey(t)]) { n++; t -= DAY; }
+  return n;
+}
