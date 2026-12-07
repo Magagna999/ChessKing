@@ -1,0 +1,107 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { withPanel, setStore, getStore } from './helpers.mjs';
+
+const T = { timeout: 150000 };
+const START = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
+const AFTER_E4 = 'rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1';
+
+for (const scheme of ['dark', 'light']) for (const lang of ['it', 'en']) {
+  test(`smoke ${scheme}/${lang}: schede, traduzioni e nessun errore`, T, () => withPanel(async ({ page, errors, reload }) => {
+    await setStore(page, { lang }); await reload();
+    for (const tab of ['game', 'scout', 'progress', 'train']) { await page.click(`[data-tab=${tab}]`); assert.equal(await page.isVisible(`#tab-${tab}`), true, tab); }
+    const raw = await page.evaluate(() => [...document.querySelectorAll('[data-i18n],[data-i18n-ph]')].filter((e) => /^[a-z]+\.[a-zA-Z.]+$/.test((e.textContent || e.placeholder).trim())).length);
+    assert.equal(raw, 0, 'chiavi non tradotte visibili');
+    await page.fill('#me', 'x'); await page.dispatchEvent('#me', 'change');
+    await page.click('[data-tab=game]'); await page.click('#btn-refresh');
+    await page.waitForFunction(() => document.getElementById('game-list').children.length > 0);
+    assert.equal(await page.evaluate(() => document.documentElement.lang), lang);
+    assert.deepEqual(errors, []);
+  }, { lang, scheme }));
+}
+
+test('API che rifiuta (403): messaggio d’errore, nessuna eccezione', T, () => withPanel(async ({ page, errors }) => {
+  await page.fill('#me', 'x'); await page.dispatchEvent('#me', 'change'); await page.click('#btn-refresh');
+  await page.waitForFunction(() => document.getElementById('game-status').textContent.length > 0);
+  assert.match(await page.innerText('#game-status'), /chess\.com/);
+  assert.deepEqual(errors, []);
+}, { mock: { status: 403 } }));
+
+test('analisi completa: precisione, mosse migliori, PGN, immagine e statistiche', T, () => withPanel(async ({ page, errors }) => {
+  await page.fill('#me', 'Giulia'); await page.dispatchEvent('#me', 'change');
+  await page.click('#btn-refresh'); await page.waitForSelector('#game-list li');
+  await page.click('#game-list li:nth-child(1)');
+  await page.waitForFunction(() => document.getElementById('progress').classList.contains('done'), null, { timeout: 120000 });
+  assert.equal(await page.locator('#acc .accbox').count(), 2);
+  assert.ok(await page.locator('#best li').count() >= 3);
+  assert.ok(await page.locator('#mistakes li').count() >= 1);
+  const [pgn] = await Promise.all([page.waitForEvent('download'), page.click('#btn-pgn')]);
+  const txt = readFileSync(await pgn.path(), 'utf8');
+  assert.match(txt, /\[Annotator "ChessKing"\]/); assert.match(txt, /\[%eval /);
+  const [img] = await Promise.all([page.waitForEvent('download'), page.click('#btn-share')]);
+  const png = readFileSync(await img.path());
+  assert.equal(png.subarray(1, 4).toString(), 'PNG'); assert.ok(png.length > 20000);
+  // statistiche ed esercizi registrati
+  await page.waitForFunction(async () => ((await chrome.storage.local.get('st:records'))['st:records'] || []).length === 1);
+  await page.click('[data-tab=progress]'); await page.waitForSelector('#prog-out .card');
+  assert.match(await page.innerText('#prog-out'), /1 partite? analizzat/i);
+  assert.ok(((await getStore(page, 'tr:items')) || []).length >= 1, 'esercizi creati dagli errori');
+  assert.deepEqual(errors, []);
+}));
+
+test('scouting: consigli, piano di preparazione e anteprima linea', T, () => withPanel(async ({ page, errors }) => {
+  await page.click('[data-tab=scout]'); await page.fill('#opp', 'Marco'); await page.click('#btn-scout');
+  await page.waitForSelector('.tips');
+  assert.ok(await page.locator('.tips li').count() >= 1);
+  await page.waitForSelector('.lineprev'); await page.click('.lineprev summary');
+  await page.waitForSelector('.lineprev .mini img');
+  assert.ok(await page.locator('.lineprev .mini img').count() >= 10);
+  assert.deepEqual(errors, []);
+}));
+
+test('sicurezza: dati di chess.com con HTML non vengono eseguiti', T, () => withPanel(async ({ page, errors }) => {
+  await page.click('[data-tab=scout]'); await page.fill('#opp', 'Marco'); await page.click('#btn-scout');
+  await page.waitForSelector('.hero h3');
+  assert.equal(await page.evaluate(() => window.__xss), undefined);
+  assert.equal(await page.locator('.hero img[src="x"]').count(), 0);
+  assert.match(await page.innerText('.hero h3'), /<img src=x/);
+  assert.deepEqual(errors, []);
+}, { mock: { profile: { username: '<img src=x onerror="window.__xss=1">', title: '<b>GM</b>', name: '<script>window.__xss=2</script>' } } }));
+
+test('allenamento: risposta giusta da tastiera, sbagliata con il mouse, riepilogo e ripasso', T, () => withPanel(async ({ page, errors, reload }) => {
+  const base = { me: 'giulia', ev: '+0.30', loss: 14, ply: 10, opp: 'marco', t: 1, box: 0, due: 0, tactic: null, missedMate: false };
+  await setStore(page, { me: 'Giulia', 'tr:items': [
+    { ...base, id: 'a:0', fen: START, white: true, good: ['e2e4', 'd2d4'], bestSan: 'e4', played: 'a2a3', playedSan: 'a3' },
+    { ...base, id: 'b:1', fen: AFTER_E4, white: false, good: ['e7e5'], bestSan: 'e5', played: 'a7a6', playedSan: 'a6', loss: 20 }] });
+  await reload(); await page.click('[data-tab=train]'); await page.click('#t-start');
+  const sq = async (name, flip) => { const f = 'abcdefgh'.indexOf(name[0]), r = +name[1] - 1; await page.click(`#tboard > div:nth-child(${(flip ? r : 7 - r) * 8 + (flip ? 7 - f : f) + 1})`); };
+  // 1° (perdita maggiore): nero, da tastiera
+  assert.match(await page.textContent('#tfind'), /Nero/);
+  for (const s of ['e7', 'e5']) { await page.focus(`#tboard [data-sq=${s}]`); await page.keyboard.press('Enter'); }
+  assert.match(await page.textContent('#tfeed'), /Esatto/);
+  await page.click('#t-next');
+  // 2°: bianco, mossa sbagliata col mouse
+  assert.match(await page.textContent('#tfind'), /Bianco/);
+  await sq('a2', false); await sq('a3', false);
+  assert.match(await page.textContent('#tfeed'), /Non è questa/);
+  await page.click('#t-next');
+  assert.match(await page.textContent('#train-home'), /1 su 2/);
+  const items = await getStore(page, 'tr:items');
+  assert.equal(items.find((x) => x.id === 'b:1').box, 1);
+  assert.equal(items.find((x) => x.id === 'a:0').box, 0);
+  assert.deepEqual(errors, []);
+}));
+
+test('progressi: riepilogo con dati salvati e azzeramento', T, () => withPanel(async ({ page, errors, reload }) => {
+  const recs = [64, 61, 70, 66, 72, 69].map((a, i) => ({ id: 'd' + i, me: 'giulia', t: i, white: i % 2 === 0, tc: 'blitz', opp: 'x', score: a > 65 ? 1 : 0, acc: a, moves: 30, opening: 'Italian Game',
+    eg: { type: 'rook', ply: 50, loss: 3, n: 10 }, ph: { opening: 1, middle: 6, end: 3 }, k: { blunder: 1, mistake: 1, inacc: 2, brill: 0 } }));
+  await setStore(page, { me: 'Giulia', 'st:records': recs }); await reload();
+  await page.click('[data-tab=progress]'); await page.waitForSelector('#prog-out .card');
+  const txt = await page.innerText('#prog-out');
+  assert.match(txt, /6 partite analizzate/i); assert.match(txt, /Mediogioco/); assert.match(txt, /Finale di torri/); assert.match(txt, /Italian Game/);
+  page.on('dialog', (d) => d.accept());
+  await page.click('#btn-reset'); await page.waitForSelector('#prog-empty:not([hidden])');
+  assert.equal(await getStore(page, 'st:records'), undefined);
+  assert.deepEqual(errors, []);
+}));

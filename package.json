@@ -6,7 +6,11 @@
     "test": "node --test tests/*.test.mjs",
     "pack": "bash scripts/pack.sh",
     "fetch-engine": "bash scripts/fetch-full-engine.sh",
-    "pack:full": "bash scripts/pack-full.sh"
+    "pack:full": "bash scripts/pack-full.sh",
+    "test:e2e": "node --test --test-concurrency=1 tests/e2e/*.test.mjs"
   },
-  "license": "GPL-3.0-or-later"
+  "license": "GPL-3.0-or-later",
+  "devDependencies": {
+    "playwright": "1.63.0"
+  }
 }

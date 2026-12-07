@@ -81,7 +81,9 @@ conviene con velocità «Profonda».
 
 ## Sviluppo e test
 ```bash
-npm test                              # 70 test automatici (logica pura, Node ≥ 20)
+npm test                              # 70 test automatici veloci (logica pura, Node ≥ 20)
+npm install && npx playwright install chromium
+npm run test:e2e                      # 10 test end-to-end in Chromium con l'estensione caricata e chess.com simulato
 npm run pack                          # dist/chessking-<versione>.zip per il Chrome Web Store
 node scripts/store-screenshots.cjs    # rigenera gli screenshot 1280×800 (Playwright, dati di esempio)
 ```
@@ -98,6 +100,8 @@ Struttura di `extension/`:
 | `engine.js`, `engine/`, `lib/`, `pieces/` | wrapper UCI, Stockfish WASM, chess.js, pezzi SVG |
 | `i18n.js`, `locales.js` | traduzioni it/en (test sulle chiavi) |
 | `diagnostics.js`, `content.js`, `background.js` | diagnostica, script di pagina, pannello laterale |
+
+I test end-to-end (`tests/e2e/`) coprono: tutte le schede in italiano/inglese e tema chiaro/scuro, errore dell'API, analisi completa con export di PGN e immagine, scouting, allenamento da tastiera, progressi e protezione da HTML iniettato nei dati di chess.com.
 
 Le funzioni pure ricevono le dipendenze per parametro, quindi si testano senza browser; `tests/i18n.test.mjs` verifica che
 ogni testo esista in entrambe le lingue con gli stessi segnaposto.
