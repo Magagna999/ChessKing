@@ -8,7 +8,7 @@ const T = { timeout: 150000 };
 const START = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
 const AFTER_E4 = 'rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1';
 
-for (const scheme of ['dark', 'light']) for (const lang of ['it', 'en']) {
+for (const scheme of ['dark', 'light']) for (const lang of ['it', 'en', 'es', 'de', 'fr']) {
   test(`smoke ${scheme}/${lang}: schede, traduzioni e nessun errore`, T, () => withPanel(async ({ page, errors, reload }) => {
     await setStore(page, { lang }); await reload();
     for (const tab of ['game', 'scout', 'progress', 'train']) { await page.click(`[data-tab=${tab}]`); assert.equal(await page.isVisible(`#tab-${tab}`), true, tab); }
@@ -24,6 +24,9 @@ for (const scheme of ['dark', 'light']) for (const lang of ['it', 'en']) {
 
 // Test indipendenti (ognuno ha il suo profilo Chromium): ne girano 2 alla volta.
 describe('e2e', { concurrency: 2 }, () => {
+// Attende che il testo di un elemento corrisponda (le viste si aggiornano in modo asincrono: niente letture immediate).
+const until = (page, sel, re) => page.waitForFunction(([q, src]) => new RegExp(src).test(document.querySelector(q)?.textContent || ''), [sel, re.source], { timeout: 10000 });
+
 test('API che rifiuta (403): messaggio d’errore, nessuna eccezione', T, () => withPanel(async ({ page, errors }) => {
   await page.fill('#me', 'x'); await page.dispatchEvent('#me', 'change'); await page.click('#btn-refresh');
   await page.waitForFunction(() => document.getElementById('game-status').textContent.length > 0);
@@ -80,17 +83,17 @@ test('allenamento: risposta giusta da tastiera, sbagliata con il mouse, riepilog
   await reload(); await page.click('[data-tab=train]'); await page.click('#t-start');
   const sq = async (name, flip) => { const f = 'abcdefgh'.indexOf(name[0]), r = +name[1] - 1; await page.click(`#tboard > div:nth-child(${(flip ? r : 7 - r) * 8 + (flip ? 7 - f : f) + 1})`); };
   // 1° (perdita maggiore): nero, da tastiera
-  assert.match(await page.textContent('#tfind'), /Nero/);
+  await until(page, '#tfind', /Nero/);
   for (const s of ['e7', 'e5']) { await page.focus(`#tboard [data-sq=${s}]`); await page.keyboard.press('Enter'); }
-  assert.match(await page.textContent('#tfeed'), /Esatto/);
+  await until(page, '#tfeed', /Esatto/);
   await page.click('#t-next');
   // 2°: bianco, mossa sbagliata col mouse
-  assert.match(await page.textContent('#tfind'), /Bianco/);
+  await until(page, '#tfind', /Bianco/);
   await sq('a2', false); await sq('a3', false);
-  assert.match(await page.textContent('#tfeed'), /Non è questa/);
+  await until(page, '#tfeed', /Non è questa/);
   await page.click('#t-next');
-  assert.match(await page.textContent('#train-home'), /1 su 2/);
-  assert.match(await page.textContent('#train-home'), /1 giorno di fila/);   // serie di allenamento
+  await until(page, '#train-home', /1 su 2/);
+  await until(page, '#train-home', /1 giorno di fila/);   // serie di allenamento
   assert.match(await page.textContent('#train-home'), /Oggi 2\/5/);
   const items = await getStore(page, 'tr:items');
   assert.equal(items.find((x) => x.id === 'b:1').box, 1);
@@ -323,6 +326,43 @@ test('impara questa linea: la linea di preparazione diventa esercizi', T, () => 
   assert.ok(items.length >= 2 && items.every((x) => x.kind === 'line' && x.me === 'giulia' && x.good.length === 1));
   assert.deepEqual(errors, []);
 }));
+
+test('aperture: ricerca, anteprima, impara e link dall\'avversario', T, () => withPanel(async ({ page, errors }) => {
+  await page.fill('#me', 'Giulia'); await page.dispatchEvent('#me', 'change');
+  await page.click('[data-tab=openings]');
+  await page.waitForSelector('.opfam');
+  assert.ok((await page.locator('.opfam').count()) > 100);
+  await page.fill('#op-q', 'Najdorf');
+  await page.waitForSelector('#op-out .lineprev');
+  await page.click('#op-out .lineprev summary');
+  await page.waitForSelector('#op-out .lineprev .mini img');
+  await page.click('#op-out .lineprev .learn[data-white="0"]');
+  await page.waitForFunction(() => /Aggiunta/.test(document.querySelector('#op-out .learn[data-white="0"]').textContent));
+  const items = await getStore(page, 'tr:items');
+  assert.ok(items.length >= 2 && items.every((x) => x.kind === 'line' && x.book && x.white === false));
+  // dall'avversario: il pulsante apre la scheda Aperture sulla variante
+  await page.click('[data-tab=scout]'); await page.fill('#opp', 'Marco'); await page.click('#btn-scout');
+  await page.waitForSelector('.opgo');
+  await page.click('.opgo >> nth=0');
+  await page.waitForSelector('#op-back');
+  assert.ok(await page.isVisible('#tab-openings'));
+  assert.ok(await page.locator('#op-out details[open]').count() >= 1);
+  assert.deepEqual(errors, []);
+}));
+
+test('barra delle schede: il nome della scheda attiva non è mai troncato (tutte le lingue)', T, async () => {
+  for (const lang of ['it', 'en', 'es', 'de', 'fr']) {
+    await withPanel(async ({ page, errors }) => {
+      await page.evaluate((l) => chrome.storage.local.set({ lang: l }), lang); await page.reload(); await page.waitForSelector('body[data-ready]', { state: 'attached' });
+      for (const tab of ['game', 'scout', 'progress', 'train', 'openings']) {
+        await page.click(`.tab[data-tab=${tab}]`);
+        const cut = await page.evaluate((n) => { const el = document.querySelector(`.tab[data-tab=${n}] span:last-child`); return el.scrollWidth > el.clientWidth || el.clientWidth === 0; }, tab);
+        assert.equal(cut, false, `${lang}/${tab}`);
+      }
+      assert.deepEqual(errors, []);
+    }, { lang });
+  }
+});
 
 const SHORT = '[White "Ann"]\n[Black "Bob"]\n[Result "1-0"]\n\n1. e4 e5 2. Qh5 Nc6 3. Bc4 Nf6 4. Qxf7# 1-0';
 test('PGN incollato: partita non terminata rifiutata; terminata analizzata senza salvare statistiche', T, () => withPanel(async ({ page, errors }) => {

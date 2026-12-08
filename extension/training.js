@@ -67,7 +67,7 @@ export function pickDaily(items, me, now = Date.now(), n = 5, { perGame = 2 } = 
 }
 
 // Dalla linea di preparazione ("1.e4 e5 2.Nf3 Nc6") un esercizio per ogni mossa tua: «trova la mossa della linea».
-export function lineItems(line, white, me, opp, now = Date.now()) {
+export function lineItems(line, white, me, opp, now = Date.now(), book = false) {
   const sans = String(line || '').split(/\s+/).map((x) => x.replace(/^\d+\.(\.\.)?/, '')).filter(Boolean);
   const c = new Chess(), out = [], tag = String(line).replace(/[^a-z0-9]/gi, '').slice(0, 24);
   for (let i = 0; i < sans.length; i++) {
@@ -76,8 +76,8 @@ export function lineItems(line, white, me, opp, now = Date.now()) {
     if (!mv) break;
     if ((i % 2 === 0) === !!white) {
       const uci = mv.from + mv.to + (mv.promotion || '');
-      out.push({ id: `prep-${opp}-${tag}:${i}`, kind: 'line', me: String(me).toLowerCase(), fen, white: !!white, good: [uci], bestSan: mv.san, ev: '', played: '', playedSan: '', loss: 0, ply: i,
-        tactic: null, missedMate: false, t: Math.floor(now / 1000), opp, box: 0, due: 0 });
+      out.push({ id: `${book ? 'book' : 'prep'}-${opp}-${tag}:${i}`, kind: 'line', me: String(me).toLowerCase(), fen, white: !!white, good: [uci], bestSan: mv.san, ev: '', played: '', playedSan: '', loss: 0, ply: i,
+        tactic: null, missedMate: false, t: Math.floor(now / 1000), opp, box: 0, due: 0, ...(book ? { book: true } : {}) });
     }
   }
   return out;

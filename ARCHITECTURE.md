@@ -23,9 +23,11 @@ extension/
     board.js             scacchiera, mosse migliori, grafico, tastiera, barra compatta
     masters.js           confronto con i maestri (facoltativo)
     sources.js           altre fonti di partite: PGN incollato e Lichess (facoltativo)
+    openings.js          scheda Aperture: famiglie, ricerca, varianti, «Impara»
     scout.js, progress.js, train.js   avversario, progressi, allenamento
   analysis.js …        MODULI PURI (niente DOM, dipendenze passate per parametro): si testano con node:test
   engine.js            wrapper UCI del worker Stockfish
+  data/openings.js     database delle aperture (Lichess, CC0), generato da scripts/build-openings.mjs, caricato solo quando serve
   lib/ engine/ pieces/ fonts/   codice e risorse di terzi (impronte SHA-256 in THIRD_PARTY_NOTICES.md)
   html.js              template h`…` che fa l'escape dei valori interpolati
   locales/             it, en, es, de, fr (+ index.js che le registra)
@@ -44,6 +46,7 @@ scripts/               pacchetto per lo store, scarico del motore completo, sche
 | `patterns.js` | schemi ricorrenti negli errori (dopo molte partite) |
 | `pgn.js`, `lichess.js` | lettura di un PGN incollato e delle partite pubbliche di Lichess |
 | `backup.js` | esporta/importa/unisce i dati con validazione |
+| `openings.js` | libro delle aperture: riconosce la variante dalle mosse, la trova dal nome di chess.com, ricerca |
 | `masters.js` | client dell'explorer di Lichess (cache, richieste distanziate) |
 | `chesscom.js` | client delle API di chess.com (richieste una alla volta, cache LRU) |
 | `watcher.js` | decide quando avviare l'analisi automatica a fine partita |

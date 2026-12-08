@@ -153,3 +153,19 @@ Non verificato: Lichess reale (partite e confronto) e traduzioni da parte di mad
 2. Attivare **GitHub Pages** (Settings → Pages → cartella `/docs`) per ottenere l'indirizzo pubblico dell'informativa.
 3. Creare l'account sviluppatore Chrome e caricare lo zip di `npm run pack`.
 4. Decidere il merge della pull request.
+
+## Fase 11 – Aperture
+- **Dati**: `scripts/build-openings.mjs` scarica i TSV di `lichess-org/chess-openings` (CC0), toglie i numeri di mossa, verifica ogni linea con chess.js e scrive `extension/data/openings.js` (357 KB, 3865 righe). Nessuna rete a runtime.
+- **`openings.js`** (puro, testato): `identify` (variante più lunga che coincide con le mosse), `lookup` (dal nome di chess.com, con ripiego sul prefisso), `search` (nome o ECO), famiglie.
+- **Scheda Aperture**: elenco delle famiglie, ricerca, varianti con anteprima della posizione (stessa scacchierina dell'Avversario) e «Impara con il Bianco/Nero» (esercizi `kind: 'line'` con `book: true`).
+- **Collegamenti**: pulsante libro nelle aperture dell'avversario e in quelle deboli dei Progressi; sopra la revisione il nome dell'apertura giocata.
+- Rimandate: brevi guide scritte (idee, piani, errori tipici) per le 15–20 aperture principali.
+
+## Checklist prima di dire «fatto»
+1. `npm run lint && npm run typecheck && npm test && npm run test:e2e` tutti verdi (un test instabile si indaga, non si ignora).
+2. Screenshot reali del pannello (440 px) di ogni schermata toccata, in almeno due lingue: niente testi troncati, niente elementi fuori posto.
+3. Se la funzione usa dati esterni, prova con i casi limite (nomi lunghi, dati mancanti, risposta d'errore).
+4. Ogni testo nuovo ha la chiave in tutte le lingue; la fonte di ogni dato incluso è in `THIRD_PARTY_NOTICES.md` con licenza e SHA-256.
+5. Dire chiaramente cosa **non** è stato provato (chess.com e Lichess reali, traduzioni da madrelingua).
+6. Non toccare il lavoro non salvato mentre un processo è in corso (per confronti usare una copia separata, non `git stash`).
+
