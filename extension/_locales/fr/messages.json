@@ -1,3 +1,8 @@
 {
-  "extDescription": { "message": "Analyse après-partie avec Stockfish et scouting des adversaires pour chess.com. Aucune aide pendant les parties en cours." }
+  "extName": {
+    "message": "ChessKing – Analyse et scouting d'échecs"
+  },
+  "extDescription": {
+    "message": "Analyse après-partie avec Stockfish et scouting des adversaires pour chess.com et Lichess. Aucune aide pendant les parties en cours."
+  }
 }
