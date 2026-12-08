@@ -34,7 +34,8 @@ function render() {
   if (cur) {
     const f = book.family(cur);
     if (f) {
-      const shown = f.rows.slice(0, MAX_ROWS);
+      const shown = f.rows.slice(0, MAX_ROWS), fr = focus && f.rows.find((r) => r.name === focus);
+      if (fr && !shown.includes(fr)) shown.splice(MAX_ROWS - 1, 1, fr);   // la variante cercata è sempre visibile
       out.innerHTML = `<button type="button" class="link" id="op-back">${icon('prev', 14)}<span>${t('op.back')}</span></button>
         <h3 class="oph">${esc(f.name)} <span class="ev">${esc(f.eco)}</span></h3>
         ${shown.map((r) => rowView(r, r.name === focus)).join('')}

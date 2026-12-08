@@ -598,5 +598,7 @@ main>section:not([hidden]) .card:nth-child(n+5){animation-delay:.2s}
 .opgo{flex:none;border:0;background:none;color:var(--accent);cursor:pointer;padding:2px 6px;display:inline-flex}
 .rvopen:empty{display:none}
 .rvopen{margin:4px 0}
-.tab{min-width:0;padding-inline:4px;font-size:12px}
-.tab span:last-child{overflow:hidden;text-overflow:ellipsis}
+/* 5 schede: le non attive mostrano solo l'icona (il testo resta per i lettori di schermo), l'attiva anche il nome */
+.tabbar .tab{padding:0 2px;font-size:0;gap:0;min-width:0}
+.tabbar .tab.active{font-size:12.5px;gap:6px}
+.tab span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
