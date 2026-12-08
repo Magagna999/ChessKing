@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8"><title>ChessKing – guida alla pubblicazione</title>
+<style>
+@font-face{font-family:"Space Grotesk";font-weight:500 700;src:url(../../extension/fonts/space-grotesk-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Space Grotesk";font-weight:700;src:url(../../extension/fonts/space-grotesk-latin-700-normal.woff2) format("woff2")}
+@page{size:A4;margin:0}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,system-ui,sans-serif;color:#1c1b3a;font-size:10pt;line-height:1.45}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;margin:0}
+.page{width:210mm;height:297mm;position:relative;overflow:hidden;page-break-after:always;padding:16mm 15mm}
+.page:last-child{page-break-after:auto}
+.kick{font-size:8pt;letter-spacing:.14em;text-transform:uppercase;color:#b36b00;font-weight:700;margin-bottom:2mm}
+h2{font-size:20pt;letter-spacing:-.01em;margin-bottom:4mm}
+h3{font-size:11.5pt;color:#4a3fc0;margin:5mm 0 2mm}
+.lead{color:#4b4a73;margin:0 0 4mm}
+.legend{display:flex;gap:5mm;font-size:8.5pt;margin-bottom:4mm}
+.tag{display:inline-block;border-radius:99px;padding:.6mm 3mm;font-size:8pt;font-weight:700;color:#fff;white-space:nowrap}
+.me{background:#4a3fc0}.ai{background:#0f8f6c}.done{background:#7d8097}.warn{background:#c2710a}
+.flow{display:grid;gap:3mm}
+.row{display:grid;grid-template-columns:30mm 1fr;gap:3mm;align-items:stretch}
+.phase{border-radius:3mm;padding:3mm;color:#fff;font-family:"Space Grotesk";font-weight:700;font-size:10pt;display:flex;flex-direction:column;justify-content:center}
+.phase small{font-family:Inter;font-weight:500;font-size:7.5pt;opacity:.9;margin-top:.8mm}
+.p0{background:#7d8097}.p1{background:#4a3fc0}.p2{background:#2a2a76}.p3{background:#1a6fd6}.p4{background:#c2410c}.p5{background:#ea5a00}
+.steps{display:flex;flex-wrap:wrap;gap:2mm}
+.box{border:1px solid #d6d7ee;background:#f7f7ff;border-radius:2.5mm;padding:2mm 3mm;font-size:8.6pt;flex:1 1 38mm}
+.box b{display:block;font-size:8.8pt}
+.arrow{text-align:center;color:#9a9bc0;font-size:11pt;line-height:.6;margin:-1mm 0}
+table{width:100%;border-collapse:collapse;font-size:8.6pt;margin:2mm 0}
+th{text-align:left;color:#fff;background:#2a2a76;padding:1.8mm 2mm}td{padding:1.8mm 2mm;border-bottom:1px solid #e1e2f5;vertical-align:top}
+ol,ul{margin:0;padding-left:5mm}li{margin:1mm 0}
+.chk li{list-style:none;margin-left:-5mm;padding-left:6mm;position:relative}
+.chk li::before{content:"";position:absolute;left:0;top:1.1mm;width:3mm;height:3mm;border:1px solid #4a3fc0;border-radius:.8mm}
+.note{background:#fff6e5;border-left:1mm solid #c2710a;border-radius:2mm;padding:2.5mm 3.5mm;margin:3mm 0;font-size:9pt}
+.info{background:#eef0ff;border-left:1mm solid #4a3fc0;border-radius:2mm;padding:2.5mm 3.5mm;margin:3mm 0;font-size:9pt}
+code{background:#eceefb;border-radius:1mm;padding:0 1mm;font-size:8.6pt}
+.foot{position:absolute;left:15mm;right:15mm;bottom:8mm;display:flex;justify-content:space-between;font-size:7.5pt;color:#8a89b4}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:6mm}
+</style></head><body>
+
+<section class="page">
+  <div class="kick">ChessKing · versione 1.1.0</div><h2>Schema: dalla versione pronta alla pubblicazione</h2>
+  <p class="lead">Tutto quello che serve per pubblicare l'estensione su Chrome, Edge, Opera e Firefox, nell'ordine giusto. Le cose che posso fare io (Claude) sono separate da quelle che devi fare tu.</p>
+  <div class="legend"><span><span class="tag me">Tu</span> passaggio da fare a mano</span><span><span class="tag ai">Claude</span> lo preparo io</span><span><span class="tag done">Fatto</span> già pronto</span><span><span class="tag warn">Da verificare</span> non provato</span></div>
+  <div class="flow">
+    <div class="row"><div class="phase p0">0 · Pronto<small>nel repository</small></div><div class="steps">
+      <div class="box"><b>Codice e test <span class="tag done">Fatto</span></b>Test verdi, versione 1.1.0 su <code>main</code></div>
+      <div class="box"><b>Zip per lo store <span class="tag done">Fatto</span></b><code>bash scripts/pack.sh</code> → <code>dist/chessking-1.1.0.zip</code> (1,8 MB)</div>
+      <div class="box"><b>Scheda e screenshot <span class="tag done">Fatto</span></b><code>store/LISTING.md</code> e 5 immagini in <code>store/screenshots/</code></div></div></div>
+    <div class="arrow">▼</div>
+    <div class="row"><div class="phase p1">1 · Prima di tutto<small>una volta sola</small></div><div class="steps">
+      <div class="box"><b>Attivare GitHub Pages <span class="tag me">Tu</span></b>Impostazioni → Pages → <code>main</code> / <code>/docs</code></div>
+      <div class="box"><b>Inserire l'indirizzo <span class="tag ai">Claude</span></b>Nei documenti, appena me lo scrivi</div>
+      <div class="box"><b>Prova su siti reali <span class="tag me">Tu</span> <span class="tag warn">Da verificare</span></b>chess.com e Lichess veri, con uno username vero</div>
+      <div class="box"><b>Diritti icona/mascotte <span class="tag me">Tu</span></b>Origine e licenza delle immagini</div>
+      <div class="box"><b>Revisione testi <span class="tag me">Tu</span></b>Traduzioni e guide sulle aperture</div></div></div>
+    <div class="arrow">▼</div>
+    <div class="row"><div class="phase p2">2 · Chrome<small>5 $ una tantum</small></div><div class="steps">
+      <div class="box"><b>Account sviluppatore <span class="tag me">Tu</span></b>Verifica identità e pagamento</div>
+      <div class="box"><b>Caricare lo zip e compilare la scheda <span class="tag me">Tu</span></b>Testi da <code>LISTING.md</code></div>
+      <div class="box"><b>Revisione Google</b>Da pochi giorni a qualche settimana</div></div></div>
+    <div class="arrow">▼</div>
+    <div class="row"><div class="phase p3">3 · Edge<small>gratis, poco lavoro</small></div><div class="steps">
+      <div class="box"><b>Provare lo zip su Edge <span class="tag me">Tu</span></b>Stesso pacchetto di Chrome</div>
+      <div class="box"><b>Account Partner Center + caricamento <span class="tag me">Tu</span></b>Stessa scheda e stesso indirizzo privacy</div></div></div>
+    <div class="arrow">▼</div>
+    <div class="row"><div class="phase p4">4 · Opera<small>da provare prima</small></div><div class="steps">
+      <div class="box"><b>Provare il pannello laterale <span class="tag me">Tu</span> <span class="tag warn">Da verificare</span></b>Se non funziona serve un adattamento <span class="tag ai">Claude</span></div>
+      <div class="box"><b>Account Opera Add-ons + caricamento <span class="tag me">Tu</span></b></div></div></div>
+    <div class="arrow">▼</div>
+    <div class="row"><div class="phase p5">5 · Firefox<small>serve lavoro sul codice</small></div><div class="steps">
+      <div class="box"><b>Manifest e barra laterale per Firefox <span class="tag ai">Claude</span></b>API diversa: <code>sidebar_action</code></div>
+      <div class="box"><b>Prove su Firefox <span class="tag ai">Claude</span> <span class="tag me">Tu</span></b>Motore Stockfish e script di sfondo</div>
+      <div class="box"><b>Account Mozilla + caricamento <span class="tag me">Tu</span></b>Con il codice sorgente</div></div></div>
+  </div>
+  <div class="foot"><span>ChessKing – guida alla pubblicazione</span><span>1</span></div>
+</section>
+
+<section class="page">
+  <div class="kick">Passo per passo</div><h2>Chrome Web Store</h2>
+  <h3>1. Prima di cominciare</h3>
+  <ul class="chk"><li>Pages attivo e indirizzo privacy funzionante (<code>https://magagna999.github.io/ChessKing/privacy.html</code>, da aprire e controllare).</li>
+    <li>Prova dell'estensione su chess.com e Lichess reali (analisi di una partita finita, scouting, un'apertura).</li>
+    <li>Diritti sull'icona e sulla mascotte chiariti.</li></ul>
+  <h3>2. Account sviluppatore</h3>
+  <ul class="chk"><li>Apri la console per sviluppatori del Chrome Web Store con l'account Google che userai.</li>
+    <li>Paga la quota una tantum (5 $) e completa la verifica dell'identità.</li></ul>
+  <h3>3. Creare l'elemento</h3>
+  <ul class="chk"><li>Crea un nuovo elemento e carica <code>dist/chessking-1.1.0.zip</code> (lo ricrei con <code>bash scripts/pack.sh</code>).</li>
+    <li><b>Scheda dello store</b>: nome, descrizione breve e dettagliata, categoria, lingua principale: copia da <code>store/LISTING.md</code>.</li>
+    <li><b>Immagini</b>: icona 128 px (già nel pacchetto), fino a 5 screenshot 1280×800 da <code>store/screenshots/</code> (1, 3, 6, 7, 5).</li>
+    <li><b>Privacy practices</b>: scopo unico, giustificazione di ogni permesso, «nessun codice remoto», dichiarazione sull'uso dei dati, indirizzo dell'informativa. Il testo è in <code>LISTING.md</code>; confrontalo con le domande che mostra il pannello.</li>
+    <li>Distribuzione: pubblico, tutti i paesi (o scegli tu).</li></ul>
+  <div class="note"><b>Fair play e nome.</b> Nella descrizione resta in apertura che il motore parte solo a partita finita. Il nome dell'estensione è «ChessKing» senza «chess.com»: chess.com chiede di non usare il suo nome per strumenti di terzi.</div>
+  <h3>4. Invio e dopo</h3>
+  <ul class="chk"><li>Invia per la revisione. Controlla l'email dell'account: Google può chiedere chiarimenti.</li>
+    <li>Quando è approvato, copia il link pubblico e dimmelo: lo inserisco in README e nelle schede degli altri store.</li></ul>
+  <h3>Rischi di rifiuto più comuni</h3>
+  <table><tr><th>Motivo</th><th>Cosa abbiamo già fatto</th></tr>
+    <tr><td>Permessi non giustificati</td><td>Un solo permesso facoltativo (lichess.org), chiesto al clic; ogni permesso ha la sua spiegazione.</td></tr>
+    <tr><td>Informativa mancante o non coerente</td><td>Pagina pronta e testo verificato da un test; da pubblicare con Pages.</td></tr>
+    <tr><td>Nome o marchio di terzi</td><td>Tolto «chess.com» dal nome. «ChessKing» non è stato controllato su altri marchi.</td></tr>
+    <tr><td>Strumento che aiuta durante le partite</td><td>Il motore parte solo su partite terminate; scritto in scheda e nell'app.</td></tr></table>
+  <div class="foot"><span>ChessKing – guida alla pubblicazione</span><span>2</span></div>
+</section>
+
+<section class="page">
+  <div class="kick">Passo per passo</div><h2>Edge, Opera e Firefox</h2>
+  <div class="note">Le indicazioni su questi tre browser vengono dalle mie conoscenze e non le ho provate: controlla sempre le istruzioni ufficiali di ciascuno store e le versioni minime supportate.</div>
+  <h3>Edge — stessa estensione, nuovo store</h3>
+  <ol><li>Installa lo zip su Edge (modalità sviluppatore) e controlla che il pannello laterale si apra e che l'analisi funzioni.</li>
+    <li>Crea l'account gratuito su Microsoft Partner Center (sezione estensioni di Edge).</li>
+    <li>Carica lo stesso zip e compila la scheda con gli stessi testi, gli stessi screenshot e lo stesso indirizzo privacy.</li>
+    <li>Invia e aspetta la revisione.</li></ol>
+  <h3>Opera — prima una prova</h3>
+  <ol><li>Installa lo zip su Opera (modalità sviluppatore). Il punto da verificare è se il pannello laterale funziona come su Chrome.</li>
+    <li>Se funziona: account su Opera Add-ons, caricamento dello zip, scheda con gli stessi testi.</li>
+    <li>Se non funziona: serve un adattamento (per esempio una pagina o una finestra a parte). Me lo dici e lo preparo io.</li></ol>
+  <h3>Firefox — serve lavoro sul codice</h3>
+  <table><tr><th style="width:42%">Cosa</th><th>Chi</th></tr>
+    <tr><td>Manifest per Firefox: barra laterale con <code>sidebar_action</code> al posto del pannello di Chrome; script di sfondo adatto</td><td><span class="tag ai">Claude</span></td></tr>
+    <tr><td>Controllo che il motore Stockfish (WebAssembly) e i permessi funzionino in Firefox</td><td><span class="tag ai">Claude</span> + <span class="tag me">Tu</span> prova reale</td></tr>
+    <tr><td>Account sviluppatore Mozilla (gratuito)</td><td><span class="tag me">Tu</span></td></tr>
+    <tr><td>Caricamento su addons.mozilla.org, con il codice sorgente: il repository è già aperto e le librerie incluse sono elencate in <code>THIRD_PARTY_NOTICES.md</code></td><td><span class="tag me">Tu</span></td></tr></table>
+  <h3>Confronto</h3>
+  <table><tr><th>Browser</th><th>Costo</th><th>Modifiche al codice</th><th>Incognite</th></tr>
+    <tr><td>Chrome</td><td>5 $ una tantum</td><td>Nessuna</td><td>Revisione di Google</td></tr>
+    <tr><td>Edge</td><td>Gratis</td><td>Nessuna (da provare)</td><td>Pannello laterale su Edge</td></tr>
+    <tr><td>Opera</td><td>Gratis</td><td>Forse</td><td>Supporto al pannello laterale</td></tr>
+    <tr><td>Firefox</td><td>Gratis</td><td>Sì, moderate</td><td>Barra laterale, motore, revisione</td></tr></table>
+  <div class="info"><b>Ordine consigliato:</b> Chrome → Edge → Opera (se la prova va bene) → Firefox solo se ti serve davvero.</div>
+  <div class="foot"><span>ChessKing – guida alla pubblicazione</span><span>3</span></div>
+</section>
+
+<section class="page">
+  <div class="kick">Chi fa cosa</div><h2>Riepilogo e consegne</h2>
+  <div class="two"><div>
+    <h3 style="margin-top:0">Lo faccio io (Claude)</h3>
+    <ul><li>Inserire l'indirizzo di Pages nei documenti e nella scheda.</li>
+      <li>Rigenerare zip, screenshot e PDF quando cambia qualcosa.</li>
+      <li>Adattare la scheda dello store ai testi richiesti dagli altri store.</li>
+      <li>Preparare la versione per Firefox (manifest, barra laterale, prove automatiche).</li>
+      <li>Correggere ciò che emerge dalle revisioni o dalle tue prove.</li></ul></div><div>
+    <h3 style="margin-top:0">Lo fai tu</h3>
+    <ul><li>Attivare Pages e controllare che la pagina privacy si apra.</li>
+      <li>Creare gli account (Chrome, Edge, Opera, Firefox) e pagare la quota di Chrome.</li>
+      <li>Caricare gli zip e inviare per la revisione.</li>
+      <li>Provare l'estensione su chess.com e Lichess reali.</li>
+      <li>Chiarire i diritti su icona e mascotte.</li>
+      <li>Far rileggere le traduzioni e le guide sulle aperture.</li></ul></div></div>
+  <h3>File utili nel repository</h3>
+  <table><tr><th>File</th><th>A cosa serve</th></tr>
+    <tr><td><code>dist/chessking-1.1.0.zip</code></td><td>Il pacchetto da caricare (si ricrea con <code>bash scripts/pack.sh</code>)</td></tr>
+    <tr><td><code>store/LISTING.md</code></td><td>Testi della scheda, scopo unico, permessi, dichiarazione dati, note per la revisione</td></tr>
+    <tr><td><code>store/screenshots/</code></td><td>5 screenshot 1280×800 (1, 3, 6, 7, 5) e <code>store/icon-1024.png</code></td></tr>
+    <tr><td><code>docs/privacy.html</code>, <code>PRIVACY.md</code></td><td>Informativa privacy (pagina pubblica con Pages)</td></tr>
+    <tr><td><code>THIRD_PARTY_NOTICES.md</code></td><td>Elenco di librerie e dati inclusi, con licenze e impronte</td></tr>
+    <tr><td><code>docs/SVILUPPO.md</code></td><td>Storia delle scelte e checklist di verifica</td></tr></table>
+  <h3>Link ufficiali da consultare</h3>
+  <ul><li>Norme del Chrome Web Store: developer.chrome.com/docs/webstore/program-policies</li>
+    <li>Privacy practices del Chrome Web Store: developer.chrome.com/docs/webstore/cws-dashboard-privacy</li>
+    <li>Microsoft Edge Add-ons: partner.microsoft.com (Partner Center) · Opera: addons.opera.com · Firefox: addons.mozilla.org/developers</li></ul>
+  <div class="note"><b>Prima di inviare:</b> le regole degli store cambiano. Leggi la versione corrente delle norme e delle domande del pannello: le mie risposte consigliate in <code>LISTING.md</code> si basano su riassunti, non sulle pagine ufficiali.</div>
+  <div class="foot"><span>ChessKing – guida alla pubblicazione</span><span>4</span></div>
+</section>
+</body></html>
