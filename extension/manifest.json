@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
-  "name": "ChessKing – Analisi & Scouting per chess.com",
-  "version": "1.0.0",
+  "name": "__MSG_extName__",
+  "version": "1.1.0",
   "description": "__MSG_extDescription__",
   "permissions": [
     "sidePanel",

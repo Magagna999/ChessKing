@@ -1,3 +1,8 @@
 {
-  "extDescription": { "message": "Post-game analysis with Stockfish and opponent scouting for chess.com. No help during live games." }
+  "extName": {
+    "message": "ChessKing – Chess analysis & scouting"
+  },
+  "extDescription": {
+    "message": "Post-game analysis with Stockfish and opponent scouting for chess.com and Lichess. No help during live games."
+  }
 }

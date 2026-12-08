@@ -174,3 +174,10 @@ Non verificato: Lichess reale (partite e confronto) e traduzioni da parte di mad
 - **Analisi di una partita Lichess** (`lichess.js`: `parseLichessId`, `lichessGame`): link o ID in «Altre fonti», oppure «Analizza partita aperta» da una scheda lichess.org (visibile solo se il permesso facoltativo è già concesso: nessun content script nuovo). Solo partite **terminate** (stato diverso da `created`/`started`), solo scacchi standard; se non sei uno dei due giocatori la revisione è dal Bianco e senza statistiche.
 - **Non provato con Lichess reale** (dal mio ambiente non è raggiungibile): formato JSON di `/game/export/{id}` verificato sulla documentazione, risposte simulate nei test.
 
+## Fase 13 – Verso la pubblicazione
+- **Nome**: resta «ChessKing»; dal nome dell'estensione è stato tolto «chess.com» (chess.com chiede di non usare il suo nome per strumenti di terzi). Il nome è localizzato (`extName` in `_locales`, 5 lingue) e la descrizione cita chess.com e Lichess. Versione 1.1.0.
+- **Scheda dello store** (`store/LISTING.md`) riscritta: fair play in apertura, funzioni attuali, scopo unico, permessi, dichiarazione dati, note per la revisione.
+- **Screenshot**: 5 (analisi, scouting, piano, aperture, progressi), rigenerati con `scripts/store-screenshots.cjs`.
+- **Pacchetto** provato: zip 1,8 MB, installato da zip senza errori, nome e versione corretti.
+- **Da fare a mano**: account sviluppatore, GitHub Pages per l'URL dell'informativa, diritti su icona e mascotte, prova su chess.com e Lichess reali.
+

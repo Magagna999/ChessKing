@@ -56,22 +56,18 @@ const BG = 'html{background:radial-gradient(circle at 20% 30%,#3b2f8f,#0e1030 60
   if (process.env.DEBUG_DEPTH) console.log('DEPTH', (await page.innerText('#best')).replace(/\n+/g, ' | '));
   await page.evaluate(() => { document.getElementById('graph').scrollIntoView({ block: 'start' }); window.scrollBy(0, -150); });
   await cap('Le mosse migliori, in ordine', 'Analisi con Stockfish 19 sulle tue partite finite: frecce, valutazione e varianti.');
+  await page.waitForTimeout(800);
   await shot('1-analisi.png');
 
-  await page.evaluate(() => { document.querySelectorAll('div[style*="position:fixed"]').forEach((e) => e.remove()); document.getElementById('best').scrollIntoView({ block: 'start' }); window.scrollBy(0, -150); });
-  await cap('Errori, tattiche e matti mancati', 'Svista, pezzi in presa, occasioni mancate e mosse brillanti. Esporta il PGN annotato.');
-  await shot('2-errori.png');
   { const [dl] = await Promise.all([page.waitForEvent('download'), page.click('#btn-share')]); await dl.saveAs(path.join(process.env.OUT || outDir, 'share-example.png')); }
 
   await open();
   await page.click('[data-tab=scout]'); await page.fill('#opp', 'Marco'); await page.click('#btn-scout');
   await page.waitForSelector('.tips'); await page.evaluate(() => window.scrollTo(0, 0));
   await cap('Studia il tuo avversario', 'Profilo, rating, forma recente e consigli automatici dai dati pubblici.');
+  await page.waitForTimeout(1000);
   await shot('3-scouting.png');
 
-  await page.evaluate(() => { document.querySelectorAll('div[style*="position:fixed"]').forEach((e) => e.remove()); const d=[...document.querySelectorAll('details.card')].find((h) => /Repertorio|Repertoire/.test(h.textContent)); d.open = true; d.scrollIntoView({ block: 'start' }); window.scrollBy(0, -150); });
-  await cap('Il suo repertorio di aperture', 'Prima mossa, risposte a 1.e4 e 1.d4, linee più giocate e punteggio.');
-  await shot('4-repertorio.png');
   await open();
   await page.click('[data-tab=scout]'); await page.fill('#opp', 'Marco'); await page.click('#btn-scout');
   await page.waitForSelector('.lineprev'); await page.click('.lineprev summary');
@@ -79,6 +75,14 @@ const BG = 'html{background:radial-gradient(circle at 20% 30%,#3b2f8f,#0e1030 60
   await cap('Piano di preparazione', 'Cosa giocare contro di lui, cosa aspettarti e come usare il suo clock.');
   await page.waitForTimeout(900);
   await shot('6-piano.png');
+
+  // Aperture: famiglia con guida scritta
+  await open();
+  await page.click('[data-tab=openings]'); await page.waitForSelector('.opfam'); await page.click('.opfam[data-fam="Sicilian Defense"]');
+  await page.waitForSelector('#op-out .tips'); await page.waitForTimeout(700); await page.evaluate(() => window.scrollTo(0, 0));
+  await cap('Aperture con guide', 'Database Lichess incluso, varianti con anteprima e «Impara questa linea».');
+  await page.waitForTimeout(500);
+  await shot('7-aperture.png');
 
   // Progressi: dati dimostrativi + partita realmente analizzata sopra
   await page.evaluate(async () => {
