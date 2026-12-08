@@ -114,6 +114,7 @@ npm install && npx playwright install chromium
 npm run test:e2e                      # 25 test end-to-end in Chromium con l'estensione caricata e chess.com simulato
 npm run pack                          # dist/chessking-<versione>.zip per il Chrome Web Store
 node scripts/store-screenshots.cjs    # rigenera gli screenshot 1280×800 (Playwright, dati di esempio)
+node scripts/build-pdf.cjs            # rigenera il PDF «cosa può fare» da docs/pdf/cosa-puo-fare.html
 ```
 Struttura di `extension/`:
 
