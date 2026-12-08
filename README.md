@@ -4,11 +4,11 @@
 
 Estensione Chrome (Manifest V3, pannello laterale) per **migliorare agli scacchi su chess.com**: analizza le tue partite
 **già terminate** con Stockfish, studia l'avversario dai dati pubblici, misura i tuoi progressi e ti fa allenare sui tuoi errori.
-Tutto gira nel browser, senza server né account. Interfaccia in **italiano e inglese**.
+Tutto gira nel browser, senza server né account. Interfaccia in **italiano, inglese, spagnolo, tedesco e francese**.
 
 ![Analisi partita](store/screenshots/1-analisi.png)
 
-> **Stato del progetto.** Il codice è completo e coperto da 83 test automatici veloci e 19 test end-to-end (eseguiti anche in CI
+> **Stato del progetto.** Il codice è completo e coperto da 107 test automatici veloci e 25 test end-to-end (eseguiti anche in CI
 > su GitHub); l'interfaccia è stata verificata in Chromium con dati simulati. Non è ancora stato provato su chess.com reale (l'ambiente di sviluppo non ci può accedere): al primo uso
 > esegui la **Diagnostica** (vedi sotto) e segnala eventuali problemi.
 
@@ -25,6 +25,11 @@ Tutto gira nel browser, senza server né account. Interfaccia in **italiano e in
   nell'archivio pubblico delle partite finite parte l'analisi.
 - **Esporta PGN annotato** (eval, ?!/?/??, mossa migliore), **Apri su Lichess** (copia il PGN e apre la pagina di
   importazione; incolli tu) e **Immagine da condividere** (PNG 1080×1080 con esito, precisione, errori e grafico).
+- **Confronto con i maestri** (*facoltativo, spento di default*): cosa giocano i maestri nella posizione, con la tua mossa evidenziata. Attivandolo (Impostazioni) Chrome chiede un permesso e viene inviata a Lichess **solo la posizione** (FEN), mai username o partite.
+- **Cosa si ripete** (scheda Progressi, dopo 12 partite): fase debole, colore, ritmo, effetto di una sconfitta, sviste ricorrenti, apertura debole, ognuno con un consiglio.
+- **Allenamento di oggi** (5 esercizi scelti tra i più utili) e **Impara questa linea**: la linea del piano di preparazione diventa esercizi.
+- **Altre fonti**: analisi di un **PGN incollato** (solo partite terminate) e, in modo facoltativo, delle tue partite **da Lichess** (il permesso si chiede solo al clic).
+- **Segno sull'icona** a fine analisi se non stai guardando il pannello.
 - **Stima del tempo rimanente** durante l'analisi e pulsante **Annulla**.
 - **Approfondisci questa posizione**: rianalizza a fondo la posizione corrente (solo a revisione completata, non altera il riepilogo).
 - Cache delle analisi, velocità regolabile, 4 temi di scacchiera.
@@ -41,6 +46,12 @@ Tutto gira nel browser, senza server né account. Interfaccia in **italiano e in
 
 ![Scouting](store/screenshots/3-scouting.png)
 ![Piano di preparazione](store/screenshots/6-piano.png)
+
+### Scheda «Aperture»
+- Il database aperto di Lichess (CC0) è **dentro l'estensione**: 3865 aperture e varianti, 149 famiglie, anche senza connessione.
+- Cerca per nome o codice ECO (es. «Najdorf», «B90»), scorri le varianti, guarda la posizione su una scacchiera e premi **Impara con il Bianco / il Nero**: ogni tua mossa della linea diventa un esercizio in Allenati.
+- Per 16 aperture principali (Italiana, Spagnola, Siciliana, Francese, Caro-Kann, Gambetto di Donna, Londra, Indiana di Re…) c'è una **guida breve**: l'idea, il piano di gioco e cosa evitare (italiano e inglese).
+- Dai pulsanti con il libro nelle aperture dell'avversario, nelle aperture deboli dei Progressi e sopra la revisione si salta alla variante giusta.
 
 ### Scheda «Progressi»
 Ogni partita analizzata viene salvata in locale in forma compatta. Il riepilogo mostra precisione media e andamento,
@@ -96,9 +107,11 @@ conviene con velocità «Profonda».
 
 ## Sviluppo e test
 ```bash
-npm test                              # 83 test automatici veloci (logica pura, contrasti, sicurezza HTML, Node ≥ 20)
+npm run lint                          # ESLint
+npm run typecheck                     # tsc sui moduli puri (JSDoc)
+npm test                              # 107 test automatici veloci (logica pura, contrasti, sicurezza HTML, Node ≥ 20)
 npm install && npx playwright install chromium
-npm run test:e2e                      # 19 test end-to-end in Chromium con l'estensione caricata e chess.com simulato
+npm run test:e2e                      # 25 test end-to-end in Chromium con l'estensione caricata e chess.com simulato
 npm run pack                          # dist/chessking-<versione>.zip per il Chrome Web Store
 node scripts/store-screenshots.cjs    # rigenera gli screenshot 1280×800 (Playwright, dati di esempio)
 ```
@@ -119,14 +132,14 @@ Struttura di `extension/`:
 | `errlog.js`, `errtext.js` | registro degli errori ignorati e messaggi d'errore comprensibili |
 | `diagnostics.js`, `content.js`, `background.js` | diagnostica, script di pagina, pannello laterale |
 
-I test end-to-end (`tests/e2e/`) coprono: tutte le schede in italiano/inglese e tema chiaro/scuro, errore dell'API, analisi completa con export di PGN e immagine, stima del tempo e annullamento, analisi approfondita, scouting, allenamento da tastiera, progressi, esportazione/importazione dei dati, lingua e tema, Lichess, accesso da tastiera, analisi automatica a fine partita e content script su pagine chess.com simulate e protezione da HTML iniettato nei dati di chess.com. Due test statici controllano anche che i campi esterni nell'HTML passino sempre da `esc()` e che i contrasti rispettino il livello AA.
+I test end-to-end (`tests/e2e/`) coprono: il confronto con i maestri (spento di default, nessuna richiesta finché non lo attivi), tutte le schede in italiano/inglese e tema chiaro/scuro, errore dell'API, analisi completa con export di PGN e immagine, stima del tempo e annullamento, analisi approfondita, scouting, allenamento da tastiera, progressi, esportazione/importazione dei dati, lingua e tema, Lichess, schemi ricorrenti, allenamento di oggi, impara-una-linea, PGN incollato, partite da Lichess, accesso da tastiera, analisi automatica a fine partita e content script su pagine chess.com simulate e protezione da HTML iniettato nei dati di chess.com. Due test statici controllano anche che i campi esterni nell'HTML passino sempre da `esc()` e che i contrasti rispettino il livello AA.
 
 Le funzioni pure ricevono le dipendenze per parametro, quindi si testano senza browser; `tests/i18n.test.mjs` verifica che
 ogni testo esista in entrambe le lingue con gli stessi segnaposto.
 
 ## Privacy
 Nessun server, nessuna analitica. Username, preferenze, cache, statistiche ed esercizi stanno solo nel
-`chrome.storage.local`; la rete è usata solo per le API pubbliche di chess.com. Dettagli in [`PRIVACY.md`](PRIVACY.md).
+`chrome.storage.local`; la rete è usata solo per le API pubbliche di chess.com (e, solo se usi quelle funzioni facoltative, per il confronto con i maestri — la sola posizione — e per scaricare le tue partite Lichess — il solo nome utente). Dettagli in [`PRIVACY.md`](PRIVACY.md).
 
 ## Pubblicazione sul Chrome Web Store
 Testi della scheda e giustificazione dei permessi in [`store/LISTING.md`](store/LISTING.md), icona 1024 px in
@@ -137,6 +150,9 @@ su GitHub apri *Settings → Pages*, scegli il branch `main` e la cartella `/doc
 
 ## Storia del progetto
 Il racconto passo passo di come è stato costruito, con le decisioni prese e i limiti noti, è in [`docs/SVILUPPO.md`](docs/SVILUPPO.md).
+
+## Sicurezza e contributi
+Come segnalare una vulnerabilità: [`SECURITY.md`](SECURITY.md). Per contribuire: [`CONTRIBUTING.md`](CONTRIBUTING.md) e [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md). Le impronte SHA-256 del motore e delle librerie sono in [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) e controllate da un test.
 
 ## Licenza
 GPL-3.0-or-later (include Stockfish, GPL). Licenze di terze parti in [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).

@@ -25,6 +25,7 @@
     <button class="tab" data-tab="scout" role="tab"><span data-icon="target"></span><span data-i18n="h.tabOpp">Avversario</span></button>
     <button class="tab" data-tab="progress" role="tab"><span data-icon="trend"></span><span data-i18n="h.tabProg">Progressi</span></button>
     <button class="tab" data-tab="train" role="tab"><span data-icon="bulb"></span><span data-i18n="h.tabTrain">Allenati</span></button>
+    <button class="tab" data-tab="openings" role="tab"><span data-icon="book"></span><span data-i18n="h.tabOpen">Aperture</span></button>
   </nav>
 </div>
 
@@ -36,6 +37,17 @@
     </div>
     <div id="watch" class="watch" hidden><i></i><span id="watch-text"></span></div>
     <div class="callout"><span data-icon="info"></span><p data-i18n-html="h.callout">Il motore analizza solo partite <b>già terminate</b>: nessun aiuto durante le partite in corso.</p></div>
+    <details class="diag" id="more-src"><summary><span data-icon="download"></span><span data-i18n="src.h">Altre fonti</span></summary>
+      <label class="fld"><span data-i18n="src.pgnLabel">Incolla un PGN (solo partite terminate)</span>
+        <textarea id="pgn-in" rows="5" spellcheck="false" placeholder="[White &quot;…&quot;] 1. e4 e5 …" aria-label="PGN"></textarea></label>
+      <div class="row"><button id="btn-pgn-go" class="btn"><span data-i18n="src.pgnGo">Analizza PGN</span></button></div>
+      <hr>
+      <label class="fld"><span data-i18n="src.liUser">Utente Lichess</span>
+        <input id="lichess-user" autocomplete="off" spellcheck="false" maxlength="30" aria-label="Lichess"></label>
+      <div class="row"><button id="btn-lichess-games" class="btn"><span data-i18n="src.liLoad">Carica le mie partite da Lichess</span></button>
+        <button id="btn-lichess-revoke" class="link" hidden><span data-i18n="src.liRevoke">Revoca il permesso per Lichess</span></button></div>
+      <p class="muted" data-i18n="src.liNote">Facoltativo. Chrome chiede il permesso per lichess.org e a Lichess viene inviato solo il nome utente scritto qui. Le partite restano sul tuo dispositivo.</p>
+    </details>
     <div id="game-status" class="status" role="status"></div>
     <ul id="game-list" class="glist"></ul>
     <div id="game-empty" class="empty">
@@ -48,6 +60,7 @@
       <button id="btn-back" class="link"><span data-icon="prev"></span><span data-i18n="h.all">Tutte le partite</span></button>
       <button id="peek" class="peek" hidden aria-live="off"><span id="peek-ply"></span><span id="peek-best"></span><b id="peek-ev"></b></button>
       <div id="review-head" class="players"></div>
+      <div id="rv-opening" class="rvopen"></div>
       <div class="progress" id="progress"><div class="track"><div id="bar"></div></div><span id="prog-label"></span><button id="btn-cancel" class="link" data-i18n="p.cancel">Annulla</button></div>
       <div id="acc" class="acc"></div>
       <div id="graph" class="graph card" role="button" tabindex="0" aria-label="Clicca sul grafico per saltare a una posizione" data-i18n-aria="h.graph"></div>
@@ -73,6 +86,8 @@
       <h3 class="sec" data-i18n="h.best">Mosse migliori</h3>
       <ol id="best" class="best"></ol>
       <button id="btn-deep" class="btn block" disabled><span data-icon="target"></span><span id="deep-label" data-i18n="p.deep">Approfondisci questa posizione</span></button>
+
+      <section id="masters-sec" hidden><h3 class="sec" data-i18n="ms.title">Maestri (Lichess)</h3><div id="masters" class="card" aria-live="polite"></div></section>
 
       <h3 class="sec" data-i18n="h.notation">Notazione</h3>
       <div id="moves" class="moves card"></div>
@@ -121,11 +136,18 @@
     <div id="data-status" class="status" role="status"></div>
   </section>
 
+  <section id="tab-openings" hidden>
+    <div class="searchbar"><span data-icon="search"></span>
+      <input id="op-q" type="search" autocomplete="off" spellcheck="false" placeholder="Cerca (es. Najdorf, B90)" data-i18n-ph="op.ph" aria-label="Cerca un'apertura" data-i18n-aria="op.search"></div>
+    <div id="op-out" aria-live="polite"></div>
+  </section>
+
   <section id="tab-train" hidden>
     <div id="train-empty" class="empty">
       <span class="mwrap"><img class="mascot study" src="mascots/study.jpg" alt="" width="120" height="120"><span class="mbadge"><span data-icon="bulb"></span></span></span>
       <h2 data-i18n="tr.emptyT">Allenati sui tuoi errori</h2>
       <p data-i18n="tr.emptyP"></p>
+      <button type="button" id="train-go" class="btn primary"><span data-i18n="tr.goGame">Vai alle partite</span></button>
     </div>
     <div id="train-home"></div>
     <div id="train-play" hidden>
@@ -143,7 +165,7 @@
   <section id="tab-settings" hidden>
     <h2 class="sec" data-i18n="st.title">Impostazioni</h2>
     <div class="card setcard">
-      <div class="setrow"><span data-i18n="st.lang">Lingua</span><select id="lang"  aria-label="Language" title="Language / Lingua"><option value="it">IT</option><option value="en">EN</option></select></div>
+      <div class="setrow"><span data-i18n="st.lang">Lingua</span><select id="lang"  aria-label="Language" title="Language / Lingua"><option value="it">IT</option><option value="en">EN</option><option value="es">ES</option><option value="de">DE</option><option value="fr">FR</option></select></div>
       <div class="setrow"><span data-i18n="st.board">Scacchiera</span><div class="themes" id="themes" role="group" aria-label="Board theme"><button data-b="green" title="Green"></button><button data-b="brown" title="Brown"></button><button data-b="blue" title="Blue"></button><button data-b="slate" title="Slate"></button></div></div>
       <div class="setrow"><label class="select" title="Tempo di analisi per posizione" data-i18n-title="h.speedT"><span data-i18n="h.speed">Velocità</span>
         <select id="speed"><option value="250" data-i18n="h.fast">Veloce</option><option value="450" selected data-i18n="h.normal">Normale</option><option value="1000" data-i18n="h.deep">Profonda</option></select>
@@ -153,6 +175,12 @@
     </label></div>
       <div class="setrow"><label class="switch" title="Quando la partita aperta termina, l'analisi parte da sola" data-i18n-title="h.autoT">
       <input type="checkbox" id="auto" checked><span class="sw"></span><span class="swl" data-i18n="h.auto">Analisi automatica a fine partita</span>
+    </label></div>
+      <div class="setrow"><label class="switch" title="Se non stai guardando il pannello, mostra un segno sull'icona quando l'analisi è finita" data-i18n-title="h.notifyT">
+      <input type="checkbox" id="notify" checked><span class="sw"></span><span class="swl" data-i18n="h.notify">Segnala sull'icona a fine analisi</span>
+    </label></div>
+      <div class="setrow"><label class="switch" title="Facoltativo. Se attivo, la posizione consultata viene inviata a lichess.org per mostrare cosa giocano i maestri. Nient'altro." data-i18n-title="ms.onT">
+      <input type="checkbox" id="masters-on"><span class="sw"></span><span class="swl" data-i18n="ms.on">Confronto con i maestri (invia le posizioni a Lichess)</span>
     </label></div>
     </div>
   <details class="diag"><summary><span data-icon="info"></span><span data-i18n="h.diag">Diagnostica</span></summary>

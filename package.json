@@ -7,10 +7,18 @@
     "pack": "bash scripts/pack.sh",
     "fetch-engine": "bash scripts/fetch-full-engine.sh",
     "pack:full": "bash scripts/pack-full.sh",
-    "test:e2e": "node --test --test-concurrency=1 tests/e2e/*.test.mjs"
+    "test:e2e": "node --test tests/e2e/*.test.mjs",
+    "lint": "eslint .",
+    "typecheck": "tsc -p jsconfig.json"
   },
   "license": "GPL-3.0-or-later",
   "devDependencies": {
-    "playwright": "1.63.0"
+    "@eslint/js": "^10.0.1",
+    "@types/chrome": "^0.3.10",
+    "chess.js": "^1.4.0",
+    "eslint": "^10.16.0",
+    "globals": "^17.15.0",
+    "playwright": "1.63.0",
+    "typescript": "^7.0.2"
   }
 }

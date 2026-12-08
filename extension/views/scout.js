@@ -4,6 +4,7 @@ import { TC_ICON, avatar, donut, esc, icon, scoreBar, sparkArea, wdlBar } from '
 import { fmtSecs } from '../clock.js';
 import { prepPlan, sansOfLine } from '../prep.js';
 import { scout } from '../chesscom.js';
+import { lineItems, mergeItems } from '../training.js';
 import { t } from '../i18n.js';
 
 // ---------- Scouting ----------
@@ -32,6 +33,9 @@ $('btn-scout').addEventListener('click', doScout);
 $('opp').addEventListener('keydown', (e) => { if (e.key === 'Enter') doScout(); });
 
 const PALETTE = ['#e5534b', '#f08a3c', '#f2c231', '#5ba4f0', '#b565c8', '#8fc552', '#8b9180'];
+
+// Una scheda «card» con titolo h4 diventa una sezione richiudibile (chiusa di default).
+const fold = (html) => html.replace(/^<div class="card"><h4>(.*?)<\/h4>/s, '<details class="card"><summary>$1</summary>').replace(/<\/div>$/, '</details>');
 
 function renderScout(r) {
   const p = r.profile, s = r.stats || {};
@@ -64,7 +68,7 @@ function renderScout(r) {
     ${key ? `<div class="keytip"><img class="coach" src="mascots/teach-s.jpg" alt="" width="56" height="56"><div><small>${t('p.keyTip')}</small><p>${esc(key)}</p></div></div>` : ''}
     <ul class="tips">${others.map((tp) => `<li class="${POS.test(tp) ? 'pos' : ''}">${icon(POS.test(tp) ? 'target' : 'info', 16)}<span>${esc(tp)}</span></li>`).join('') || (key ? '' : '<li>' + icon('info', 16) + '<span>' + t('p.noTrend') + '</span></li>')}</ul></div>`;
 
-  const lineView = (line, flip) => line ? `<details class="lineprev" data-line="${esc(line.key)}" data-flip="${flip ? 1 : 0}"><summary><code>${esc(line.key)}</code><span class="ev">${t('pp.show')}</span></summary><div class="mini"></div></details>` : '';
+  const lineView = (line, flip) => line ? `<details class="lineprev" data-line="${esc(line.key)}" data-flip="${flip ? 1 : 0}"><summary><code>${esc(line.key)}</code><span class="ev">${t('pp.show')}</span></summary><div class="mini"></div><button type="button" class="link learn" data-learn="${esc(line.key)}" data-white="${flip ? 0 : 1}">${icon('target', 14)}<span>${t('pp.learn')}</span></button></details>` : '';
   const pp = prepPlan(r);
   const ppItem = (ic, html) => `<li>${icon(ic, 16)}<div>${html}</div></li>`;
   const prep = pp ? `<div class="card"><h4>${icon('crown', 14)}${t('pp.title')}</h4>
@@ -86,9 +90,9 @@ function renderScout(r) {
     ? kv(t('p.inSample'), t('p.h2hLine', { n: h.n, w: h.scouted.w, d: h.scouted.d, l: h.scouted.l })) + h.games.map((g) => `<a href="${esc(g.url)}" target="_blank" rel="noopener"><span class="rd" style="background:var(--c-${{ w: 'best', d: 'draw', l: 'blunder' }[g.o]})"></span>${t(g.white ? 'p.heWhite' : 'p.heBlack')} · ${esc(g.tc)} · ${date(g.t)}<span style="margin-left:auto">${icon('link', 14)}</span></a>`).join('')
     : '<span class="ev">' + t('p.noH2h') + '</span>'}</div>` : '';
 
-  const opens = (l) => l.length ? l.map((x) => `<div class="orow"><div class="t"><b>${esc(x.name)}</b><span class="ev">${x.n}× · ${pct(x.pct)}</span></div>${scoreBar(x.pct)}</div>`).join('') : '<span class="ev">' + t('p.noData') + '</span>';
-  const openCards = `<details class="card" open><summary>${icon('book', 14)}${t('p.opWhite')}</summary>${opens(r.openingsWhite)}</details>
-    <details class="card" open><summary>${icon('book', 14)}${t('p.opBlack')}</summary>${opens(r.openingsBlack)}</details>`;
+  const opens = (l) => l.length ? l.map((x) => `<div class="orow"><div class="t"><b>${esc(x.name)}</b><button type="button" class="opgo" data-opening="${esc(x.name)}" title="${esc(t('op.guide'))}" aria-label="${esc(t('op.guide'))}">${icon('book', 14)}</button><span class="ev">${x.n}× · ${pct(x.pct)}</span></div>${scoreBar(x.pct)}</div>`).join('') : '<span class="ev">' + t('p.noData') + '</span>';
+  const openCards = `<details class="card"><summary>${icon('book', 14)}${t('p.opWhite')}</summary>${opens(r.openingsWhite)}</details>
+    <details class="card"><summary>${icon('book', 14)}${t('p.opBlack')}</summary>${opens(r.openingsBlack)}</details>`;
 
   const rp = r.repertoire || { whiteFirst: [], linesWhite: [], linesBlack: [], blackVs: {} };
   const row = (e, label) => `<div class="line"><code>${esc(label)}</code><span class="ev">${e.n}× · ${pct(e.share)} · ${t('p.pt', { p: pct(e.pct) })}</span></div>`;
@@ -104,7 +108,13 @@ function renderScout(r) {
   };
   const how = `<div class="card"><h4>${icon('swords', 14)}${t('p.howH')}</h4><div class="kv"><span>${t('p.winBy')}</span></div>${stackOf(r.winHow)}<div class="kv" style="margin-top:10px"><span>${t('p.loseBy')}</span></div>${stackOf(r.lossHow)}</div>`;
 
-  return warn + hero + ratings + overview + tips + prep + tcCard + clockCard + trend + h2h + openCards + rep + how;
+  // «In sintesi»: tre righe da leggere subito; il resto sta sotto, con le sezioni di dettaglio chiuse.
+  const sumRow = (ic, html) => `<li>${icon(ic, 16)}<div>${html}</div></li>`;
+  const sumPrep = pp && pp.asWhite ? esc(t('pp.play', { m: pp.asWhite.move, p: pct(pp.asWhite.pct), n: pp.asWhite.n })) : '';
+  const summary = `<div class="card sumcard"><h4>${icon('target', 14)}${t('p.sumH')}</h4><ul class="tips">
+    ${sumRow('chart', esc(t('p.sumRec', { p: pct(o.pct), n: r.sample, w: pct(r.asWhite.pct), b: pct(r.asBlack.pct) })))}
+    ${sumPrep ? sumRow('crown', sumPrep) : ''}</ul></div>`;
+  return warn + hero + summary + tips + prep + overview + fold(ratings) + fold(tcCard) + fold(clockCard) + trend + h2h + openCards + rep + fold(how);
 }
 // Posizione finale di una linea (SAN) su una piccola scacchiera.
 function miniBoard(line, flip) {
@@ -123,3 +133,14 @@ document.addEventListener('toggle', (e) => {
   if (d.classList && d.classList.contains('lineprev') && d.open) { const m = d.querySelector('.mini'); if (!m.firstChild) m.innerHTML = miniBoard(d.dataset.line, d.dataset.flip === '1'); }
 }, true);
 
+
+// «Impara questa linea»: ogni tua mossa della linea diventa un esercizio in Allenati.
+document.addEventListener('click', async (e) => {
+  const b = e.target.closest && e.target.closest('[data-learn]');
+  if (!b || !me()) return;
+  e.preventDefault();
+  const items = lineItems(b.dataset.learn, b.dataset.white === '1', me(), b.dataset.opp || $('opp').value.trim() || '?', Date.now(), !!b.dataset.book);
+  const { 'tr:items': old = [] } = await chrome.storage.local.get('tr:items');
+  await chrome.storage.local.set({ 'tr:items': mergeItems(old, items) });
+  b.querySelector('span').textContent = t('pp.learned', { n: items.length }); b.disabled = true;
+});

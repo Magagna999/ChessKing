@@ -47,6 +47,8 @@ Progetto indipendente, non affiliato a Chess.com. Open source (GPL-3.0).
 - `storage`: salva in locale username, preferenze, cache delle analisi, statistiche dei progressi ed esercizi di allenamento.
 - `host: https://www.chess.com/*`: legge ID partita e nomi giocatori dalla pagina aperta per precompilare i campi.
 - `host: https://api.chess.com/*`: scarica profilo, statistiche e partite pubbliche.
+- `optional host: https://lichess.org/*`: **richiesto a runtime solo quando l'utente preme «Carica le mie partite da Lichess»**; invia solo il nome utente Lichess scritto dall'utente per scaricare le sue partite terminate. Revocabile dall'utente.
+- `optional host: https://explorer.lichess.ovh/*`: **richiesto a runtime solo se l'utente attiva** «Confronto con i maestri» (spento di default); invia la sola posizione (FEN senza contatori) per mostrare le mosse giocate dai maestri. Rimosso quando l'opzione viene spenta.
 - `wasm-unsafe-eval` (CSP): necessario per eseguire Stockfish in WebAssembly.
 
 ## Uso di codice remoto

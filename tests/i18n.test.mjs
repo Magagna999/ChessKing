@@ -1,16 +1,20 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
-import { IT, EN } from '../extension/locales/index.js';
+import { IT, LANGS } from '../extension/locales/index.js';
 import { t, setLang, detectLang } from '../extension/i18n.js';
 
 const ph = (s) => [...s.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort().join(',');
 
-test('stesse chiavi in it ed en', () => {
-  assert.deepEqual(Object.keys(IT).sort(), Object.keys(EN).sort());
+const OTHERS = Object.entries(LANGS).filter(([c]) => c !== 'it');
+test('stesse chiavi in tutte le lingue', () => {
+  for (const [c, d] of OTHERS) assert.deepEqual(Object.keys(d).sort(), Object.keys(IT).sort(), c);
 });
-test('stessi segnaposto in it ed en', () => {
-  for (const k of Object.keys(IT)) assert.equal(ph(EN[k]), ph(IT[k]), k);
+test('stessi segnaposto in tutte le lingue', () => {
+  for (const [c, d] of OTHERS) for (const k of Object.keys(IT)) assert.equal(ph(d[k]), ph(IT[k]), `${c}:${k}`);
+});
+test('nessuna traduzione vuota o rimasta uguale all\'italiano per i testi lunghi', () => {
+  for (const [c, d] of OTHERS) for (const k of Object.keys(IT)) { assert.ok(String(d[k]).trim(), `${c}:${k} vuota`); if (IT[k].length > 40) assert.notEqual(d[k], IT[k], `${c}:${k} non tradotta`); }
 });
 test('ogni chiave usata nel codice o in HTML esiste', () => {
   const dir = new URL('../extension/', import.meta.url);
@@ -25,7 +29,7 @@ test('ogni chiave usata nel codice o in HTML esiste', () => {
 test('ogni chiave del dizionario è usata (nessuna orfana)', () => {
   const dir = new URL('../extension/', import.meta.url);
   const src = [...readdirSync(dir).filter((f) => /\.(js|html)$/.test(f) && f !== 'locales'), ...readdirSync(new URL('views/', dir)).map((f) => 'views/' + f)].map((f) => readFileSync(new URL(f, dir), 'utf8')).join('\n');
-  const dyn = ['res.', 'a.', 'p.w', 'p.d', 'p.l', 'pr.phase.', 'pr.e.', 'pp.', 'eg.', 'pc.'];  // chiavi costruite dinamicamente
+  const dyn = ['res.', 'a.', 'p.w', 'p.d', 'p.l', 'pr.phase.', 'pr.e.', 'pp.', 'eg.', 'pc.', 'pt.'];  // chiavi costruite dinamicamente
   for (const k of Object.keys(IT)) if (!dyn.some((d) => k.startsWith(d)) && !k.startsWith('p.t') && !src.includes(`'${k}'`) && !src.includes(`"${k}"`)) assert.fail('orfana ' + k);
 });
 test('t() sostituisce i segnaposto e torna all’italiano / chiave', () => {
@@ -39,5 +43,5 @@ test('detectLang', () => {
   assert.equal(detectLang(null, 'it-IT'), 'it');
   assert.equal(detectLang(null, 'en-US'), 'en');
   assert.equal(detectLang('it', 'en-US'), 'it');
-  assert.equal(detectLang('xx', 'fr'), 'en');
+  assert.equal(detectLang('xx', 'fr'), 'fr'); assert.equal(detectLang(null, 'de-AT'), 'de'); assert.equal(detectLang(null, 'ja-JP'), 'en');
 });

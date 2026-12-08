@@ -90,18 +90,62 @@ Partendo dalle schermate reali in tema scuro e chiaro (generate con Playwright),
 
 Restano idee di design non fatte: illustrazioni dedicate per ogni stato vuoto, animazione per le mosse brillanti.
 
+## Fase 8 – Preparazione alla pubblicazione del codice
+Controllo di cosa serve a un repository pubblico, anche per la sicurezza:
+
+1. **`SECURITY.md`** con segnalazione privata e principi di progetto; **`CONTRIBUTING.md`**, codice di condotta, modelli per issue e pull request.
+2. **Impronte SHA-256** del motore e di chess.js in `THIRD_PARTY_NOTICES.md`, con test (`tests/integrity.test.mjs`); i file del motore *lite* risultano identici al pacchetto npm `stockfish@19.0.1`. Lo script che scarica il motore completo ora **verifica le impronte** e si ferma se non corrispondono.
+3. **Dependabot** (npm e GitHub Actions), **CodeQL**, e **permessi minimi** (`contents: read`) nel workflow.
+4. Nessun segreto trovato nel codice e nella cronologia.
+5. **Primo esito di CodeQL** (4 segnalazioni): una era reale ma innocua (un `.replace` che sostituiva una stringa con sé stessa in `analysis.js`, rimosso); le altre tre erano in `extension/lib/chess.js`, libreria di terzi non modificata (ha un'impronta verificata da un test) e non raggiunta dall'estensione. Le cartelle `extension/lib`, `extension/engine` e `extension/pieces` sono escluse dalla scansione (`.github/codeql/codeql-config.yml`). Un aggiornamento di chess.js va fatto dal progetto originale.
+6. **Verifica finale**: 86 test veloci, 19 end-to-end, pacchetto `npm run pack` di 1,5 MB senza file di test, `.env` o mappe, motore completo escluso.
+
+Da fare dalle impostazioni di GitHub o con una decisione del titolare: protezione del ramo `main`, attivare la segnalazione privata delle vulnerabilità e la scansione dei segreti, controllare perché GitHub non riconosce la licenza, dichiarare la licenza di icona e mascotte, scegliere un nome senza «chess.com» nel titolo dello store, e decidere se cambiare l'email personale visibile nel primo commit.
+
+## Fase 9 – Confronto con i maestri (opzionale)
+Richiesto esplicitamente dall'utente, dopo che era stato tenuto fuori per motivi di privacy. Scelte fatte per non tradire il principio «tutto in locale»:
+
+1. **Spento di default**. Nelle Impostazioni c'è un interruttore che dichiara a chiare lettere che le posizioni vengono inviate a Lichess.
+2. **Permesso facoltativo**: `optional_host_permissions` per `https://explorer.lichess.ovh/*`. Chrome lo chiede solo quando si attiva l'interruttore e viene rimosso quando si spegne; se l'utente rifiuta, l'opzione resta spenta. All'avvio l'opzione resta attiva solo se anche il permesso è ancora concesso.
+3. **Dati minimi**: va fuori solo la posizione (FEN senza numero di mossa), niente username né partita. Un test controlla l'indirizzo delle richieste.
+4. **Gentile col servizio**: richieste una alla volta, distanziate di 700 ms, attesa di 350 ms mentre si scorrono le mosse, cache in memoria.
+5. **Cosa mostra**: sotto le mosse migliori, le mosse più giocate dai maestri nella posizione con percentuali bianco/patta/nero, l'evidenza della mossa che hai giocato («giocata da N maestri» oppure «nessun maestro l'ha giocata») e le partite di riferimento con link a Lichess. I nomi arrivano da fuori e passano da `esc()`.
+6. Informativa privacy, scheda dello store e `SECURITY.md` aggiornate.
+
+Limite noto: dall'ambiente di sviluppo `explorer.lichess.ovh` non era raggiungibile, quindi la funzione è provata solo con risposte simulate. Se Lichess richiede un accesso per questo servizio (risposta 401/403) l'estensione mostra un messaggio chiaro e non funziona finché non lo si gestisce.
+
+## Fase 10 – Giro di miglioramenti (codice e funzioni)
+Partendo da un elenco di cosa farebbe una persona nuova al progetto e un utente, è stato fatto tutto:
+
+**Codice**
+1. **`ARCHITECTURE.md`**: mappa delle cartelle, dei moduli puri, delle chiavi di storage e delle regole da non rompere.
+2. **Template HTML sicuro** (`html.js`, `h\`…\``): ogni valore interpolato è protetto di default; usato nelle viste nuove, con test dedicati. Le viste più vecchie usano ancora `esc()` (coperte dal test statico).
+3. **`views/game.js` diviso** in `game.js` (elenco, analisi, azioni), `review.js` (riquadri) e `board.js` (scacchiera e mosse migliori).
+4. **ESLint funzionante** (flat config) e **controllo dei tipi** con `tsc` sui moduli puri via JSDoc: entrambi nella CI. Sono emersi e corretti un array sparso e alcune forme dei dati.
+5. **Test e2e più veloci**: due alla volta (ognuno ha il suo profilo Chromium) e niente attese fisse (il content script si interroga finché risponde).
+
+**Funzioni**
+6. **Schemi ricorrenti** (`patterns.js`): dopo 12 partite, fino a 4 osservazioni (fase debole, colore, ritmo, effetto dopo una sconfitta, sviste ovunque, apertura debole) con un consiglio ciascuna.
+7. **Allenamento di oggi** (`pickDaily`): 5 esercizi, i più utili prima, mai più di 2 per partita.
+8. **Impara questa linea**: la linea del piano di preparazione diventa esercizi di ripasso.
+9. **PGN incollato** (`pgn.js`): solo partite terminate; se non sei uno dei giocatori la revisione non salva statistiche.
+10. **Partite da Lichess** (`lichess.js`, facoltativo, permesso richiesto solo al clic).
+11. **Segno sull'icona** a fine analisi se non guardi il pannello (nessun permesso in più).
+12. **Spagnolo, tedesco e francese**; la lingua del browser è riconosciuta; test su chiavi, segnaposto e traduzioni mancanti.
+
+Non verificato: Lichess reale (partite e confronto) e traduzioni da parte di madrelingua.
+
 ## Come è verificato
-- **83 test veloci** (`npm test`): logica pura, chiavi di traduzione, contrasti AA, sicurezza dell'HTML, backup, errori, informativa.
-- **19 test end-to-end** (`npm run test:e2e`): Chromium con l'estensione caricata e API di chess.com simulate.
+- **107 test veloci** (`npm test`): logica pura, chiavi di traduzione, contrasti AA, sicurezza dell'HTML, backup, errori, informativa.
+- **25 test end-to-end** (`npm run test:e2e`): Chromium con l'estensione caricata e API di chess.com simulate.
 - **CI su GitHub**: entrambi i gruppi su ogni push della pull request.
 
 ## Cosa non è stato verificato
 - **Il sito reale di chess.com.** Selettori della pagina, riconoscimento della fine partita e ritardo di comparsa nell'archivio
   pubblico sono stati provati solo su pagine simulate. È il primo test da fare: aprire una partita finita, premere **Analizza partita
   aperta** e, se serve, usare **Diagnostica** (Impostazioni) per ottenere un rapporto da condividere.
-- **Il confronto con le partite dei maestri** non è stato fatto: richiederebbe l'API di Lichess, quindi un permesso in più nel
-  manifest e l'invio delle posizioni a un servizio esterno. Se lo si vuole, va introdotto come opzione da attivare e dichiarata
-  nell'informativa privacy.
+- **Il confronto con i maestri** (fase 9) è provato solo con risposte simulate di Lichess: il servizio reale non era raggiungibile
+  e potrebbe richiedere un accesso.
 - Il **watcher dell'analisi automatica** è coperto da un test end-to-end su una pagina chess.com simulata (rileva la partita aperta e avvia l'analisi), ma non è provato sul sito reale.
 
 ## Da fare a mano
@@ -109,3 +153,19 @@ Restano idee di design non fatte: illustrazioni dedicate per ogni stato vuoto, a
 2. Attivare **GitHub Pages** (Settings → Pages → cartella `/docs`) per ottenere l'indirizzo pubblico dell'informativa.
 3. Creare l'account sviluppatore Chrome e caricare lo zip di `npm run pack`.
 4. Decidere il merge della pull request.
+
+## Fase 11 – Aperture
+- **Dati**: `scripts/build-openings.mjs` scarica i TSV di `lichess-org/chess-openings` (CC0), toglie i numeri di mossa, verifica ogni linea con chess.js e scrive `extension/data/openings.js` (357 KB, 3865 righe). Nessuna rete a runtime.
+- **`openings.js`** (puro, testato): `identify` (variante più lunga che coincide con le mosse), `lookup` (dal nome di chess.com, con ripiego sul prefisso), `search` (nome o ECO), famiglie.
+- **Scheda Aperture**: elenco delle famiglie, ricerca, varianti con anteprima della posizione (stessa scacchierina dell'Avversario) e «Impara con il Bianco/Nero» (esercizi `kind: 'line'` con `book: true`).
+- **Collegamenti**: pulsante libro nelle aperture dell'avversario e in quelle deboli dei Progressi; sopra la revisione il nome dell'apertura giocata.
+- **Guide scritte** (`data/guides.js`): idea, piano di gioco e cosa evitare per 16 aperture principali, in italiano e inglese (le altre lingue mostrano l'inglese). Testi scritti per ChessKing, consigli generali: test controllano che ogni famiglia esista e che le tre parti ci siano.
+
+## Checklist prima di dire «fatto»
+1. `npm run lint && npm run typecheck && npm test && npm run test:e2e` tutti verdi (un test instabile si indaga, non si ignora).
+2. Screenshot reali del pannello (440 px) di ogni schermata toccata, in almeno due lingue: niente testi troncati, niente elementi fuori posto.
+3. Se la funzione usa dati esterni, prova con i casi limite (nomi lunghi, dati mancanti, risposta d'errore).
+4. Ogni testo nuovo ha la chiave in tutte le lingue; la fonte di ogni dato incluso è in `THIRD_PARTY_NOTICES.md` con licenza e SHA-256.
+5. Dire chiaramente cosa **non** è stato provato (chess.com e Lichess reali, traduzioni da madrelingua).
+6. Non toccare il lavoro non salvato mentre un processo è in corso (per confronti usare una copia separata, non `git stash`).
+

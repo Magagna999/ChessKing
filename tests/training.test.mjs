@@ -56,3 +56,22 @@ test('streak: giorni consecutivi, regge se oggi non ci si è ancora allenati, si
   assert.equal(streak(d(0, 1, 3, 4), NOON), 2);  // buco al terzo giorno
   assert.ok(DAILY_GOAL > 0);
 });
+
+import { pickDaily, lineItems } from '../extension/training.js';
+const it2 = (id, o = {}) => ({ id, me: 'me', box: 0, due: 0, loss: 20, t: 1e9, seen: 0, hits: 0, ...o });
+test('pickDaily: solo scaduti, al più 2 per partita, prima i più utili', () => {
+  const items = [it2('g1:1'), it2('g1:2'), it2('g1:3', { loss: 90 }), it2('g2:1', { box: 4, due: 1e15 }), it2('g3:1', { box: 3 }), it2('g4:1', { seen: 4, hits: 0 })];
+  const p = pickDaily(items, 'ME', 2e12, 4);
+  assert.ok(!p.some((x) => x.id === 'g2:1'));                      // non ancora scaduto
+  assert.equal(p.filter((x) => x.id.startsWith('g1')).length, 2);  // limite per partita
+  assert.equal(p.length, 4);
+  assert.equal(pickDaily(items, 'me', 2e12, 5).length, 5);          // se mancano, completa anche oltre il limite per partita
+});
+test('lineItems: un esercizio per ogni mossa tua nella linea', () => {
+  const w = lineItems('1.e4 e5 2.Nf3 Nc6 3.Bb5', true, 'Me', 'rival', 1.7e12);
+  assert.deepEqual(w.map((x) => x.bestSan), ['e4', 'Nf3', 'Bb5']);
+  assert.deepEqual(w[1].good, ['g1f3']); assert.equal(w[1].kind, 'line'); assert.equal(w[1].me, 'me');
+  const b = lineItems('1.e4 e5 2.Nf3 Nc6', false, 'me', 'rival');
+  assert.deepEqual(b.map((x) => x.bestSan), ['e5', 'Nc6']);
+  assert.deepEqual(lineItems('1.e4 Zz9 2.Nf3', true, 'me', 'r').map((x) => x.bestSan), ['e4']); // linea rotta: si ferma
+});

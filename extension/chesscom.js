@@ -49,7 +49,8 @@ export async function recentGames(user, { months = 3, max = 300 } = {}) {
   return out;
 }
 
-export function gameIdOf(g) { const m = (g.url || '').match(/(\d+)$/); return m ? m[1] : null; }
+// ID numerico delle partite di chess.com; per altre fonti (Lichess, PGN incollato) null: si usa l'URL intero come chiave.
+export function gameIdOf(g) { if (!/chess\.com\//.test(g.url || '')) return null; const m = g.url.match(/(\d+)$/); return m ? m[1] : null; }
 import { computeScout } from './scouting.js';
 export { computeScout };
 

@@ -15,6 +15,7 @@ export function evalWhite(R, i) {
   return turn === 'w' ? a[0].cp : -a[0].cp;
 }
 
+/** @type {[number, string][]} */
 const CLS = [[2, 'best'], [5, 'good'], [10, 'inacc'], [20, 'mistake'], [101, 'blunder']];
 
 const VAL = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 0 };
@@ -140,11 +141,11 @@ export function annotatedPgn(R, cl, originalPgn, sanOf) {
     if (c && c.missedMate) cm += ' ' + t('a.matedMissed');
     if (c && c.tactic) cm += ' ' + TACTIC_TXT[c.tactic.type](c.tactic);
     if (c && !c.isTop && (c.cls === 'inacc' || c.cls === 'mistake' || c.cls === 'blunder') && R.an[i] && R.an[i][0]) {
-      cm += ' ' + t('a.bestMove', { san: sanOf(i, R.an[i][0].pv[0]), ev: fmtEval(R, i).replace(/^(?=\d)/, '') });
+      cm += ' ' + t('a.bestMove', { san: sanOf(i, R.an[i][0].pv[0]), ev: fmtEval(R, i) });
     }
     out.push(`${s} { ${cm} }`);
   });
-  const res = (String(originalPgn).match(/\[Result "([^"]+)"\]/) || [, '*'])[1];
+  const res = (String(originalPgn).match(/\[Result "([^"]+)"\]/) || [null, '*'])[1];
   return head.join('\n') + '\n\n' + out.join(' ') + ' ' + res + '\n';
 }
 
@@ -165,7 +166,7 @@ export function criticalPositions(R, { threshold = 8, maxMoves = 10 } = {}) {
 
 // Rianalizza le posizioni critiche con più tempo; sostituisce il risultato solo se più profondo.
 // analyze(fen, ms) → linee MultiPV. Ritorna quante posizioni sono state migliorate.
-export async function refine(R, analyze, { ms = 1200, ...opts } = {}, onProgress = () => {}, isCancelled = () => false) {
+export async function refine(R, analyze, { ms = 1200, ...opts } = {}, /** @type {(done:number,total:number)=>void} */ onProgress = () => {}, isCancelled = () => false) {
   const list = criticalPositions(R, opts).filter((p) => R.an[p] && R.an[p].length);
   let improved = 0;
   for (let k = 0; k < list.length; k++) {
