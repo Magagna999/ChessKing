@@ -158,7 +158,7 @@ export const ES = {
   'p.avgMoves': 'jugadas de media',
   'p.form': 'Forma reciente',
   'p.oppDiff': 'Rating de sus rivales respecto a él',
-  'p.tipsH': 'Resumen y consejos',
+  'p.tipsH': 'Consejos',
   'p.noTrend': 'Ninguna tendencia relevante.',
   'p.tcH': 'Ritmos de juego',
   'p.tcLine': '{n} partidas · rating {r}',
@@ -372,4 +372,6 @@ export const ES = {
   'op.grpE': "E · Indias (1.d4 Nf6)",
   'tr.goGame': "Ir a mis partidas",
   'op.n1': "1 variante",
+  'p.sumH': "De un vistazo",
+  'p.sumRec': "{p} de victorias en las últimas {n} partidas (con blancas {w}, con negras {b}).",
 };

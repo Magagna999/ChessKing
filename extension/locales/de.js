@@ -158,7 +158,7 @@ export const DE = {
   'p.avgMoves': 'Züge im Schnitt',
   'p.form': 'Aktuelle Form',
   'p.oppDiff': 'Wertung seiner Gegner im Vergleich zu ihm',
-  'p.tipsH': 'Zusammenfassung und Tipps',
+  'p.tipsH': 'Tipps',
   'p.noTrend': 'Keine relevante Tendenz.',
   'p.tcH': 'Bedenkzeiten',
   'p.tcLine': '{n} Partien · Wertung {r}',
@@ -372,4 +372,6 @@ export const DE = {
   'op.grpE': "E · Indische Verteidigungen (1.d4 Sf6)",
   'tr.goGame': "Zu meinen Partien",
   'op.n1': "1 Variante",
+  'p.sumH': "Auf einen Blick",
+  'p.sumRec': "{p} Siege in den letzten {n} Partien (mit Weiß {w}, mit Schwarz {b}).",
 };

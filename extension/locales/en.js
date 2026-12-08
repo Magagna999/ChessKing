@@ -158,7 +158,7 @@ export const EN = {
   'p.avgMoves': 'avg. moves',
   'p.form': 'Recent form',
   'p.oppDiff': 'Opponents’ rating vs theirs',
-  'p.tipsH': 'Summary and tips',
+  'p.tipsH': 'Tips',
   'p.noTrend': 'No notable trends.',
   'p.tcH': 'Time controls',
   'p.tcLine': '{n} games · rating {r}',
@@ -372,4 +372,6 @@ export const EN = {
   'op.grpE': "E · Indian defences (1.d4 Nf6)",
   'tr.goGame': "Go to my games",
   'op.n1': "1 variation",
+  'p.sumH': "At a glance",
+  'p.sumRec': "{p} wins in the last {n} games (as White {w}, as Black {b}).",
 };

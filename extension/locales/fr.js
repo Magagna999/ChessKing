@@ -158,7 +158,7 @@ export const FR = {
   'p.avgMoves': 'coups en moyenne',
   'p.form': 'Forme récente',
   'p.oppDiff': 'Classement de ses adversaires par rapport à lui',
-  'p.tipsH': 'Résumé et conseils',
+  'p.tipsH': 'Conseils',
   'p.noTrend': 'Aucune tendance notable.',
   'p.tcH': 'Cadences de jeu',
   'p.tcLine': '{n} parties · classement {r}',
@@ -372,4 +372,6 @@ export const FR = {
   'op.grpE': "E · Défenses indiennes (1.d4 Nf6)",
   'tr.goGame': "Aller à mes parties",
   'op.n1': "1 variante",
+  'p.sumH': "En un coup d'œil",
+  'p.sumRec': "{p} de victoires sur les {n} dernières parties (avec les Blancs {w}, avec les Noirs {b}).",
 };
