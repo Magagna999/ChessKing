@@ -364,6 +364,19 @@ test('barra delle schede: il nome della scheda attiva non è mai troncato (tutte
   }
 });
 
+test('aperture: la guida scritta compare nella famiglia e nella lingua scelta', T, async () => {
+  for (const [lang, re] of [['it', /L'idea/], ['en', /The idea/]]) {
+    await withPanel(async ({ page, errors }) => {
+      await page.evaluate((l) => chrome.storage.local.set({ lang: l }), lang); await page.reload(); await page.waitForSelector('body[data-ready]', { state: 'attached' });
+      await page.click('[data-tab=openings]'); await page.waitForSelector('.opfam');
+      await page.click('.opfam[data-fam="Ruy Lopez"]');
+      await page.waitForSelector('#op-out .tips');
+      assert.match(await page.innerText('#op-out .tips'), re);
+      assert.deepEqual(errors, []);
+    }, { lang });
+  }
+});
+
 const SHORT = '[White "Ann"]\n[Black "Bob"]\n[Result "1-0"]\n\n1. e4 e5 2. Qh5 Nc6 3. Bc4 Nf6 4. Qxf7# 1-0';
 test('PGN incollato: partita non terminata rifiutata; terminata analizzata senza salvare statistiche', T, () => withPanel(async ({ page, errors }) => {
   await page.click('#more-src summary');

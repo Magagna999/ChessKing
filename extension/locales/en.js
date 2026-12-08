@@ -360,4 +360,8 @@ export const EN = {
   'op.err': "Could not load the openings.",
   'op.guide': "Open in the Openings tab",
   'tr.ctxBook': "Opening: {opp} · move {m}",
+  'op.gTitle': "Guide",
+  'op.gIdea': "The idea",
+  'op.gPlan': "Game plan",
+  'op.gWatch': "What to avoid",
 };

@@ -364,4 +364,8 @@ export const IT = {
   'op.err': "Impossibile caricare le aperture.",
   'op.guide': "Vedi nella scheda Aperture",
   'tr.ctxBook': "Apertura: {opp} · mossa {m}",
+  'op.gTitle': "Guida",
+  'op.gIdea': "L'idea",
+  'op.gPlan': "Piano di gioco",
+  'op.gWatch': "Cosa evitare",
 };

@@ -3,9 +3,9 @@
 import { $ } from './shared.js';
 import { esc, icon } from '../ui.js';
 import { loadBook } from '../openings.js';
-import { t } from '../i18n.js';
+import { t, getLang } from '../i18n.js';
 
-let book = null, cur = null, focus = null;      // famiglia aperta e variante da evidenziare
+let guides = {}, book = null, cur = null, focus = null;      // famiglia aperta e variante da evidenziare
 const MAX_ROWS = 60;
 
 const moves = (sans) => sans.map((s, i) => (i % 2 ? s : `${i / 2 + 1}.${s}`)).join(' ');
@@ -18,7 +18,16 @@ function rowView(r, open) {
 }
 
 function famList(list) {
-  return list.map((f) => `<button type="button" class="opfam" data-fam="${esc(f.name)}"><b>${esc(f.name)}</b><span class="ev">${esc(f.eco)} · ${t('op.n', { n: f.count })}</span></button>`).join('');
+  const mark = (f) => (guides[f.name] ? icon('bulb', 13) : '');
+  return list.map((f) => `<button type="button" class="opfam" data-fam="${esc(f.name)}"><b>${esc(f.name)} ${mark(f)}</b><span class="ev">${esc(f.eco)} · ${t('op.n', { n: f.count })}</span></button>`).join('');
+}
+
+// Guida scritta (idea, piano, cosa evitare): italiano e inglese; le altre lingue mostrano l'inglese.
+function guideCard(name) {
+  const g = guides[name]; if (!g) return '';
+  const [idea, plan, watch] = g[getLang() === 'it' ? 'it' : 'en'];
+  const item = (ic, k, txt) => `<li>${icon(ic, 16)}<div><b>${t(k)}</b><br>${esc(txt)}</div></li>`;
+  return `<div class="card"><h4>${icon('bulb', 14)}${t('op.gTitle')}</h4><ul class="tips">${item('target', 'op.gIdea', idea)}${item('crown', 'op.gPlan', plan)}${item('alert', 'op.gWatch', watch)}</ul></div>`;
 }
 
 function render() {
@@ -38,6 +47,7 @@ function render() {
       if (fr && !shown.includes(fr)) shown.splice(MAX_ROWS - 1, 1, fr);   // la variante cercata è sempre visibile
       out.innerHTML = `<button type="button" class="link" id="op-back">${icon('prev', 14)}<span>${t('op.back')}</span></button>
         <h3 class="oph">${esc(f.name)} <span class="ev">${esc(f.eco)}</span></h3>
+        ${guideCard(f.name)}
         ${shown.map((r) => rowView(r, r.name === focus)).join('')}
         ${f.rows.length > shown.length ? `<p class="ev">${t('op.more', { n: f.rows.length - shown.length })}</p>` : ''}`;
       const hit = out.querySelector('details[open]'); if (hit) hit.scrollIntoView({ block: 'center' });
@@ -49,12 +59,12 @@ function render() {
 
 export async function showOpenings() {
   render();
-  if (!book) { try { book = await loadBook(); } catch { $('op-out').innerHTML = `<span class="ev err">${t('op.err')}</span>`; return; } render(); }
+  if (!book) { try { book = await loadBook(); guides = (await import('../data/guides.js')).GUIDES; } catch { $('op-out').innerHTML = `<span class="ev err">${t('op.err')}</span>`; return; } render(); }
 }
 
 /** Apre la scheda Aperture sulla variante che corrisponde al nome (come lo scrive chess.com). */
 export async function openOpening(name) {
-  try { book = book || await loadBook(); } catch { return; }
+  try { book = book || await loadBook(); guides = (await import('../data/guides.js')).GUIDES; } catch { return; }
   const row = book.lookup(name), fam = row && book.familyOf(row);
   $('op-q').value = '';
   cur = fam ? fam.name : null; focus = row ? row.name : null;

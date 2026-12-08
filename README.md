@@ -50,6 +50,7 @@ Tutto gira nel browser, senza server né account. Interfaccia in **italiano, ing
 ### Scheda «Aperture»
 - Il database aperto di Lichess (CC0) è **dentro l'estensione**: 3865 aperture e varianti, 149 famiglie, anche senza connessione.
 - Cerca per nome o codice ECO (es. «Najdorf», «B90»), scorri le varianti, guarda la posizione su una scacchiera e premi **Impara con il Bianco / il Nero**: ogni tua mossa della linea diventa un esercizio in Allenati.
+- Per 16 aperture principali (Italiana, Spagnola, Siciliana, Francese, Caro-Kann, Gambetto di Donna, Londra, Indiana di Re…) c'è una **guida breve**: l'idea, il piano di gioco e cosa evitare (italiano e inglese).
 - Dai pulsanti con il libro nelle aperture dell'avversario, nelle aperture deboli dei Progressi e sopra la revisione si salta alla variante giusta.
 
 ### Scheda «Progressi»

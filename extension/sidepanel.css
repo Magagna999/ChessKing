@@ -602,3 +602,5 @@ main>section:not([hidden]) .card:nth-child(n+5){animation-delay:.2s}
 .tabbar .tab{padding:0 2px;font-size:0;gap:0;min-width:0}
 .tabbar .tab.active{font-size:12.5px;gap:5px;flex:2.2;padding:0 6px}
 .tab span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#tab-openings .searchbar{margin-bottom:10px}
+#op-out .card{margin:10px 0}

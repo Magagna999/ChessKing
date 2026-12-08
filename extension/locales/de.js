@@ -360,4 +360,8 @@ export const DE = {
   'op.err': "Die Eröffnungen konnten nicht geladen werden.",
   'op.guide': "Im Tab Eröffnungen ansehen",
   'tr.ctxBook': "Eröffnung: {opp} · Zug {m}",
+  'op.gTitle': "Leitfaden",
+  'op.gIdea': "Die Idee",
+  'op.gPlan': "Spielplan",
+  'op.gWatch': "Was man vermeiden sollte",
 };

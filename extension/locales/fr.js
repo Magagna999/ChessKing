@@ -360,4 +360,8 @@ export const FR = {
   'op.err': "Impossible de charger les ouvertures.",
   'op.guide': "Voir dans l'onglet Ouvertures",
   'tr.ctxBook': "Ouverture : {opp} · coup {m}",
+  'op.gTitle': "Guide",
+  'op.gIdea': "L'idée",
+  'op.gPlan': "Plan de jeu",
+  'op.gWatch': "À éviter",
 };
