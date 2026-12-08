@@ -324,6 +324,29 @@ test('impara questa linea: la linea di preparazione diventa esercizi', T, () => 
   assert.deepEqual(errors, []);
 }));
 
+test('aperture: ricerca, anteprima, impara e link dall\'avversario', T, () => withPanel(async ({ page, errors }) => {
+  await page.fill('#me', 'Giulia'); await page.dispatchEvent('#me', 'change');
+  await page.click('[data-tab=openings]');
+  await page.waitForSelector('.opfam');
+  assert.ok((await page.locator('.opfam').count()) > 100);
+  await page.fill('#op-q', 'Najdorf');
+  await page.waitForSelector('#op-out .lineprev');
+  await page.click('#op-out .lineprev summary');
+  await page.waitForSelector('#op-out .lineprev .mini img');
+  await page.click('#op-out .lineprev .learn[data-white="0"]');
+  await page.waitForFunction(() => /Aggiunta/.test(document.querySelector('#op-out .learn[data-white="0"]').textContent));
+  const items = await getStore(page, 'tr:items');
+  assert.ok(items.length >= 2 && items.every((x) => x.kind === 'line' && x.book && x.white === false));
+  // dall'avversario: il pulsante apre la scheda Aperture sulla variante
+  await page.click('[data-tab=scout]'); await page.fill('#opp', 'Marco'); await page.click('#btn-scout');
+  await page.waitForSelector('.opgo');
+  await page.click('.opgo >> nth=0');
+  await page.waitForSelector('#op-back');
+  assert.ok(await page.isVisible('#tab-openings'));
+  assert.ok(await page.locator('#op-out details[open]').count() >= 1);
+  assert.deepEqual(errors, []);
+}));
+
 const SHORT = '[White "Ann"]\n[Black "Bob"]\n[Result "1-0"]\n\n1. e4 e5 2. Qh5 Nc6 3. Bc4 Nf6 4. Qxf7# 1-0';
 test('PGN incollato: partita non terminata rifiutata; terminata analizzata senza salvare statistiche', T, () => withPanel(async ({ page, errors }) => {
   await page.click('#more-src summary');

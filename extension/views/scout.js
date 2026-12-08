@@ -87,7 +87,7 @@ function renderScout(r) {
     ? kv(t('p.inSample'), t('p.h2hLine', { n: h.n, w: h.scouted.w, d: h.scouted.d, l: h.scouted.l })) + h.games.map((g) => `<a href="${esc(g.url)}" target="_blank" rel="noopener"><span class="rd" style="background:var(--c-${{ w: 'best', d: 'draw', l: 'blunder' }[g.o]})"></span>${t(g.white ? 'p.heWhite' : 'p.heBlack')} · ${esc(g.tc)} · ${date(g.t)}<span style="margin-left:auto">${icon('link', 14)}</span></a>`).join('')
     : '<span class="ev">' + t('p.noH2h') + '</span>'}</div>` : '';
 
-  const opens = (l) => l.length ? l.map((x) => `<div class="orow"><div class="t"><b>${esc(x.name)}</b><span class="ev">${x.n}× · ${pct(x.pct)}</span></div>${scoreBar(x.pct)}</div>`).join('') : '<span class="ev">' + t('p.noData') + '</span>';
+  const opens = (l) => l.length ? l.map((x) => `<div class="orow"><div class="t"><b>${esc(x.name)}</b><button type="button" class="opgo" data-opening="${esc(x.name)}" title="${esc(t('op.guide'))}" aria-label="${esc(t('op.guide'))}">${icon('book', 14)}</button><span class="ev">${x.n}× · ${pct(x.pct)}</span></div>${scoreBar(x.pct)}</div>`).join('') : '<span class="ev">' + t('p.noData') + '</span>';
   const openCards = `<details class="card" open><summary>${icon('book', 14)}${t('p.opWhite')}</summary>${opens(r.openingsWhite)}</details>
     <details class="card" open><summary>${icon('book', 14)}${t('p.opBlack')}</summary>${opens(r.openingsBlack)}</details>`;
 
@@ -130,7 +130,7 @@ document.addEventListener('click', async (e) => {
   const b = e.target.closest && e.target.closest('[data-learn]');
   if (!b || !me()) return;
   e.preventDefault();
-  const items = lineItems(b.dataset.learn, b.dataset.white === '1', me(), $('opp').value.trim() || '?');
+  const items = lineItems(b.dataset.learn, b.dataset.white === '1', me(), b.dataset.opp || $('opp').value.trim() || '?', Date.now(), !!b.dataset.book);
   const { 'tr:items': old = [] } = await chrome.storage.local.get('tr:items');
   await chrome.storage.local.set({ 'tr:items': mergeItems(old, items) });
   b.querySelector('span').textContent = t('pp.learned', { n: items.length }); b.disabled = true;

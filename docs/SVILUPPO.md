@@ -153,3 +153,11 @@ Non verificato: Lichess reale (partite e confronto) e traduzioni da parte di mad
 2. Attivare **GitHub Pages** (Settings → Pages → cartella `/docs`) per ottenere l'indirizzo pubblico dell'informativa.
 3. Creare l'account sviluppatore Chrome e caricare lo zip di `npm run pack`.
 4. Decidere il merge della pull request.
+
+## Fase 11 – Aperture
+- **Dati**: `scripts/build-openings.mjs` scarica i TSV di `lichess-org/chess-openings` (CC0), toglie i numeri di mossa, verifica ogni linea con chess.js e scrive `extension/data/openings.js` (357 KB, 3865 righe). Nessuna rete a runtime.
+- **`openings.js`** (puro, testato): `identify` (variante più lunga che coincide con le mosse), `lookup` (dal nome di chess.com, con ripiego sul prefisso), `search` (nome o ECO), famiglie.
+- **Scheda Aperture**: elenco delle famiglie, ricerca, varianti con anteprima della posizione (stessa scacchierina dell'Avversario) e «Impara con il Bianco/Nero» (esercizi `kind: 'line'` con `book: true`).
+- **Collegamenti**: pulsante libro nelle aperture dell'avversario e in quelle deboli dei Progressi; sopra la revisione il nome dell'apertura giocata.
+- Rimandate: brevi guide scritte (idee, piani, errori tipici) per le 15–20 aperture principali.
+

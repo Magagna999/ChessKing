@@ -11,6 +11,7 @@ import { renderProgress } from './views/progress.js';
 import { trainHome } from './views/train.js';
 import './views/scout.js';
 import './views/sources.js';
+import { showOpenings } from './views/openings.js';
 import { setMastersEnabled } from './views/masters.js';
 import { MASTERS_ORIGIN } from './masters.js';
 
@@ -33,10 +34,12 @@ function showTab(name) {
   $('tab-scout').hidden = name !== 'scout';
   $('tab-progress').hidden = name !== 'progress';
   $('tab-train').hidden = name !== 'train';
+  $('tab-openings').hidden = name !== 'openings';
   $('tab-settings').hidden = name !== 'settings';
   $('btn-settings').setAttribute('aria-pressed', name === 'settings');
   if (name === 'progress') renderProgress();
   if (name === 'train') trainHome();
+  if (name === 'openings') showOpenings();
 }
 let lastTab = 'game';
 document.querySelectorAll('.tab').forEach((b) => b.addEventListener('click', () => { lastTab = b.dataset.tab; showTab(lastTab); }));

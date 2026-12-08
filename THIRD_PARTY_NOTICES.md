@@ -25,6 +25,11 @@ I file del motore *lite* sono identici a quelli del pacchetto npm `stockfish@19.
 | `extension/engine/stockfish-19-lite-single.js` | `ccb130d7ff29408531c47d859a49f91d59d4f482d05a53eb1a3231a4f624c91a` |
 | `extension/engine/stockfish-19-lite-single.wasm` | `ee4f115bdb2d32cadf96cada104a05b5ec257d7ad6f57582190b49bc71f096de` |
 | `extension/lib/chess.js` | `0fd3d85b712fd650987416ebdc9e85a97406dbc69cb759a2179e96cc7770f16d` |
+| `extension/data/openings.js` | `8984c0b33e1f3e4016d098ab034ac6c251d1f5e31248e5138f2d7114ebff9e0a` |
+
+`extension/data/openings.js` è generato da `scripts/build-openings.mjs` a partire dai file `a.tsv`…`e.tsv` del repository
+[lichess-org/chess-openings](https://github.com/lichess-org/chess-openings) (dominio pubblico, licenza CC0): 3865 aperture e varianti,
+ogni linea verificata con chess.js; SHA-256 dei sorgenti concatenati `80a43d4f6fc50d30a3fa6398eac8f7d172420df1fd2ea92fbc94f19a96ccb22c`.
 
 `extension/lib/chess.js` è `dist/esm/chess.js` del pacchetto npm `chess.js@1.4.0`, senza la sola riga finale del source map.
 

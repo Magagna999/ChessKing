@@ -25,6 +25,7 @@
     <button class="tab" data-tab="scout" role="tab"><span data-icon="target"></span><span data-i18n="h.tabOpp">Avversario</span></button>
     <button class="tab" data-tab="progress" role="tab"><span data-icon="trend"></span><span data-i18n="h.tabProg">Progressi</span></button>
     <button class="tab" data-tab="train" role="tab"><span data-icon="bulb"></span><span data-i18n="h.tabTrain">Allenati</span></button>
+    <button class="tab" data-tab="openings" role="tab"><span data-icon="book"></span><span data-i18n="h.tabOpen">Aperture</span></button>
   </nav>
 </div>
 
@@ -59,6 +60,7 @@
       <button id="btn-back" class="link"><span data-icon="prev"></span><span data-i18n="h.all">Tutte le partite</span></button>
       <button id="peek" class="peek" hidden aria-live="off"><span id="peek-ply"></span><span id="peek-best"></span><b id="peek-ev"></b></button>
       <div id="review-head" class="players"></div>
+      <div id="rv-opening" class="rvopen"></div>
       <div class="progress" id="progress"><div class="track"><div id="bar"></div></div><span id="prog-label"></span><button id="btn-cancel" class="link" data-i18n="p.cancel">Annulla</button></div>
       <div id="acc" class="acc"></div>
       <div id="graph" class="graph card" role="button" tabindex="0" aria-label="Clicca sul grafico per saltare a una posizione" data-i18n-aria="h.graph"></div>
@@ -132,6 +134,12 @@
       <input type="file" id="file-import" accept="application/json,.json" hidden>
     </div>
     <div id="data-status" class="status" role="status"></div>
+  </section>
+
+  <section id="tab-openings" hidden>
+    <label class="fld"><span class="sr" data-i18n="op.search">Cerca un'apertura o un codice ECO</span>
+      <input id="op-q" type="search" autocomplete="off" spellcheck="false" placeholder="Cerca (es. Najdorf, B90)" data-i18n-ph="op.ph"></label>
+    <div id="op-out" aria-live="polite"></div>
   </section>
 
   <section id="tab-train" hidden>

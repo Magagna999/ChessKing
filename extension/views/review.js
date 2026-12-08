@@ -5,6 +5,7 @@ import { fmtSecs, sideStats, timeUsed, troubleLimit } from '../clock.js';
 import { t } from '../i18n.js';
 import { classify } from './game.js';
 import { goto, render, sanOf } from './board.js';
+import { loadBook } from '../openings.js';
 
 // ---------- Intestazione partita e striscioline giocatori ----------
 export function renderHead() {
@@ -13,8 +14,19 @@ export function renderHead() {
   const pl = (p, c) => `<div class="pl">${avatar(p.username, 40)}<b>${esc(p.username)}</b><small><span class="dot ${c}"></span>${p.rating}</small></div>`;
   $('review-head').innerHTML = `${pl(w, 'w')}<div class="pl"><span class="vs">${res}</span><small>${icon(TC_ICON[g.time_class] || 'clock', 12)} ${esc(g.time_class)}</small></div>${pl(b, 'b')}`;
   const strip = (p, c) => `<span class="dot ${c}"></span>${esc(p.username)} <small>${p.rating}</small>`;
+  openingLink();
   $('strip-top').innerHTML = S.R.white ? strip(b, 'b') : strip(w, 'w');
   $('strip-bot').innerHTML = S.R.white ? strip(w, 'w') : strip(b, 'b');
+}
+
+// Nome dell'apertura giocata (dal libro Lichess) con il link alla scheda Aperture.
+async function openingLink() {
+  const box = $('rv-opening'), R = S.R;
+  box.innerHTML = '';
+  try {
+    const book = await loadBook(), row = R && R.sans && book.identify(R.sans);
+    if (row && S.R === R) box.innerHTML = `<button type="button" class="link" data-opening="${esc(row.name)}">${icon('book', 14)}<span>${esc(row.eco)} · ${esc(row.name)}</span></button>`;
+  } catch { /* il libro è un extra: senza, la revisione resta com'è */ }
 }
 
 export function timeClick(e) {

@@ -586,3 +586,17 @@ main>section:not([hidden]) .card:nth-child(n+5){animation-delay:.2s}
 /* Impara questa linea / schemi */
 .lineprev .learn{margin-top:8px;display:inline-flex;gap:6px;align-items:center}
 .lineprev .learn[disabled]{opacity:.7}
+
+/* ---------- Aperture ---------- */
+.opfams{display:grid;gap:6px;margin:8px 0}
+.opfam{display:flex;justify-content:space-between;gap:8px;align-items:center;text-align:left;padding:8px 10px;border-radius:9px;background:var(--surface-2);border:1px solid var(--border);color:inherit;font:inherit;cursor:pointer}
+.opfam:hover{border-color:var(--accent)}
+.opn{font-weight:600;overflow:hidden;text-overflow:ellipsis}
+.opmoves{display:block;margin-top:8px;font-size:11.5px;white-space:normal;word-break:break-word}
+.learnrow{display:flex;gap:10px;flex-wrap:wrap}
+.oph{margin:8px 0}
+.opgo{flex:none;border:0;background:none;color:var(--accent);cursor:pointer;padding:2px 6px;display:inline-flex}
+.rvopen:empty{display:none}
+.rvopen{margin:4px 0}
+.tab{min-width:0;padding-inline:4px;font-size:12px}
+.tab span:last-child{overflow:hidden;text-overflow:ellipsis}
