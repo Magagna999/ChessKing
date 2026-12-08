@@ -34,6 +34,9 @@ $('opp').addEventListener('keydown', (e) => { if (e.key === 'Enter') doScout(); 
 
 const PALETTE = ['#e5534b', '#f08a3c', '#f2c231', '#5ba4f0', '#b565c8', '#8fc552', '#8b9180'];
 
+// Una scheda «card» con titolo h4 diventa una sezione richiudibile (chiusa di default).
+const fold = (html) => html.replace(/^<div class="card"><h4>(.*?)<\/h4>/s, '<details class="card"><summary>$1</summary>').replace(/<\/div>$/, '</details>');
+
 function renderScout(r) {
   const p = r.profile, s = r.stats || {};
   const country = p.country ? p.country.split('/').pop() : null;
@@ -88,8 +91,8 @@ function renderScout(r) {
     : '<span class="ev">' + t('p.noH2h') + '</span>'}</div>` : '';
 
   const opens = (l) => l.length ? l.map((x) => `<div class="orow"><div class="t"><b>${esc(x.name)}</b><button type="button" class="opgo" data-opening="${esc(x.name)}" title="${esc(t('op.guide'))}" aria-label="${esc(t('op.guide'))}">${icon('book', 14)}</button><span class="ev">${x.n}× · ${pct(x.pct)}</span></div>${scoreBar(x.pct)}</div>`).join('') : '<span class="ev">' + t('p.noData') + '</span>';
-  const openCards = `<details class="card" open><summary>${icon('book', 14)}${t('p.opWhite')}</summary>${opens(r.openingsWhite)}</details>
-    <details class="card" open><summary>${icon('book', 14)}${t('p.opBlack')}</summary>${opens(r.openingsBlack)}</details>`;
+  const openCards = `<details class="card"><summary>${icon('book', 14)}${t('p.opWhite')}</summary>${opens(r.openingsWhite)}</details>
+    <details class="card"><summary>${icon('book', 14)}${t('p.opBlack')}</summary>${opens(r.openingsBlack)}</details>`;
 
   const rp = r.repertoire || { whiteFirst: [], linesWhite: [], linesBlack: [], blackVs: {} };
   const row = (e, label) => `<div class="line"><code>${esc(label)}</code><span class="ev">${e.n}× · ${pct(e.share)} · ${t('p.pt', { p: pct(e.pct) })}</span></div>`;
@@ -105,7 +108,13 @@ function renderScout(r) {
   };
   const how = `<div class="card"><h4>${icon('swords', 14)}${t('p.howH')}</h4><div class="kv"><span>${t('p.winBy')}</span></div>${stackOf(r.winHow)}<div class="kv" style="margin-top:10px"><span>${t('p.loseBy')}</span></div>${stackOf(r.lossHow)}</div>`;
 
-  return warn + hero + ratings + overview + tips + prep + tcCard + clockCard + trend + h2h + openCards + rep + how;
+  // «In sintesi»: tre righe da leggere subito; il resto sta sotto, con le sezioni di dettaglio chiuse.
+  const sumRow = (ic, html) => `<li>${icon(ic, 16)}<div>${html}</div></li>`;
+  const sumPrep = pp && pp.asWhite ? esc(t('pp.play', { m: pp.asWhite.move, p: pct(pp.asWhite.pct), n: pp.asWhite.n })) : '';
+  const summary = `<div class="card sumcard"><h4>${icon('target', 14)}${t('p.sumH')}</h4><ul class="tips">
+    ${sumRow('chart', esc(t('p.sumRec', { p: pct(o.pct), n: r.sample, w: pct(r.asWhite.pct), b: pct(r.asBlack.pct) })))}
+    ${sumPrep ? sumRow('crown', sumPrep) : ''}</ul></div>`;
+  return warn + hero + summary + tips + prep + overview + fold(ratings) + fold(tcCard) + fold(clockCard) + trend + h2h + openCards + rep + fold(how);
 }
 // Posizione finale di una linea (SAN) su una piccola scacchiera.
 function miniBoard(line, flip) {

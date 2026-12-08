@@ -159,7 +159,7 @@ Non verificato: Lichess reale (partite e confronto) e traduzioni da parte di mad
 - **`openings.js`** (puro, testato): `identify` (variante più lunga che coincide con le mosse), `lookup` (dal nome di chess.com, con ripiego sul prefisso), `search` (nome o ECO), famiglie.
 - **Scheda Aperture**: elenco delle famiglie, ricerca, varianti con anteprima della posizione (stessa scacchierina dell'Avversario) e «Impara con il Bianco/Nero» (esercizi `kind: 'line'` con `book: true`).
 - **Collegamenti**: pulsante libro nelle aperture dell'avversario e in quelle deboli dei Progressi; sopra la revisione il nome dell'apertura giocata.
-- Rimandate: brevi guide scritte (idee, piani, errori tipici) per le 15–20 aperture principali.
+- **Guide scritte** (`data/guides.js`): idea, piano di gioco e cosa evitare per 16 aperture principali, in italiano e inglese (le altre lingue mostrano l'inglese). Testi scritti per ChessKing, consigli generali: test controllano che ogni famiglia esista e che le tre parti ci siano.
 
 ## Checklist prima di dire «fatto»
 1. `npm run lint && npm run typecheck && npm test && npm run test:e2e` tutti verdi (un test instabile si indaga, non si ignora).
