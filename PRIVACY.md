@@ -13,10 +13,10 @@ ChessKing è un'estensione per browser che gira interamente sul tuo dispositivo.
 ## Comunicazioni di rete
 L'estensione contatta **solo** le API pubbliche di chess.com (`https://api.chess.com/pub/…`) per scaricare profilo,
 statistiche e partite dell'username richiesto. Il motore Stockfish e la libreria di scacchi sono inclusi
-nell'estensione e funzionano in locale (WebAssembly): nessuna posizione viene inviata a servizi esterni, **a meno che tu attivi la funzione facoltativa descritta qui sotto**.
+nell'estensione e funzionano in locale (WebAssembly): nessuna posizione viene inviata a servizi esterni, **a meno che tu usi la funzione facoltativa su Lichess descritta qui sotto**.
 
-## Confronto con i maestri (facoltativo, spento di default)
-Nelle Impostazioni puoi attivare «Confronto con i maestri». Solo se lo attivi, Chrome ti chiede il permesso di contattare `https://explorer.lichess.ovh` e, per ogni posizione che guardi nella revisione, l'estensione invia a quel servizio di Lichess **la sola posizione** (la stringa FEN senza il numero di mossa) per mostrare cosa giocano i maestri. **Non** vengono inviati username, partite intere, indirizzo della pagina o altri dati; Lichess vede comunque il tuo indirizzo IP, come ogni sito. I risultati sono tenuti solo in memoria. Spegnendo l'opzione l'estensione smette di contattare Lichess e rimuove il permesso. Vale l'[informativa di Lichess](https://lichess.org/privacy).
+## Lichess (facoltativo)
+Due funzioni usano `https://lichess.org`, e **solo se le usi**: «Carica le mie partite da Lichess» (invia a Lichess il nome utente che hai scritto) e «Analizza questa partita» da link o da una scheda aperta su lichess.org (invia l'ID della partita). Chrome ti chiede il permesso la prima volta, al clic, e puoi revocarlo da «Altre fonti». Si leggono solo partite **terminate**. Non vengono inviati username di chess.com, posizioni o altri dati; Lichess vede comunque il tuo indirizzo IP, come ogni sito. Vale l'[informativa di Lichess](https://lichess.org/privacy).
 
 ## Cosa non facciamo
 Nessuna raccolta di dati personali, nessuna analitica, nessun tracciamento, nessuna pubblicità, nessuna vendita o

@@ -486,16 +486,8 @@ body{background:
 .mbadge{position:absolute;right:-10px;bottom:6px;width:34px;height:34px;display:grid;place-items:center;border-radius:50%;background:var(--accent);color:var(--accent-ink);box-shadow:0 4px 12px rgba(0,0,0,.35),0 0 0 3px var(--bg)}
 .empty .mbadge svg{width:20px;height:20px;margin:0;filter:none;animation:none}
 
-/* Confronto con i maestri (facoltativo) */
-#masters .mlines{list-style:none;margin:0;padding:0;display:grid;gap:var(--sp-2,8px)}
-#masters .mlines li{display:grid;grid-template-columns:3.2rem 1fr;grid-template-areas:"s n" "b b";gap:2px 8px;align-items:baseline;padding:4px 6px;border-radius:8px}
-#masters .mlines li.me{background:color-mix(in srgb,var(--accent) 16%,transparent);outline:1px solid var(--accent)}
-#masters .san{grid-area:s}#masters .n{grid-area:n;color:var(--muted);font-size:.82em}#masters .wdl{grid-area:b}
 .wdl{display:flex;height:8px;border-radius:4px;overflow:hidden;border:1px solid var(--line,#8884)}
 .wdl i{display:block;height:100%}.wdl .w{background:#f1f1f1}.wdl .d{background:#9a9a9a}.wdl .b{background:#2b2b2b}
-#masters .sub{margin:12px 0 4px;font-size:.85em;color:var(--muted)}
-#masters .mgames{margin:0;padding-left:1.1em;font-size:.88em}
-#masters .note{margin:8px 0 0}
 
 /* ===== Restyling v2: moderno, vetro, barra schede fluttuante ===== */
 :root{--r:20px;--r-sm:14px;--card-bg:rgba(255,255,255,.045);--card-line:rgba(255,255,255,.08);--sq-l:#ebe8d6;--sq-d:#6f9275;--sq-hl:#f2cf5c}
@@ -611,3 +603,10 @@ main>section:not([hidden]) .card:nth-child(n+5){animation-delay:.2s}
 body::after{content:'';position:fixed;left:0;right:0;bottom:0;height:92px;background:linear-gradient(transparent,var(--bg));pointer-events:none;z-index:20}
 .opgroup{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:16px 2px 6px;font-weight:700}
 #train-empty .btn{margin-top:14px}
+
+/* Campi di testo di «Altre fonti» */
+.fld{display:grid;gap:6px;margin:10px 0;font-size:12.5px;color:var(--muted)}
+.fld input,.fld textarea{width:100%;box-sizing:border-box;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:9px 11px;color:var(--text);outline:0;resize:vertical}
+.fld input:focus,.fld textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 25%,transparent)}
+.fld input::placeholder,.fld textarea::placeholder{color:var(--faint)}
+#more-src hr{border:0;border-top:1px solid var(--border);margin:14px 0}

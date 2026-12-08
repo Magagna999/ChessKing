@@ -1,3 +1,4 @@
+import { lichessGame } from '../lichess.js';
 import { $, S, isWhite, errText, clickable, date, me, outcomeOf, pageInfo, resName, setStatus, useFull } from './shared.js';
 import { TC_ICON, esc, icon } from '../ui.js';
 import { Chess } from '../lib/chess.js';
@@ -46,8 +47,24 @@ export function paintList() {
 }
 $('btn-refresh').addEventListener('click', loadList);
 
+// Partita Lichess (da link o dalla scheda aperta): solo se terminata; il permesso per lichess.org lo ha già chiesto chi chiama.
+export async function analyzeLichessId(id) {
+  setStatus($('game-status'), t('p.running'));
+  try {
+    const { lichessUser } = await chrome.storage.local.get('lichessUser');
+    const g = await lichessGame(id, lichessUser || '');
+    g.noStats = !g.meColor; g.meColor = g.meColor || 'white';   // se non sei uno dei due giocatori: revisione dal Bianco, senza statistiche
+    $('more-src').open = false; setStatus($('game-status'), ''); analyzeGame(g);
+  } catch (e) {
+    logErr('lichess', e);
+    const k = e && e.code === 'unfinished' ? 'src.liUnfinished' : e && e.code === 'variant' ? 'src.liVariant' : e && e.status === 404 ? 'src.liNoGame' : e && e.status === 429 ? 'src.liBusy' : 'src.liErr';
+    setStatus($('game-status'), t(k), true);
+  }
+}
+
 $('btn-current').addEventListener('click', async () => {
   const info = await pageInfo();
+  if (info && info.lichessId) { analyzeLichessId(info.lichessId); return; }
   if (!info || !info.gameId) { setStatus($('game-status'), t('p.openGame')); return; }
   const list = S.games.length ? S.games : await loadList();
   if (!list) return;

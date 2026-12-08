@@ -12,7 +12,6 @@
     "https://api.chess.com/*"
   ],
   "optional_host_permissions": [
-    "https://explorer.lichess.ovh/*",
     "https://lichess.org/*"
   ],
   "background": {

@@ -267,33 +267,6 @@ test('analisi automatica: la partita aperta su chess.com, appena presente nell�
   assert.deepEqual(errors, []);
 }));
 
-test('confronto con i maestri: spento di default, nessuna richiesta; acceso mostra le mosse dei maestri', T, () => withPanel(async ({ ctx, page, errors }) => {
-  const asked = [];
-  await ctx.route('https://explorer.lichess.ovh/**', (r) => {
-    asked.push(r.request().url());
-    r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ white: 60, draws: 30, black: 10,
-      moves: [{ uci: 'e2e4', san: 'e4', white: 40, draws: 20, black: 10 }, { uci: 'd2d4', san: 'd4', white: 20, draws: 10, black: 0 }],
-      topGames: [{ id: 'AbCd1234', white: { name: '<b>Kasparov</b>', rating: 2851 }, black: { name: 'Topalov', rating: 2700 }, year: 1999 }] }) });
-  });
-  await page.fill('#me', 'Giulia'); await page.dispatchEvent('#me', 'change');
-  await page.click('#btn-refresh'); await page.waitForSelector('#game-list li');
-  await page.click('#game-list li:nth-child(1)');
-  await page.waitForFunction(() => document.getElementById('progress').classList.contains('done'), null, { timeout: 120000 });
-  assert.equal(await page.isHidden('#masters-sec'), true);
-  assert.equal(asked.length, 0); // spento: nessuna posizione esce dal pannello
-  // il permesso vero richiede una finestra di Chrome: qui lo simuliamo come «concesso»
-  await page.evaluate(() => { chrome.permissions.request = async () => true; });
-  await page.click('#btn-settings'); await page.click('#masters-on + .sw'); await page.click('#btn-settings');
-  await page.waitForSelector('#masters .mlines li', { timeout: 15000 });
-  assert.match(await page.textContent('#masters'), /e4/);
-  assert.match(await page.textContent('#masters .mgames'), /<b>Kasparov<\/b>/); // il testo esterno è mostrato come testo, non come HTML
-  assert.equal(await page.locator('#masters .mgames b').count(), 0);
-  assert.ok(asked.length >= 1 && asked.every((u) => !/marco|giulia/i.test(u) && !/%200%20\d/.test(u))); // niente username né contatori
-  await page.click('#btn-settings'); await page.click('#masters-on + .sw');
-  assert.equal(await page.isHidden('#masters-sec'), true);
-  assert.deepEqual(errors, []);
-}));
-
 test('schemi ricorrenti: compaiono nei progressi solo con abbastanza partite', T, () => withPanel(async ({ page, errors, reload }) => {
   const rec = (i) => ({ id: 'r' + i, me: 'giulia', t: 1000 + i, white: i % 2 === 0, tc: 'blitz', opp: 'x', score: 1, acc: 80, oppAcc: 70, moves: 40, eg: null, opening: 'Italian', ph: { opening: 1, middle: 6, end: 1 }, k: { blunder: 1, mistake: 0, inacc: 0, brill: 0 } });
   await setStore(page, { me: 'Giulia', 'st:records': Array.from({ length: 6 }, (_, i) => rec(i)) });
@@ -411,6 +384,31 @@ test('Lichess: partite caricate solo dopo il permesso e riconosciute come tue', 
   await page.click('#btn-lichess-games'); await page.waitForSelector('#game-list li');
   assert.match(await page.textContent('#game-list li'), /Bob/);                  // l'avversario è Bob: «Ann» sono io
   assert.ok(asked.length === 1 && /user\/Ann\?/.test(asked[0]) && !/giulia/i.test(asked[0]));
+  assert.deepEqual(errors, []);
+}));
+
+test('Lichess: analisi da link — permesso solo al clic, partita in corso rifiutata, terminata analizzata', T, () => withPanel(async ({ ctx, page, errors }) => {
+  const asked = []; let status = 'started';
+  await ctx.route('https://lichess.org/**', (r) => {
+    asked.push(r.request().url());
+    const j = { id: 'AbCd1234', variant: 'standard', speed: 'blitz', status, winner: 'white', lastMoveAt: 1.76e12, pgn: '[White "Ann"]\n[Black "Bob"]\n[Result "1-0"]\n\n1. e4 e5 2. Qh5 Nc6 3. Bc4 Nf6 4. Qxf7# 1-0', players: { white: { user: { name: 'Ann' }, rating: 1500 }, black: { user: { name: 'Bob' }, rating: 1480 } } };
+    r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(j) });
+  });
+  await page.click('#more-src summary');
+  await page.fill('#lichess-link', 'non un link'); await page.click('#btn-lichess-link');
+  assert.match(await page.textContent('#game-status'), /Link non valido/); assert.equal(asked.length, 0);
+  await page.fill('#lichess-link', 'https://lichess.org/AbCd1234/black');
+  await page.evaluate(() => { chrome.permissions.request = async () => false; });
+  await page.click('#btn-lichess-link');
+  assert.match(await page.textContent('#game-status'), /Permesso non concesso/); assert.equal(asked.length, 0);
+  await page.evaluate(() => { chrome.permissions.request = async () => true; chrome.permissions.contains = async () => true; });
+  await page.click('#btn-lichess-link');
+  await page.waitForFunction(() => /non è terminata/.test(document.getElementById('game-status').textContent));
+  assert.equal(await page.locator('#acc .accbox').count(), 0);                 // il motore non parte
+  status = 'mate'; await page.click('#btn-lichess-link');
+  await page.waitForFunction(() => document.getElementById('progress').classList.contains('done'), null, { timeout: 120000 });
+  assert.equal(await page.locator('#acc .accbox').count(), 2);
+  assert.ok(asked.every((u) => /\/game\/export\/AbCd1234\?/.test(u)));
   assert.deepEqual(errors, []);
 }));
 

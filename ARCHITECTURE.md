@@ -21,7 +21,6 @@ extension/
     game.js              elenco partite, avvio/annullo analisi, azioni (immagine, Lichess, PGN, approfondisci)
     review.js            riquadri della revisione: intestazione, tempo, riepilogo, mosse, errori
     board.js             scacchiera, mosse migliori, grafico, tastiera, barra compatta
-    masters.js           confronto con i maestri (facoltativo)
     sources.js           altre fonti di partite: PGN incollato e Lichess (facoltativo)
     openings.js          scheda Aperture: famiglie, ricerca, varianti, «Impara»
     scout.js, progress.js, train.js   avversario, progressi, allenamento
@@ -44,10 +43,9 @@ scripts/               pacchetto per lo store, scarico del motore completo, sche
 | `endgame.js`, `progress.js` | tipo di finale, statistiche compatte per partita |
 | `training.js` | esercizi, ripasso a scatole (Leitner), serie di giorni |
 | `patterns.js` | schemi ricorrenti negli errori (dopo molte partite) |
-| `pgn.js`, `lichess.js` | lettura di un PGN incollato e delle partite pubbliche di Lichess |
+| `pgn.js`, `lichess.js` | lettura di un PGN incollato; partite di Lichess (elenco di un utente o una partita da link/ID, solo se terminate) |
 | `backup.js` | esporta/importa/unisce i dati con validazione |
 | `openings.js` | libro delle aperture: riconosce la variante dalle mosse, la trova dal nome di chess.com, ricerca |
-| `masters.js` | client dell'explorer di Lichess (cache, richieste distanziate) |
 | `chesscom.js` | client delle API di chess.com (richieste una alla volta, cache LRU) |
 | `watcher.js` | decide quando avviare l'analisi automatica a fine partita |
 | `errlog.js`, `errtext.js` | errori ignorati ma registrati; messaggi d'errore comprensibili |
@@ -58,7 +56,7 @@ Le viste importano i moduli puri, mai il contrario.
 ## Dove stanno i dati (`chrome.storage.local`)
 | Chiave | Contenuto |
 |---|---|
-| `me`, `lang`, `board`, `speed`, `auto`, `engine`, `masters`, `notify`, `lichessUser` | impostazioni |
+| `me`, `lang`, `board`, `speed`, `auto`, `engine`, `notify`, `lichessUser` | impostazioni |
 | `st:records` | una riga compatta per partita analizzata (progressi) |
 | `tr:items`, `tr:days` | esercizi con la scatola di ripasso; esercizi svolti per giorno |
 | `an:*` | analisi in cache (al massimo 15, le più vecchie escono) |
@@ -68,7 +66,7 @@ Le viste importano i moduli puri, mai il contrario.
 1. **Fair play**: il motore parte solo se la partita è nell'archivio delle partite finite.
 2. **Niente HTML dai dati esterni**: nomi, titoli e messaggi che arrivano da fuori passano da `esc()` (o dal template `h`
    di `html.js`, che fa l'escape da solo). Lo verifica `tests/html-safety.test.mjs`.
-3. **Niente rete oltre chess.com** senza una scelta esplicita dell'utente e un permesso facoltativo (confronto con i maestri e partite Lichess).
+3. **Niente rete oltre chess.com** senza una scelta esplicita dell'utente e un permesso facoltativo (partite Lichess).
 4. **Ogni testo nuovo** ha una chiave in tutte le lingue con gli stessi segnaposto (lo verifica `tests/i18n.test.mjs`).
 5. **Il pannello espone `body[data-ready]`** quando i listener sono pronti: i test end-to-end lo aspettano.
 
