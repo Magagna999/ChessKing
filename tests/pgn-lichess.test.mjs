@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { gameFromPgn, PgnError, timeClassOf } from '../extension/pgn.js';
-import { gameFromLichess, lichessGames, gamesUrl, LichessError } from '../extension/lichess.js';
+import { gameFromLichess, lichessGames, gamesUrl, LichessError, parseLichessId, lichessGame, gameUrl } from '../extension/lichess.js';
 
 const PGN = '[Event "x"]\n[White "Ann"]\n[Black "Bob"]\n[WhiteElo "1500"]\n[BlackElo "1480"]\n[Result "1-0"]\n[TimeControl "180+2"]\n[Date "2025.12.07"]\n\n1. e4 e5 2. Qh5 Nc6 3. Bc4 Nf6 4. Qxf7# 1-0';
 test('gameFromPgn: giocatori, risultato, ritmo, data', () => {
@@ -31,4 +31,25 @@ test('lichessGames: URL, NDJSON e errori', async () => {
   assert.equal(ok.length, 2); assert.equal(calls[0], gamesUrl('Me', 40));
   await assert.rejects(lichessGames('Me', { fetchImpl: async () => ({ ok: false, status: 404 }) }), (e) => e instanceof LichessError && e.status === 404);
   await assert.rejects(lichessGames('../x'), LichessError);                          // nome non valido: nessuna richiesta
+});
+
+test('parseLichessId: link, ID e pagine che non sono partite', () => {
+  assert.equal(parseLichessId('https://lichess.org/AbCdEfGh'), 'AbCdEfGh');
+  assert.equal(parseLichessId('https://lichess.org/AbCdEfGh/black#12'), 'AbCdEfGh');
+  assert.equal(parseLichessId('lichess.org/AbCdEfGhIJKL'), 'AbCdEfGh');           // ID a 12 caratteri (partita come nero)
+  assert.equal(parseLichessId('AbCdEfGh'), 'AbCdEfGh');
+  for (const x of ['', 'https://lichess.org/', 'https://lichess.org/analysis', 'https://lichess.org/training/12', 'https://example.com/AbCdEfGh', 'AbC', 'https://lichess.org/@/Ann']) assert.equal(parseLichessId(x), null, x);
+});
+test('lichessGame: una partita terminata sì; in corso, variante, 404 e 429 no', async () => {
+  const mk = (j, status = 200) => async () => ({ ok: status === 200, status, json: async () => j });
+  const g = await lichessGame('AbCd1234', 'me', { fetchImpl: mk(LJ) });
+  assert.equal(g.meColor, 'white'); assert.equal(g.url, 'https://lichess.org/AbCd1234');
+  const code = async (f) => { try { await f(); } catch (e) { return e.code || e.status; } };
+  assert.equal(await code(() => lichessGame('AbCd1234', '', { fetchImpl: mk({ ...LJ, status: 'started' }) })), 'unfinished');
+  assert.equal(await code(() => lichessGame('AbCd1234', '', { fetchImpl: mk({ ...LJ, status: 'created' }) })), 'unfinished');
+  assert.equal(await code(() => lichessGame('AbCd1234', '', { fetchImpl: mk({ ...LJ, variant: 'crazyhouse' }) })), 'variant');
+  assert.equal(await code(() => lichessGame('AbCd1234', '', { fetchImpl: mk({}, 404) })), 404);
+  assert.equal(await code(() => lichessGame('AbCd1234', '', { fetchImpl: mk({}, 429) })), 429);
+  assert.equal(await code(() => lichessGame('../etc', '', { fetchImpl: mk(LJ) })), 404);   // ID non valido: nessuna richiesta
+  assert.ok(gameUrl('AbCd1234').startsWith('https://lichess.org/game/export/AbCd1234?'));
 });

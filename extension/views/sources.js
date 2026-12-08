@@ -1,8 +1,8 @@
 // Altre fonti di partite: PGN incollato e (facoltativo) partite pubbliche di Lichess.
 import { $, S, me, setStatus } from './shared.js';
-import { analyzeGame, paintList } from './game.js';
+import { analyzeGame, analyzeLichessId, paintList } from './game.js';
 import { gameFromPgn, PgnError } from '../pgn.js';
-import { LICHESS_ORIGIN, lichessGames } from '../lichess.js';
+import { LICHESS_ORIGIN, lichessGames, parseLichessId } from '../lichess.js';
 import { logErr } from '../errlog.js';
 import { t } from '../i18n.js';
 
@@ -32,7 +32,14 @@ $('btn-lichess-games').addEventListener('click', async () => {
     S.games = await lichessGames(user);
     $('more-src').open = false; paintList();
     if (!S.games.length) setStatus($('game-status'), t('src.liNone'));
-  } catch (e) { logErr('lichess', e); setStatus($('game-status'), t(e && e.status === 429 ? 'ms.busy' : 'src.liErr'), true); }
+  } catch (e) { logErr('lichess', e); setStatus($('game-status'), t(e && e.status === 429 ? 'src.liBusy' : 'src.liErr'), true); }
+});
+$('btn-lichess-link').addEventListener('click', async () => {
+  const id = parseLichessId($('lichess-link').value);
+  if (!id) { setStatus($('game-status'), t('src.liBadLink'), true); return; }
+  // il permesso si chiede solo ora, in risposta al clic
+  if (!(await hasPerm()) && !(await chrome.permissions.request({ origins: [LICHESS_ORIGIN] }).catch(() => false))) { setStatus($('game-status'), t('src.liDenied'), true); return; }
+  showRevoke(); analyzeLichessId(id);
 });
 $('btn-lichess-revoke').addEventListener('click', async () => {
   await chrome.permissions.remove({ origins: [LICHESS_ORIGIN] }).catch(() => {});

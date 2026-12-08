@@ -169,3 +169,8 @@ Non verificato: Lichess reale (partite e confronto) e traduzioni da parte di mad
 5. Dire chiaramente cosa **non** è stato provato (chess.com e Lichess reali, traduzioni da madrelingua).
 6. Non toccare il lavoro non salvato mentre un processo è in corso (per confronti usare una copia separata, non `git stash`).
 
+## Fase 12 – Lichess: niente confronto con i maestri, sì analisi delle partite
+- **Rimosso il confronto con i maestri** (fase 9): l'explorer di Lichess può richiedere un login e dal mio ambiente non era verificabile; meno permessi, meno servizi da mantenere. Via `masters.js`, la vista, il permesso `explorer.lichess.ovh`, l'interruttore nelle impostazioni e i test.
+- **Analisi di una partita Lichess** (`lichess.js`: `parseLichessId`, `lichessGame`): link o ID in «Altre fonti», oppure «Analizza partita aperta» da una scheda lichess.org (visibile solo se il permesso facoltativo è già concesso: nessun content script nuovo). Solo partite **terminate** (stato diverso da `created`/`started`), solo scacchi standard; se non sei uno dei due giocatori la revisione è dal Bianco e senza statistiche.
+- **Non provato con Lichess reale** (dal mio ambiente non è raggiungibile): formato JSON di `/game/export/{id}` verificato sulla documentazione, risposte simulate nei test.
+

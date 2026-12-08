@@ -1,7 +1,7 @@
 // Partite pubbliche di un utente Lichess (FACOLTATIVO: richiede il permesso per lichess.org, chiesto solo quando l'utente lo vuole).
 // Va a Lichess solo il nome utente Lichess inserito dall'utente. Si leggono solo partite TERMINATE.
 export const LICHESS_ORIGIN = 'https://lichess.org/*';
-export class LichessError extends Error { constructor(status) { super('lichess ' + status); this.status = status; } }
+export class LichessError extends Error { constructor(status, code) { super('lichess ' + status + (code ? ' ' + code : '')); this.status = status; this.code = code; } }
 
 const SPEED = { ultraBullet: 'bullet', bullet: 'bullet', blitz: 'blitz', rapid: 'rapid', classical: 'rapid', correspondence: 'daily' };
 const DONE = new Set(['mate', 'resign', 'stalemate', 'timeout', 'draw', 'outoftime', 'cheat', 'variantEnd']);
@@ -25,4 +25,30 @@ export async function lichessGames(user, { max = 40, fetchImpl = (u, o) => fetch
   const r = await fetchImpl(gamesUrl(user, max), { headers: { Accept: 'application/x-ndjson' } });
   if (!r.ok) throw new LichessError(r.status);
   return (await r.text()).split('\n').filter(Boolean).map((l) => { try { return gameFromLichess(JSON.parse(l), user); } catch { return null; } }).filter(Boolean);
+}
+
+// ---- Una singola partita (link o ID), per analizzarla come quelle di chess.com ----
+const RESERVED = new Set(['analysis', 'insights', 'practice', 'training', 'streamer', 'settings', 'official', 'calendar', 'learn', 'puzzle', 'editor', 'account', 'tournament', 'swiss', 'study', 'video', 'forum', 'team', 'coach', 'broadcast', 'inbox', 'player', 'api', 'game']);
+/** ID di una partita Lichess (8 caratteri) da un link «https://lichess.org/AbCdEfGh[/black]» o dall'ID stesso; null se non lo è. */
+export function parseLichessId(text) {
+  const s = String(text || '').trim();
+  const m = s.match(/^(?:https?:\/\/)?(?:www\.)?lichess\.org\/(?:embed\/game\/|game\/export\/)?([A-Za-z0-9]{8})(?:[A-Za-z0-9]{4})?(?:[/?#].*)?$/) || s.match(/^([A-Za-z0-9]{8})$/);
+  return m && !RESERVED.has(m[1].toLowerCase()) ? m[1] : null;
+}
+export const gameUrl = (id) => `https://lichess.org/game/export/${id}?pgnInJson=true&clocks=true&opening=true`;
+
+/**
+ * Scarica UNA partita. Solo se è terminata (stato diverso da «created»/«started»): il motore non aiuta mai partite in corso.
+ * Errori: 404 (non esiste), 429 (rallenta), code 'unfinished' | 'variant' | 'unusable'.
+ */
+export async function lichessGame(id, user = '', { fetchImpl = (u, o) => fetch(u, o) } = {}) {
+  if (!/^[A-Za-z0-9]{8}$/.test(id)) throw new LichessError(404);
+  const r = await fetchImpl(gameUrl(id), { headers: { Accept: 'application/json' } });
+  if (!r.ok) throw new LichessError(r.status);
+  const j = await r.json();
+  if (j.status === 'created' || j.status === 'started') throw new LichessError(200, 'unfinished');
+  if (j.variant && j.variant !== 'standard') throw new LichessError(200, 'variant');
+  const g = gameFromLichess(j, user);
+  if (!g) throw new LichessError(200, 'unusable');
+  return g;
 }

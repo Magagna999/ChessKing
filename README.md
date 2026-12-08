@@ -25,7 +25,7 @@ Tutto gira nel browser, senza server né account. Interfaccia in **italiano, ing
   nell'archivio pubblico delle partite finite parte l'analisi.
 - **Esporta PGN annotato** (eval, ?!/?/??, mossa migliore), **Apri su Lichess** (copia il PGN e apre la pagina di
   importazione; incolli tu) e **Immagine da condividere** (PNG 1080×1080 con esito, precisione, errori e grafico).
-- **Confronto con i maestri** (*facoltativo, spento di default*): cosa giocano i maestri nella posizione, con la tua mossa evidenziata. Attivandolo (Impostazioni) Chrome chiede un permesso e viene inviata a Lichess **solo la posizione** (FEN), mai username o partite.
+- **Partite di Lichess** (*facoltativo*): incolla il link di una partita terminata (o apri la partita su lichess.org dopo aver concesso il permesso) e viene analizzata come una di chess.com, con le stesse regole di fair play; solo scacchi standard. Si può anche caricare l'elenco delle proprie partite.
 - **Cosa si ripete** (scheda Progressi, dopo 12 partite): fase debole, colore, ritmo, effetto di una sconfitta, sviste ricorrenti, apertura debole, ognuno con un consiglio.
 - **Allenamento di oggi** (5 esercizi scelti tra i più utili) e **Impara questa linea**: la linea del piano di preparazione diventa esercizi.
 - **Altre fonti**: analisi di un **PGN incollato** (solo partite terminate) e, in modo facoltativo, delle tue partite **da Lichess** (il permesso si chiede solo al clic).
@@ -114,6 +114,7 @@ npm install && npx playwright install chromium
 npm run test:e2e                      # 25 test end-to-end in Chromium con l'estensione caricata e chess.com simulato
 npm run pack                          # dist/chessking-<versione>.zip per il Chrome Web Store
 node scripts/store-screenshots.cjs    # rigenera gli screenshot 1280×800 (Playwright, dati di esempio)
+node scripts/build-pdf.cjs            # rigenera il PDF «cosa può fare» da docs/pdf/cosa-puo-fare.html
 ```
 Struttura di `extension/`:
 
@@ -132,14 +133,14 @@ Struttura di `extension/`:
 | `errlog.js`, `errtext.js` | registro degli errori ignorati e messaggi d'errore comprensibili |
 | `diagnostics.js`, `content.js`, `background.js` | diagnostica, script di pagina, pannello laterale |
 
-I test end-to-end (`tests/e2e/`) coprono: il confronto con i maestri (spento di default, nessuna richiesta finché non lo attivi), tutte le schede in italiano/inglese e tema chiaro/scuro, errore dell'API, analisi completa con export di PGN e immagine, stima del tempo e annullamento, analisi approfondita, scouting, allenamento da tastiera, progressi, esportazione/importazione dei dati, lingua e tema, Lichess, schemi ricorrenti, allenamento di oggi, impara-una-linea, PGN incollato, partite da Lichess, accesso da tastiera, analisi automatica a fine partita e content script su pagine chess.com simulate e protezione da HTML iniettato nei dati di chess.com. Due test statici controllano anche che i campi esterni nell'HTML passino sempre da `esc()` e che i contrasti rispettino il livello AA.
+I test end-to-end (`tests/e2e/`) coprono: le partite Lichess (permesso solo al clic, partita in corso rifiutata), tutte le schede in italiano/inglese e tema chiaro/scuro, errore dell'API, analisi completa con export di PGN e immagine, stima del tempo e annullamento, analisi approfondita, scouting, allenamento da tastiera, progressi, esportazione/importazione dei dati, lingua e tema, Lichess, schemi ricorrenti, allenamento di oggi, impara-una-linea, PGN incollato, partite da Lichess, accesso da tastiera, analisi automatica a fine partita e content script su pagine chess.com simulate e protezione da HTML iniettato nei dati di chess.com. Due test statici controllano anche che i campi esterni nell'HTML passino sempre da `esc()` e che i contrasti rispettino il livello AA.
 
 Le funzioni pure ricevono le dipendenze per parametro, quindi si testano senza browser; `tests/i18n.test.mjs` verifica che
 ogni testo esista in entrambe le lingue con gli stessi segnaposto.
 
 ## Privacy
 Nessun server, nessuna analitica. Username, preferenze, cache, statistiche ed esercizi stanno solo nel
-`chrome.storage.local`; la rete è usata solo per le API pubbliche di chess.com (e, solo se usi quelle funzioni facoltative, per il confronto con i maestri — la sola posizione — e per scaricare le tue partite Lichess — il solo nome utente). Dettagli in [`PRIVACY.md`](PRIVACY.md).
+`chrome.storage.local`; la rete è usata solo per le API pubbliche di chess.com (e, solo se usi le funzioni facoltative su Lichess, per scaricare le tue partite — il solo nome utente — o una partita — il solo ID). Dettagli in [`PRIVACY.md`](PRIVACY.md).
 
 ## Pubblicazione sul Chrome Web Store
 Testi della scheda e giustificazione dei permessi in [`store/LISTING.md`](store/LISTING.md), icona 1024 px in

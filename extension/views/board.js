@@ -4,7 +4,6 @@ import { Chess } from '../lib/chess.js';
 import { winPct } from '../analysis.js';
 import { troubleLimit } from '../clock.js';
 import { t } from '../i18n.js';
-import { refreshMasters } from './masters.js';
 import { evalWhite, updateDeep } from './game.js';
 import { CL_CLASS, renderMoves, tacticTag, timeClick } from './review.js';
 
@@ -47,7 +46,7 @@ function updatePeek() {
 }
 export function showBest() {
   if (!S.R) return;
-  updatePeek(); refreshMasters();
+  updatePeek();
   const i = S.R.cur, a = (S.R.deep && S.R.deep[i]) || S.R.an[i], ol = $('best'); ol.innerHTML = '';
   const turn = S.R.fens[i].split(' ')[1];
   if (a === undefined) { ol.innerHTML = '<li><span class="note ev" style="grid-column:1/4">' + t('p.running') + '</span></li>'; return; }

@@ -3,6 +3,7 @@ import { t, getLang } from '../i18n.js';
 import { esc } from '../ui.js';
 import { logErr } from '../errlog.js';
 import { errKey } from '../errtext.js';
+import { parseLichessId } from '../lichess.js';
 
 export const S = { games: [], engine: null, run: 0, R: null, T: null };   // partita aperta (R), motore, elenco, sessione di allenamento (T)
 export const $ = (id) => document.getElementById(id);
@@ -17,6 +18,9 @@ export async function pageInfo() {
   // `?tabId=N` (solo per i test automatici) indica la scheda da osservare al posto di quella attiva.
   const tid = +new URLSearchParams(location.search).get('tabId');
   const [tab] = tid ? [await chrome.tabs.get(tid)] : await chrome.tabs.query({ active: true, currentWindow: true });
+  // Una scheda di lichess.org è leggibile solo se l'utente ha già concesso il permesso facoltativo: altrimenti tab.url è vuoto.
+  const lid = tab && /^https:\/\/lichess\.org\//.test(tab.url || '') ? parseLichessId(tab.url) : null;
+  if (lid) return { url: tab.url, players: [], lichessId: lid };
   if (!tab || !/^https:\/\/www\.chess\.com\//.test(tab.url || '')) return null;
   try { return await chrome.tabs.sendMessage(tab.id, { type: 'getPageInfo' }); } catch (e) { logErr('content script', e); return { url: tab.url, players: [] }; }
 }

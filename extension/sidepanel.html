@@ -44,6 +44,9 @@
       <hr>
       <label class="fld"><span data-i18n="src.liUser">Utente Lichess</span>
         <input id="lichess-user" autocomplete="off" spellcheck="false" maxlength="30" aria-label="Lichess"></label>
+      <label class="fld"><span data-i18n="src.liLinkLabel">Link di una partita Lichess (terminata)</span>
+        <input id="lichess-link" autocomplete="off" spellcheck="false" placeholder="https://lichess.org/AbCdEfGh" aria-label="Link Lichess"></label>
+      <div class="row"><button id="btn-lichess-link" class="btn"><span data-i18n="src.liLinkGo">Analizza questa partita</span></button></div>
       <div class="row"><button id="btn-lichess-games" class="btn"><span data-i18n="src.liLoad">Carica le mie partite da Lichess</span></button>
         <button id="btn-lichess-revoke" class="link" hidden><span data-i18n="src.liRevoke">Revoca il permesso per Lichess</span></button></div>
       <p class="muted" data-i18n="src.liNote">Facoltativo. Chrome chiede il permesso per lichess.org e a Lichess viene inviato solo il nome utente scritto qui. Le partite restano sul tuo dispositivo.</p>
@@ -87,7 +90,6 @@
       <ol id="best" class="best"></ol>
       <button id="btn-deep" class="btn block" disabled><span data-icon="target"></span><span id="deep-label" data-i18n="p.deep">Approfondisci questa posizione</span></button>
 
-      <section id="masters-sec" hidden><h3 class="sec" data-i18n="ms.title">Maestri (Lichess)</h3><div id="masters" class="card" aria-live="polite"></div></section>
 
       <h3 class="sec" data-i18n="h.notation">Notazione</h3>
       <div id="moves" class="moves card"></div>
@@ -178,9 +180,6 @@
     </label></div>
       <div class="setrow"><label class="switch" title="Se non stai guardando il pannello, mostra un segno sull'icona quando l'analisi è finita" data-i18n-title="h.notifyT">
       <input type="checkbox" id="notify" checked><span class="sw"></span><span class="swl" data-i18n="h.notify">Segnala sull'icona a fine analisi</span>
-    </label></div>
-      <div class="setrow"><label class="switch" title="Facoltativo. Se attivo, la posizione consultata viene inviata a lichess.org per mostrare cosa giocano i maestri. Nient'altro." data-i18n-title="ms.onT">
-      <input type="checkbox" id="masters-on"><span class="sw"></span><span class="swl" data-i18n="ms.on">Confronto con i maestri (invia le posizioni a Lichess)</span>
     </label></div>
     </div>
   <details class="diag"><summary><span data-icon="info"></span><span data-i18n="h.diag">Diagnostica</span></summary>

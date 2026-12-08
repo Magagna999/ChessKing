@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8"><title>ChessKing – cosa può fare</title>
+<style>
+@font-face{font-family:"Space Grotesk";font-weight:500 700;src:url(../../extension/fonts/space-grotesk-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Space Grotesk";font-weight:700;src:url(../../extension/fonts/space-grotesk-latin-700-normal.woff2) format("woff2")}
+@page{size:A4;margin:0}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,system-ui,sans-serif;color:#1c1b3a;font-size:10.6pt;line-height:1.5}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;margin:0}
+.page{width:210mm;height:297mm;position:relative;overflow:hidden;page-break-after:always;padding:20mm 18mm}
+.page:last-child{page-break-after:auto}
+.cover{background:linear-gradient(160deg,#2a2a76 0%,#16164a 55%,#0d0d2e 100%);color:#fff;padding-top:55mm}
+.cover img{width:34mm;height:34mm;border-radius:8mm;display:block;margin-bottom:14mm}
+.cover h1{font-size:44pt;font-weight:700;letter-spacing:-.02em;margin-bottom:8mm}
+.cover p{font-size:13pt;max-width:120mm;color:#dcdcff;margin:0 0 10mm}
+.pill{display:inline-block;background:#ffb21f;color:#2a1a00;font-weight:700;font-size:8.5pt;border-radius:99px;padding:2mm 5mm;margin-bottom:20mm}
+.trio{display:grid;grid-template-columns:repeat(3,1fr);gap:5mm}
+.trio div{border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);border-radius:4mm;padding:5mm;font-size:8.6pt;color:#dcdcff}
+.trio b{display:block;color:#ffb21f;font-size:9.6pt;margin-bottom:2mm}
+.kick{font-size:8pt;letter-spacing:.14em;text-transform:uppercase;color:#b36b00;font-weight:700;margin-bottom:3mm}
+.page h2{font-size:22pt;font-weight:700;letter-spacing:-.01em;margin-bottom:8mm}
+h3{font-size:11.5pt;color:#4a3fc0;margin:6mm 0 2mm}
+.cols{display:grid;grid-template-columns:1fr 62mm;gap:9mm}
+ul{margin:0;padding-left:5mm}li{margin:1.4mm 0}
+.shot{width:62mm;border-radius:5mm;display:block;box-shadow:0 4mm 10mm rgba(30,20,100,.28)}
+.cap{font-size:8pt;color:#6b6a8f;text-align:center;margin:2mm 0 5mm}
+.note{background:#eef0ff;border-left:1mm solid #4a3fc0;border-radius:2mm;padding:3mm 4mm;margin-top:6mm;font-size:9.6pt}
+table{width:100%;border-collapse:collapse;font-size:9.6pt;margin:2mm 0}
+th{text-align:left;color:#4a3fc0;padding:2mm 0;border-bottom:1px solid #cfd0ee}td{padding:2.4mm 0;border-bottom:1px solid #e4e5f6;vertical-align:top;padding-right:4mm}
+.tight{padding-top:14mm;font-size:9.6pt}.tight h2{margin-bottom:5mm}.tight h3{margin:4mm 0 1.5mm}.tight .cols{grid-template-columns:1fr 50mm}.tight .shot{width:50mm}.tight li{margin:1mm 0}
+.foot{position:absolute;left:18mm;right:18mm;bottom:10mm;display:flex;justify-content:space-between;font-size:8pt;color:#8a89b4}
+</style></head><body>
+
+<section class="page cover">
+  <img src="img/mascot.png" alt="">
+  <h1>ChessKing</h1>
+  <p>Analizza le tue partite di chess.com e Lichess con Stockfish, studia chi hai di fronte e misura i tuoi progressi. Tutto nel browser.</p>
+  <span class="pill">Estensione Chrome · pannello laterale · 5 lingue</span>
+  <div class="trio">
+    <div><b>Solo partite finite</b>Il motore non aiuta mai durante una partita in corso: fair play prima di tutto.</div>
+    <div><b>Tutto in locale</b>Nessun server, nessun account, nessuna analitica. I dati restano nel tuo browser.</div>
+    <div><b>Dalla revisione all'allenamento</b>Ogni tuo errore diventa un esercizio che ripassi a intervalli crescenti.</div>
+  </div>
+</section>
+
+<section class="page">
+  <div class="kick">Scheda «Partita»</div><h2>Rivedi le tue partite con Stockfish 19</h2>
+  <div class="cols"><div>
+    <p>Scegli una partita terminata (o premi <b>Analizza partita aperta</b> su chess.com) e ottieni in pochi secondi la revisione completa, con un motore WebAssembly che gira nel tuo browser. La mascotte ti accoglie con l'esito: vittoria o sconfitta.</p>
+    <h3>Cosa vedi</h3><ul>
+      <li><b>Le 3 mosse migliori</b> in ogni posizione, con frecce colorate sulla scacchiera, valutazione e variante.</li>
+      <li><b>Precisione</b> di entrambi i giocatori e grafico della valutazione cliccabile per saltare a un punto.</li>
+      <li><b>Classificazione delle mosse</b>: ottima, buona, imprecisione, errore, svista.</li>
+      <li><b>Tattiche</b>: pezzo in presa, occasione mancata, matto mancato, mossa brillante.</li>
+      <li><b>Gestione del tempo</b> dai tempi del PGN: tempo per mossa, zeitnot, errori sotto pressione.</li>
+      <li><b>Errori principali</b> in elenco, cliccabili anche da tastiera.</li>
+      <li>Sopra la scacchiera il <b>nome dell'apertura</b> giocata, con il collegamento alla scheda Aperture.</li></ul>
+    <h3>Come lavora</h3><ul>
+      <li><b>Analisi adattiva</b>: passaggio veloce su tutta la partita, poi approfondimento solo delle posizioni decisive. Stima del tempo e pulsante Annulla.</li>
+      <li><b>Approfondisci questa posizione</b>: rianalisi di 6 secondi del punto in cui sei.</li>
+      <li><b>Analisi automatica</b> a fine partita (disattivabile) e segno ✓ sull'icona.</li></ul>
+    <h3>Cosa ne fai</h3><ul>
+      <li><b>Esporta PGN annotato</b> (valutazioni, ?!/?/??, mossa migliore).</li>
+      <li><b>Apri su Lichess</b>: copia il PGN e apre la pagina di importazione.</li>
+      <li><b>Immagine da condividere</b>: PNG 1080×1080 con esito, precisione, errori e grafico.</li></ul>
+  </div><div>
+    <img class="shot" src="img/partita-1.png" alt=""><div class="cap">Frecce, valutazione e precisione</div>
+    <img class="shot" src="img/partita-2.png" alt="">
+  </div></div>
+  <div class="foot"><span>ChessKing – cosa può fare</span><span>2</span></div>
+</section>
+
+<section class="page">
+  <div class="kick">Scheda «Avversario»</div><h2>Studia chi hai di fronte</h2>
+  <div class="cols"><div>
+    <p>Scrivi l'username (o rilevalo dalla pagina aperta) e ChessKing costruisce un profilo dai dati pubblici di chess.com, con richieste distanziate per non sovraccaricare il servizio.</p>
+    <h3>In sintesi</h3><ul>
+      <li>Un riquadro in cima con la percentuale di vittorie e la mossa su cui l'avversario rende meno.</li>
+      <li><b>Consiglio principale</b> in evidenza, poi gli altri consigli raggruppati.</li>
+      <li>Le sezioni di dettaglio (rating, ritmi, orologio, repertorio, aperture) sono richiudibili e partono chiuse.</li></ul>
+    <h3>Profilo e tendenze</h3><ul>
+      <li>Rating per ritmo, andamento recente, vittorie/patte/sconfitte e forma.</li>
+      <li><b>Repertorio</b>: aperture col bianco e col nero, prima mossa, linee più giocate e dove rende di meno; un pulsante porta alla scheda Aperture.</li>
+      <li>Scontri diretti con te, come vince e come perde.</li>
+      <li><b>Tempo</b>: quante volte finisce in zeitnot o gioca di fretta.</li></ul>
+    <h3>Piano di preparazione</h3><ul>
+      <li>Che prima mossa giocare col bianco, cosa aspettarti e dove l'avversario è debole.</li>
+      <li>Linea da studiare con anteprima su una scacchiera.</li>
+      <li><b>Impara questa linea</b>: ogni tua mossa della linea diventa un esercizio in «Allenati».</li></ul>
+    <div class="note">Lo scouting usa solo le API pubbliche di chess.com. Con campioni piccoli l'app avvisa che le tendenze sono poco affidabili.</div>
+  </div><div>
+    <img class="shot" src="img/avversario.png" alt=""><div class="cap">Profilo dell'avversario con «In sintesi»</div>
+  </div></div>
+  <div class="foot"><span>ChessKing – cosa può fare</span><span>3</span></div>
+</section>
+
+<section class="page">
+  <div class="kick">Schede «Progressi», «Allenati» e «Aperture»</div><h2>Misura i progressi e allenati sugli errori</h2>
+  <div class="cols"><div>
+    <h3 style="margin-top:0">Progressi nel tempo</h3><ul>
+      <li>Precisione partita per partita, media, migliore e peggiore, tendenza.</li>
+      <li><b>Dove perdi più punti</b>: apertura, mediogioco o finale.</li>
+      <li>Errori ogni 100 mosse, risultati per colore e ritmo, finali per tipo, aperture da sistemare (con il pulsante verso la scheda Aperture).</li>
+      <li><b>Cosa si ripete</b>: dopo 12 partite, fino a 4 schemi con un consiglio ciascuno.</li>
+      <li>Esporta / importa i dati in un file JSON: unione senza duplicati.</li></ul>
+    <h3>Allenati</h3><ul>
+      <li>Ogni svista o errore diventa un esercizio: trova la mossa giusta sulla stessa posizione, con mouse o tastiera.</li>
+      <li>Ripasso a intervalli crescenti (1, 3, 7, 14, 30 giorni).</li>
+      <li><b>Allenamento di oggi</b>: 5 esercizi scelti tra i più utili, mai più di 2 per partita.</li>
+      <li>Serie di giorni e obiettivo giornaliero.</li></ul>
+    <h3>Aperture</h3><ul>
+      <li>Il <b>database di Lichess</b> (CC0) è incluso, anche offline: 3865 aperture e varianti in 149 famiglie, con elenco «Principali» e gruppi ECO A–E, ricerca per nome o codice e anteprima della posizione.</li>
+      <li><b>Guide brevi</b> per 16 aperture principali: l'idea, il piano di gioco, cosa evitare (italiano e inglese).</li>
+      <li><b>Impara con il Bianco / il Nero</b> trasforma una linea in esercizi.</li></ul>
+    <div class="note">Più analizzi, più «Progressi» e «Allenati» diventano utili: i dati nascono dalle tue partite analizzate.</div>
+  </div><div>
+    <img class="shot" src="img/progressi.png" alt=""><div class="cap">Progressi nel tempo</div>
+    <img class="shot" src="img/aperture.png" alt=""><div class="cap">Aperture, con guida</div>
+  </div></div>
+  <div class="foot"><span>ChessKing – cosa può fare</span><span>4</span></div>
+</section>
+
+<section class="page tight">
+  <div class="kick">Funzioni facoltative, lingue e privacy</div><h2>Altre fonti, impostazioni e cosa resta privato</h2>
+  <div class="cols"><div>
+    <h3 style="margin-top:0">Altre fonti (spente finché non le usi)</h3><ul>
+      <li><b>PGN incollato</b>: analizza una partita da qualsiasi fonte; i PGN non terminati sono rifiutati. Resta tutto in locale.</li>
+      <li><b>Partita Lichess da link</b>: incolla il link (o l'ID) di una partita terminata e viene analizzata come una di chess.com, con le stesse regole di fair play. Se hai già concesso il permesso, funziona anche dalla scheda lichess.org aperta. Solo scacchi standard.</li>
+      <li><b>Le mie partite da Lichess</b>: carica le tue partite pubbliche terminate.</li>
+      <li>Il permesso per lichess.org si chiede solo quando premi il pulsante e si può revocare. A Lichess va solo il nome utente o l'ID della partita.</li></ul>
+    <h3>Impostazioni</h3>
+    <p>Ingranaggio in alto: lingua (italiano, inglese, spagnolo, tedesco, francese), tema della scacchiera, velocità di analisi, motore completo (opzionale), analisi automatica, segno sull'icona e Diagnostica copiabile. Interfaccia in tema chiaro o scuro, anche a pannello stretto.</p>
+  </div><div>
+    <img class="shot" src="img/fonti.png" alt=""><div class="cap">«Altre fonti»</div>
+  </div></div>
+  <h3>Privacy e permessi</h3>
+  <table><tr><th style="width:46%">Cosa</th><th>Dove va</th></tr>
+    <tr><td>Username, impostazioni, analisi, statistiche, esercizi</td><td>Solo nel browser (chrome.storage.local). Nessun server nostro.</td></tr>
+    <tr><td>Profilo e partite dell'avversario</td><td>API pubbliche di chess.com.</td></tr>
+    <tr><td>Motore Stockfish, libreria di scacchi, database delle aperture</td><td>Inclusi nell'estensione, girano in locale.</td></tr>
+    <tr><td>Lichess (facoltativo)</td><td>Solo se lo usi: il nome utente Lichess o l'ID di una partita, mai altro.</td></tr></table>
+  <p>Permessi minimi: pannello laterale, storage e i siti di chess.com; un permesso facoltativo per lichess.org, chiesto solo all'uso. Nessuna pubblicità, analitica o tracciamento.</p>
+  <h3>Limiti noti</h3><ul>
+    <li>Il comportamento sul sito reale di chess.com (selettori, fine partita, ritardo dell'archivio) è stato provato solo su pagine simulate: è il primo test da fare.</li>
+    <li>La parte Lichess è stata provata solo con risposte simulate, e il riconoscimento della scheda lichess.org aperta non è stato provato.</li>
+    <li>Le traduzioni in spagnolo, tedesco e francese non sono state riviste da madrelingua; le guide sulle aperture sono consigli generali da rileggere.</li></ul>
+  <div class="foot"><span>ChessKing – cosa può fare</span><span>5</span></div>
+</section>
+</body></html>
