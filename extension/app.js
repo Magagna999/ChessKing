@@ -19,6 +19,8 @@ import { MASTERS_ORIGIN } from './masters.js';
 // Lingua: scelta salvata, altrimenti quella del browser (italiano → it, altrimenti en).
 setLang(detectLang((await chrome.storage.local.get('lang')).lang, navigator.language));
 applyI18n(); $('lang').value = getLang();
+// Le schede inattive mostrano solo l'icona: il nome compare al passaggio del mouse.
+document.querySelectorAll('.tab').forEach((b) => { b.title = b.textContent.trim(); });
 // Tema scacchiera
 const setBoard = (b) => { document.documentElement.dataset.board = b; document.querySelectorAll('#themes button').forEach((x) => x.classList.toggle('on', x.dataset.b === b)); };
 setBoard((await chrome.storage.local.get('board')).board || 'green');

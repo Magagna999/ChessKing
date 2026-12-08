@@ -342,7 +342,9 @@ test('aperture: ricerca, anteprima, impara e link dall\'avversario', T, () => wi
   assert.ok(items.length >= 2 && items.every((x) => x.kind === 'line' && x.book && x.white === false));
   // dall'avversario: il pulsante apre la scheda Aperture sulla variante
   await page.click('[data-tab=scout]'); await page.fill('#opp', 'Marco'); await page.click('#btn-scout');
-  await page.waitForSelector('.opgo');
+  await page.waitForSelector('.opgo', { state: 'attached' });
+  await page.evaluate(() => document.querySelectorAll('details.card').forEach((d) => { d.open = true; }));   // le aperture dell'avversario sono chiuse di default
+  await page.waitForSelector('.opgo', { state: 'visible' });
   await page.click('.opgo >> nth=0');
   await page.waitForSelector('#op-back');
   assert.ok(await page.isVisible('#tab-openings'));
@@ -370,6 +372,9 @@ test('aperture: la guida scritta compare nella famiglia e nella lingua scelta', 
       await page.evaluate((l) => chrome.storage.local.set({ lang: l }), lang); await page.reload(); await page.waitForSelector('body[data-ready]', { state: 'attached' });
       await page.click('[data-tab=openings]'); await page.waitForSelector('.opfam');
       await page.click('.opfam[data-fam="Ruy Lopez"]');
+      await page.waitForSelector('#op-out .tips');
+      assert.match(await page.innerText('#op-out .tips'), re);
+      await page.click('#op-back'); await page.click('.opfam[data-fam="Queen\'s Gambit Declined"]');   // le «sorelle» usano la stessa guida
       await page.waitForSelector('#op-out .tips');
       assert.match(await page.innerText('#op-out .tips'), re);
       assert.deepEqual(errors, []);

@@ -88,8 +88,8 @@ function renderScout(r) {
     : '<span class="ev">' + t('p.noH2h') + '</span>'}</div>` : '';
 
   const opens = (l) => l.length ? l.map((x) => `<div class="orow"><div class="t"><b>${esc(x.name)}</b><button type="button" class="opgo" data-opening="${esc(x.name)}" title="${esc(t('op.guide'))}" aria-label="${esc(t('op.guide'))}">${icon('book', 14)}</button><span class="ev">${x.n}× · ${pct(x.pct)}</span></div>${scoreBar(x.pct)}</div>`).join('') : '<span class="ev">' + t('p.noData') + '</span>';
-  const openCards = `<details class="card" open><summary>${icon('book', 14)}${t('p.opWhite')}</summary>${opens(r.openingsWhite)}</details>
-    <details class="card" open><summary>${icon('book', 14)}${t('p.opBlack')}</summary>${opens(r.openingsBlack)}</details>`;
+  const openCards = `<details class="card"><summary>${icon('book', 14)}${t('p.opWhite')}</summary>${opens(r.openingsWhite)}</details>
+    <details class="card"><summary>${icon('book', 14)}${t('p.opBlack')}</summary>${opens(r.openingsBlack)}</details>`;
 
   const rp = r.repertoire || { whiteFirst: [], linesWhite: [], linesBlack: [], blackVs: {} };
   const row = (e, label) => `<div class="line"><code>${esc(label)}</code><span class="ev">${e.n}× · ${pct(e.share)} · ${t('p.pt', { p: pct(e.pct) })}</span></div>`;

@@ -18,13 +18,19 @@ function rowView(r, open) {
 }
 
 function famList(list) {
-  const mark = (f) => (guides[f.name] ? icon('bulb', 13) : '');
-  return list.map((f) => `<button type="button" class="opfam" data-fam="${esc(f.name)}"><b>${esc(f.name)} ${mark(f)}</b><span class="ev">${esc(f.eco)} · ${t('op.n', { n: f.count })}</span></button>`).join('');
+  const mark = (f) => (guideFor(f.name) ? icon('bulb', 13) : '');
+  return list.map((f) => `<button type="button" class="opfam" data-fam="${esc(f.name)}"><b>${esc(f.name)} ${mark(f)}</b><span class="ev">${esc(f.eco)} · ${t(f.count === 1 ? 'op.n1' : 'op.n', { n: f.count })}</span></button>`).join('');
 }
 
 // Guida scritta (idea, piano, cosa evitare): italiano e inglese; le altre lingue mostrano l'inglese.
+// La guida di una famiglia vale anche per le sue «sorelle» (es. «Queen's Gambit Declined» usa quella di «Queen's Gambit»).
+function guideFor(name) {
+  if (guides[name]) return guides[name];
+  const k = Object.keys(guides).filter((x) => name.startsWith(x + ' ')).sort((a, b) => b.length - a.length)[0];
+  return k ? guides[k] : null;
+}
 function guideCard(name) {
-  const g = guides[name]; if (!g) return '';
+  const g = guideFor(name); if (!g) return '';
   const [idea, plan, watch] = g[getLang() === 'it' ? 'it' : 'en'];
   const item = (ic, k, txt) => `<li>${icon(ic, 16)}<div><b>${t(k)}</b><br>${esc(txt)}</div></li>`;
   return `<div class="card"><h4>${icon('bulb', 14)}${t('op.gTitle')}</h4><ul class="tips">${item('target', 'op.gIdea', idea)}${item('crown', 'op.gPlan', plan)}${item('alert', 'op.gWatch', watch)}</ul></div>`;
@@ -54,7 +60,12 @@ function render() {
       return;
     }
   }
-  out.innerHTML = `<p class="ev">${t('op.intro', { n: book.size })}</p><div class="opfams">${famList(book.families)}</div><p class="ev small">${t('op.src')}</p>`;
+  const main = book.families.filter((f) => guides[f.name]);
+  const grp = (c) => book.families.filter((f) => f.eco[0] === c && !guides[f.name]);
+  out.innerHTML = `<p class="ev">${t('op.intro', { n: book.size })}</p>`
+    + (main.length ? `<div class="opgroup">${t('op.main')}</div><div class="opfams">${famList(main)}</div>` : '')
+    + [['A', 'op.grpA'], ['B', 'op.grpB'], ['C', 'op.grpC'], ['D', 'op.grpD'], ['E', 'op.grpE']].map(([c, k]) => `<div class="opgroup">${t(k)}</div><div class="opfams">${famList(grp(c))}</div>`).join('')
+    + `<p class="ev small">${t('op.src')}</p>`;
 }
 
 export async function showOpenings() {

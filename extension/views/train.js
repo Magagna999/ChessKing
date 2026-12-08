@@ -105,3 +105,5 @@ $('t-next').addEventListener('click', () => {
   S.T.i++; trainShow();
 });
 
+
+$('train-go').addEventListener('click', () => document.querySelector('.tab[data-tab=game]').click());

@@ -364,4 +364,12 @@ export const EN = {
   'op.gIdea': "The idea",
   'op.gPlan': "Game plan",
   'op.gWatch': "What to avoid",
+  'op.main': "Main openings",
+  'op.grpA': "A · Flank and irregular openings",
+  'op.grpB': "B · Semi-open (1.e4 without 1...e5)",
+  'op.grpC': "C · Open games and French (1.e4 e5)",
+  'op.grpD': "D · Closed (1.d4 d5)",
+  'op.grpE': "E · Indian defences (1.d4 Nf6)",
+  'tr.goGame': "Go to my games",
+  'op.n1': "1 variation",
 };

@@ -364,4 +364,12 @@ export const DE = {
   'op.gIdea': "Die Idee",
   'op.gPlan': "Spielplan",
   'op.gWatch': "Was man vermeiden sollte",
+  'op.main': "Hauptöffnungen",
+  'op.grpA': "A · Flügel- und Sonderöffnungen",
+  'op.grpB': "B · Halboffene (1.e4 ohne 1...e5)",
+  'op.grpC': "C · Offene und Französisch (1.e4 e5)",
+  'op.grpD': "D · Geschlossene (1.d4 d5)",
+  'op.grpE': "E · Indische Verteidigungen (1.d4 Sf6)",
+  'tr.goGame': "Zu meinen Partien",
+  'op.n1': "1 Variante",
 };

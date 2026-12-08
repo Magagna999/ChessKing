@@ -368,4 +368,12 @@ export const IT = {
   'op.gIdea': "L'idea",
   'op.gPlan': "Piano di gioco",
   'op.gWatch': "Cosa evitare",
+  'op.main': "Principali",
+  'op.grpA': "A · Aperture di fianco e irregolari",
+  'op.grpB': "B · Semiaperte (1.e4 senza 1...e5)",
+  'op.grpC': "C · Aperte e Francese (1.e4 e5)",
+  'op.grpD': "D · Chiuse (1.d4 d5)",
+  'op.grpE': "E · Indiane (1.d4 Nf6)",
+  'tr.goGame': "Vai alle partite",
+  'op.n1': "1 variante",
 };

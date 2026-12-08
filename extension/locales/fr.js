@@ -364,4 +364,12 @@ export const FR = {
   'op.gIdea': "L'idée",
   'op.gPlan': "Plan de jeu",
   'op.gWatch': "À éviter",
+  'op.main': "Principales",
+  'op.grpA': "A · Ouvertures de flanc et irrégulières",
+  'op.grpB': "B · Semi-ouvertes (1.e4 sans 1...e5)",
+  'op.grpC': "C · Ouvertes et Française (1.e4 e5)",
+  'op.grpD': "D · Fermées (1.d4 d5)",
+  'op.grpE': "E · Défenses indiennes (1.d4 Nf6)",
+  'tr.goGame': "Aller à mes parties",
+  'op.n1': "1 variante",
 };

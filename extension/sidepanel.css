@@ -15,7 +15,7 @@
   :root{
     --bg:#f1f0fc; --surface:#ffffff; --surface-2:#ebe9f9; --surface-3:#dcd9f2;
     --border:rgba(40,30,120,.1); --border-strong:rgba(40,30,120,.22);
-    --text:#1a1740; --muted:#5b5a8c; --faint:#8a89b4;
+    --text:#1a1740; --muted:#4c4b7d; --faint:#74739f;
     --accent:#c98500; --accent-text:#8a5a00; --accent-ink:#3a2400; --accent-2:#5b3fe0;
     --c-best:#6aa32c; --c-good:#86ad52; --c-inacc:#d9a400; --c-mistake:#e0701a; --c-blunder:#d63a32; --c-brill:#12a98a; --c-draw:#99a08d;
     --arrow-1:#4fae1a; --arrow-2:#2f7fd6; --arrow-3:#e0971c;
@@ -604,3 +604,10 @@ main>section:not([hidden]) .card:nth-child(n+5){animation-delay:.2s}
 .tab span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #tab-openings .searchbar{margin-bottom:10px}
 #op-out .card{margin:10px 0}
+
+/* Tema chiaro: numeri grandi a tinta unita (il gradiente verso l'arancio sembrava un'ombra) */
+@media (prefers-color-scheme:light){.rt .num,.tile b{background:none;color:var(--text)}}
+/* Sfumatura dietro la barra in basso: il contenuto non finisce sotto il bordo netto */
+body::after{content:'';position:fixed;left:0;right:0;bottom:0;height:92px;background:linear-gradient(transparent,var(--bg));pointer-events:none;z-index:20}
+.opgroup{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:16px 2px 6px;font-weight:700}
+#train-empty .btn{margin-top:14px}
