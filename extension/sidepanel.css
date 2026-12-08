@@ -593,7 +593,7 @@ main>section:not([hidden]) .card:nth-child(n+5){animation-delay:.2s}
 .keytip .coach{width:56px;height:56px;border-radius:16px;flex:none;object-fit:cover;margin-top:0;box-shadow:0 6px 16px rgba(0,0,0,.35)}
 .coachline{display:flex;align-items:center;gap:10px}
 .coachline img{width:40px;height:40px;border-radius:12px;flex:none;object-fit:cover}
-.empty .mascot.study{width:120px;height:120px;border-radius:28px;object-fit:cover}
+.empty .mascot.art{width:120px;height:120px;border-radius:28px;object-fit:cover}
 .callout.study{align-items:center}
 .callout.study img{width:56px;height:56px;border-radius:16px;flex:none;object-fit:cover}
 
@@ -657,3 +657,11 @@ body::after{content:'';position:fixed;left:0;right:0;bottom:0;height:92px;backgr
   .tile b{font-size:22px}
 }
 @media (prefers-color-scheme:light){.trend.down{color:#9a4a00}.trend.up{color:#3f7a14}}
+
+/* ===== Coerenza: Aperture e anteprime linee con lo stesso stile delle altre card ===== */
+.opfam{padding:11px 14px;border-radius:var(--r-sm);background:var(--card-bg);border-color:var(--card-line);transition:border-color .15s,transform .1s}
+.opfam:hover{border-color:color-mix(in srgb,var(--accent) 55%,var(--card-line));transform:translateX(2px)}
+.opn{font-family:var(--display);font-weight:600;letter-spacing:-.01em}
+.lineprev summary{padding:10px 14px;border-radius:var(--r-sm);background:var(--card-bg);border-color:var(--card-line)}
+.opgroup{font-family:var(--display)}
+@media (prefers-color-scheme:light){.opfam,.lineprev summary{background:rgba(255,255,255,.92)}}
