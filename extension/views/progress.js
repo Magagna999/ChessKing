@@ -48,7 +48,7 @@ export async function renderProgress() {
   const phases = `<div class="card"><h4>${icon('target', 14)}${t('pr.phaseH')}</h4>${ph.map((p) => {
     const v = s.phases[p];
     return v === null ? '' : `<div class="orow"><div class="t"><b>${t('pr.phase.' + p)}</b><span class="ev">${t('pr.phaseUnit', { v: v.toFixed(1) })}</span></div><div class="sbar"><i style="width:${Math.round((v / maxPh) * 100)}%;background:${p === s.worstPhase ? 'var(--c-blunder)' : 'var(--accent-2)'}"></i></div></div>`;
-  }).join('')}${s.worstPhase ? `<p class="trend down">${esc(t('pr.phaseTip', { p: t('pr.phase.' + s.worstPhase) }))}</p>` : ''}</div>`;
+  }).join('')}${s.worstPhase ? `<p class="trend down coachline"><img src="mascots/teach-s.jpg" alt="" width="40" height="40"><span>${esc(t('pr.phaseTip', { p: t('pr.phase.' + s.worstPhase) }))}</span></p>` : ''}</div>`;
   const errs = `<div class="card"><h4>${icon('alert', 14)}${t('pr.errH')}</h4><div class="chips">${['blunder', 'mistake', 'inacc', 'brill'].map((x) => `<span class="chipc"><i style="background:var(--c-${x})"></i>${t('pr.e.' + x)} <b>${s.per100[x]}</b></span>`).join('')}</div></div>`;
   const line = (label, x, book = false) => `<div class="orow"><div class="t"><b>${esc(label)}</b>${book ? `<button type="button" class="opgo" data-opening="${esc(label)}" title="${esc(t('op.guide'))}" aria-label="${esc(t('op.guide'))}">${icon('book', 14)}</button>` : ''}<span class="ev">${t('pr.lineAcc', { n: x.n, a: Math.round(x.acc), p: pct(x.pct) })}</span></div>${scoreBar(x.pct)}</div>`;
   const split = `<div class="card"><h4>${icon('swords', 14)}${t('pr.splitH')}</h4>${s.byColor.map((x) => line(t(x.key === 'w' ? 'p.white' : 'p.black'), x)).join('')}${s.byTc.map((x) => line(TC_LABEL[x.key] || x.key, x)).join('')}</div>`;

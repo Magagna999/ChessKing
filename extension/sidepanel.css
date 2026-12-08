@@ -575,6 +575,20 @@ main>section:not([hidden]) .card:nth-child(n+5){animation-delay:.2s}
   .co{opacity:.9}
 }
 
+/* ===== Mascotte nelle schermate (vittoria, sconfitta, insegnamenti, studio) ===== */
+.mood{grid-column:1/-1;display:flex;gap:12px;align-items:center;text-align:left;padding:10px 12px;margin:-2px -2px 6px;border-radius:var(--r-sm);border:1px solid var(--card-line)}
+.mood img{width:64px;height:64px;border-radius:16px;flex:none;object-fit:cover;box-shadow:0 6px 16px rgba(0,0,0,.35)}
+.mood b{display:block;font:700 17px var(--display);letter-spacing:-.01em}
+.mood span{display:block;font-size:12px;color:var(--muted);line-height:1.4;margin-top:2px}
+.mood.w{background:linear-gradient(145deg,rgba(143,224,90,.16),rgba(255,200,61,.08));border-color:rgba(143,224,90,.4)}
+.mood.l{background:linear-gradient(145deg,rgba(229,83,75,.14),rgba(139,123,255,.08));border-color:rgba(229,83,75,.35)}
+.keytip .coach{width:56px;height:56px;border-radius:16px;flex:none;object-fit:cover;margin-top:0;box-shadow:0 6px 16px rgba(0,0,0,.35)}
+.coachline{display:flex;align-items:center;gap:10px}
+.coachline img{width:40px;height:40px;border-radius:12px;flex:none;object-fit:cover}
+.empty .mascot.art{width:120px;height:120px;border-radius:28px;object-fit:cover}
+.callout.study{align-items:center}
+.callout.study img{width:56px;height:56px;border-radius:16px;flex:none;object-fit:cover}
+
 /* Impara questa linea / schemi */
 .lineprev .learn{margin-top:8px;display:inline-flex;gap:6px;align-items:center}
 .lineprev .learn[disabled]{opacity:.7}
@@ -610,3 +624,43 @@ body::after{content:'';position:fixed;left:0;right:0;bottom:0;height:92px;backgr
 .fld input:focus,.fld textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 25%,transparent)}
 .fld input::placeholder,.fld textarea::placeholder{color:var(--faint)}
 #more-src hr{border:0;border-top:1px solid var(--border);margin:14px 0}
+
+/* ===== Tema chiaro: campo utente, scacchiera e card leggibili ===== */
+@media (prefers-color-scheme:light){
+  .account{background:rgba(255,255,255,.92);border-color:var(--border-strong)}
+  .boardcard{background:linear-gradient(180deg,#fff,rgba(255,255,255,.82));border-color:var(--border-strong);box-shadow:0 14px 34px rgba(40,30,120,.16)}
+  #evalbar{background:#2a2d52}
+  .searchbar,.players,.accbox{background:rgba(255,255,255,.92)}
+  .icon-btn,.gear{background:rgba(255,255,255,.95);border-color:var(--border-strong);color:var(--text)}
+  .mood b{color:var(--text)}
+  .mood.w{background:linear-gradient(145deg,rgba(106,163,44,.2),rgba(255,255,255,.7))}
+  .mood.l{background:linear-gradient(145deg,rgba(214,58,50,.16),rgba(255,255,255,.7))}
+  .tabbar .tab.active{box-shadow:0 4px 14px rgba(201,133,0,.3)}
+}
+
+/* ===== Pannello stretto (fino a ~380 px) ===== */
+@media (max-width:380px){
+  .app-header{padding:12px 12px 4px}
+  main{padding-left:10px;padding-right:10px}
+  .acc{flex-direction:column;gap:8px}
+  .accbox{padding:10px 12px}
+  .toolbar .btn{flex:1 1 100%}
+  .players{padding:10px 8px;gap:6px}
+  .mood{gap:10px;padding:8px 10px}
+  .mood img{width:52px;height:52px}
+  .controls{gap:6px}
+  .controls .icon-btn{width:40px;height:40px}
+  #ply-label{min-width:84px}
+  .boardcard{padding:10px}
+  .tstats,.tiles{gap:6px}
+  .tile b{font-size:22px}
+}
+@media (prefers-color-scheme:light){.trend.down{color:#9a4a00}.trend.up{color:#3f7a14}}
+
+/* ===== Coerenza: Aperture e anteprime linee con lo stesso stile delle altre card ===== */
+.opfam{padding:11px 14px;border-radius:var(--r-sm);background:var(--card-bg);border-color:var(--card-line);transition:border-color .15s,transform .1s}
+.opfam:hover{border-color:color-mix(in srgb,var(--accent) 55%,var(--card-line));transform:translateX(2px)}
+.opn{font-family:var(--display);font-weight:600;letter-spacing:-.01em}
+.lineprev summary{padding:10px 14px;border-radius:var(--r-sm);background:var(--card-bg);border-color:var(--card-line)}
+.opgroup{font-family:var(--display)}
+@media (prefers-color-scheme:light){.opfam,.lineprev summary{background:rgba(255,255,255,.92)}}
