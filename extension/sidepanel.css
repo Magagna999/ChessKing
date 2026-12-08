@@ -571,3 +571,17 @@ main>section:not([hidden]) .card:nth-child(n+5){animation-delay:.2s}
   .gbar{background:rgba(40,30,120,.12)}
   .co{opacity:.9}
 }
+
+/* ===== Mascotte nelle schermate (vittoria, sconfitta, insegnamenti, studio) ===== */
+.mood{grid-column:1/-1;display:flex;gap:12px;align-items:center;text-align:left;padding:10px 12px;margin:-2px -2px 6px;border-radius:var(--r-sm);border:1px solid var(--card-line)}
+.mood img{width:64px;height:64px;border-radius:16px;flex:none;object-fit:cover;box-shadow:0 6px 16px rgba(0,0,0,.35)}
+.mood b{display:block;font:700 17px var(--display);letter-spacing:-.01em}
+.mood span{display:block;font-size:12px;color:var(--muted);line-height:1.4;margin-top:2px}
+.mood.w{background:linear-gradient(145deg,rgba(143,224,90,.16),rgba(255,200,61,.08));border-color:rgba(143,224,90,.4)}
+.mood.l{background:linear-gradient(145deg,rgba(229,83,75,.14),rgba(139,123,255,.08));border-color:rgba(229,83,75,.35)}
+.keytip .coach{width:56px;height:56px;border-radius:16px;flex:none;object-fit:cover;margin-top:0;box-shadow:0 6px 16px rgba(0,0,0,.35)}
+.coachline{display:flex;align-items:center;gap:10px}
+.coachline img{width:40px;height:40px;border-radius:12px;flex:none;object-fit:cover}
+.empty .mascot.study{width:120px;height:120px;border-radius:28px;object-fit:cover}
+.callout.study{align-items:center}
+.callout.study img{width:56px;height:56px;border-radius:16px;flex:none;object-fit:cover}

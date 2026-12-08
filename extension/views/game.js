@@ -177,7 +177,11 @@ function renderHead() {
   const g = S.R.g, w = g.white, b = g.black;
   const res = w.result === 'win' ? '1–0' : b.result === 'win' ? '0–1' : '½–½';
   const pl = (p, c) => `<div class="pl">${avatar(p.username, 40)}<b>${esc(p.username)}</b><small><span class="dot ${c}"></span>${p.rating}</small></div>`;
-  $('review-head').innerHTML = `${pl(w, 'w')}<div class="pl"><span class="vs">${res}</span><small>${icon(TC_ICON[g.time_class] || 'clock', 12)} ${esc(g.time_class)}</small></div>${pl(b, 'b')}`;
+  const mn = me().toLowerCase(), mine = [w, b].find((p) => p.username.toLowerCase() === mn);
+  const oc = mine ? outcomeOf(mine.result) : null;
+  const banner = oc === 'w' || oc === 'l'
+    ? `<div class="mood ${oc}"><img src="mascots/${oc === 'w' ? 'victory' : 'defeat'}-s.jpg" alt="" width="64" height="64"><div><b>${t(oc === 'w' ? 'p.won' : 'p.lost')}</b><span>${t(oc === 'w' ? 'p.wonS' : 'p.lostS')}</span></div></div>` : '';
+  $('review-head').innerHTML = `${banner}${pl(w, 'w')}<div class="pl"><span class="vs">${res}</span><small>${icon(TC_ICON[g.time_class] || 'clock', 12)} ${esc(g.time_class)}</small></div>${pl(b, 'b')}`;
   const strip = (p, c) => `<span class="dot ${c}"></span>${esc(p.username)} <small>${p.rating}</small>`;
   $('strip-top').innerHTML = S.R.white ? strip(b, 'b') : strip(w, 'w');
   $('strip-bot').innerHTML = S.R.white ? strip(w, 'w') : strip(b, 'b');

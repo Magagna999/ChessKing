@@ -61,7 +61,7 @@ function renderScout(r) {
   const keyIdx = Math.max(0, r.tips.findIndex((tp) => POS.test(tp)));
   const key = r.tips[keyIdx], others = r.tips.filter((_, i) => i !== keyIdx);
   const tips = `<div class="card"><h4>${icon('bulb', 14)}${t('p.tipsH')}</h4>
-    ${key ? `<div class="keytip">${icon('target', 20)}<div><small>${t('p.keyTip')}</small><p>${esc(key)}</p></div></div>` : ''}
+    ${key ? `<div class="keytip"><img class="coach" src="mascots/teach-s.jpg" alt="" width="56" height="56"><div><small>${t('p.keyTip')}</small><p>${esc(key)}</p></div></div>` : ''}
     <ul class="tips">${others.map((tp) => `<li class="${POS.test(tp) ? 'pos' : ''}">${icon(POS.test(tp) ? 'target' : 'info', 16)}<span>${esc(tp)}</span></li>`).join('') || (key ? '' : '<li>' + icon('info', 16) + '<span>' + t('p.noTrend') + '</span></li>')}</ul></div>`;
 
   const lineView = (line, flip) => line ? `<details class="lineprev" data-line="${esc(line.key)}" data-flip="${flip ? 1 : 0}"><summary><code>${esc(line.key)}</code><span class="ev">${t('pp.show')}</span></summary><div class="mini"></div></details>` : '';
