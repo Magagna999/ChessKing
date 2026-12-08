@@ -625,3 +625,35 @@ main>section:not([hidden]) .card:nth-child(n+5){animation-delay:.2s}
 body::after{content:'';position:fixed;left:0;right:0;bottom:0;height:92px;background:linear-gradient(transparent,var(--bg));pointer-events:none;z-index:20}
 .opgroup{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:16px 2px 6px;font-weight:700}
 #train-empty .btn{margin-top:14px}
+
+/* ===== Tema chiaro: campo utente, scacchiera e card leggibili ===== */
+@media (prefers-color-scheme:light){
+  .account{background:rgba(255,255,255,.92);border-color:var(--border-strong)}
+  .boardcard{background:linear-gradient(180deg,#fff,rgba(255,255,255,.82));border-color:var(--border-strong);box-shadow:0 14px 34px rgba(40,30,120,.16)}
+  #evalbar{background:#2a2d52}
+  .searchbar,.players,.accbox{background:rgba(255,255,255,.92)}
+  .icon-btn,.gear{background:rgba(255,255,255,.95);border-color:var(--border-strong);color:var(--text)}
+  .mood b{color:var(--text)}
+  .mood.w{background:linear-gradient(145deg,rgba(106,163,44,.2),rgba(255,255,255,.7))}
+  .mood.l{background:linear-gradient(145deg,rgba(214,58,50,.16),rgba(255,255,255,.7))}
+  .tabbar .tab.active{box-shadow:0 4px 14px rgba(201,133,0,.3)}
+}
+
+/* ===== Pannello stretto (fino a ~380 px) ===== */
+@media (max-width:380px){
+  .app-header{padding:12px 12px 4px}
+  main{padding-left:10px;padding-right:10px}
+  .acc{flex-direction:column;gap:8px}
+  .accbox{padding:10px 12px}
+  .toolbar .btn{flex:1 1 100%}
+  .players{padding:10px 8px;gap:6px}
+  .mood{gap:10px;padding:8px 10px}
+  .mood img{width:52px;height:52px}
+  .controls{gap:6px}
+  .controls .icon-btn{width:40px;height:40px}
+  #ply-label{min-width:84px}
+  .boardcard{padding:10px}
+  .tstats,.tiles{gap:6px}
+  .tile b{font-size:22px}
+}
+@media (prefers-color-scheme:light){.trend.down{color:#9a4a00}.trend.up{color:#3f7a14}}
